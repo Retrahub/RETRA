@@ -1,0 +1,14 @@
+{
+  "network": "mainnet",
+  "chainId": 4663,
+  "RetraProof": "0x6020EEF028AaF3CC0BFc54249B2327319c1Cb87F",
+  "version": 1,
+  "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  "testToken": false,
+  "owner": "0x67849e8a3Cb7E0A3227e8D6FcbFBF792Cc275ab8",
+  "treasury": "0x67849e8a3Cb7E0A3227e8D6FcbFBF792Cc275ab8",
+  "maxBounty": 100,
+  "deployedAt": "2026-11-26T16:26:57.242Z",
+  "block": 123657187,
+  "tx": "0x446826614478f7fc4d056a3e81faf9c287b401385ba580726564a3efb9b6c16b"
+}

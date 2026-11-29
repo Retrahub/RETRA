@@ -9,6 +9,10 @@ Thumbs.db
 .env
 .env.*
 
+# Personal Claude Code settings for this machine (incl. the auto-publish hook)
+.claude/settings.local.json
+.claude/hooks/
+
 # Hardhat build output (contracts/)
 contracts/cache/
 contracts/artifacts/

@@ -1,0 +1,21 @@
+{
+  "name": "retra-contracts",
+  "private": true,
+  "description": "RETRA smart contracts for Robinhood Chain (testnet and mainnet), plus the owner's own key and deploy scripts. Kept apart from the website, which has no build step.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "key:new": "node scripts/new-key.js",
+    "key:set": "node scripts/set-key.js",
+    "key:check": "node scripts/check-key.js",
+    "deploy:testnet": "hardhat run scripts/deploy-proof.js --network robinhoodTestnet",
+    "deploy:mainnet": "hardhat run scripts/deploy-proof.js --network robinhood",
+    "verify": "node scripts/verify.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "3.1.3",
+    "@openzeppelin/contracts": "5.4.0",
+    "ethers": "6.17.0",
+    "hardhat": "2.29.1"
+  }
+}

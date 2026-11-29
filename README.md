@@ -70,6 +70,44 @@ npm run db:remote
 npm run deploy                      # lalu isi API_URL di app/chain.js dengan URL workers.dev
 ```
 
+## Kontrak dan kunci deployer
+
+Smart contract RETRA ada di folder `contracts/` (Hardhat, dengan `package.json` sendiri supaya website tetap tanpa build step). Website dan API **tidak pernah** butuh private key: pengunjung menandatangani transaksi dengan wallet mereka sendiri. Kunci hanya dipakai untuk deploy, dari terminal kamu sendiri.
+
+```bash
+cd contracts
+npm install
+npm run key:new     # buat wallet deployer baru, ATAU:
+npm run key:set     # simpan kunci wallet yang sudah ada (input tersembunyi)
+npm run key:check   # alamat dan saldo di testnet dan mainnet (kunci tidak pernah ditampilkan)
+```
+
+- Kunci disimpan **hanya** di `contracts/.env`, yang di-ignore Git, jadi tidak ikut ter-push dan tidak ikut tampil di GitHub Pages.
+- Skrip kunci menolak jalan kalau tidak dijalankan langsung di terminal (bukan lewat tool atau pipe).
+- Pakai wallet khusus deployer, isi ETH secukupnya untuk gas, jangan wallet utama.
+- Backup kunci sendiri (password manager). Kalau `contracts/.env` hilang tanpa backup, wallet-nya ikut hilang.
+- Deploy ke testnet (chain 46630) dulu, baru mainnet (4663).
+
+### RetraProof: escrow bounty USDG (modul Proof)
+
+Kontrak `contracts/contracts/RetraProof.sol`. **Belum diaudit**, jadi ada batas maksimal per bounty (default 100 USDG di mainnet).
+
+1. **Funder** membuat bounty: hash paper, hash manifest (commit kode, hash data, seed, toleransi), jumlah klaim (1–32), jumlah USDG, dan deadline (1–180 hari). USDG ditahan di kontrak.
+2. **Node replikasi** (alamat yang didaftarkan owner) mengirim hasil run: hash bukti + satu verdict per klaim (1 Replicated, 2 Partial, 3 Failed, 4 Could not run).
+3. Begitu **dua node berbeda** mengirim hasil dan verdict yang **sama persis**, verdict ditulis ke kontrak dan bounty dibayar 50/50 ke dua node itu. Bayarannya sama apa pun verdict-nya.
+4. Funder bisa **cancel** selama belum ada run masuk. Kalau sampai deadline belum ada dua run yang cocok, **siapa pun** bisa memicu refund penuh ke funder.
+
+Batas kuasa owner: menambah/menghapus node (node baru baru aktif setelah 2 hari), fee untuk bounty *baru* (maks. 5%, awalnya 0%), batas per bounty, dan pause (pause tidak pernah memblokir cancel atau refund). Owner tidak punya fungsi untuk memindahkan dana yang ditahan. Kepemilikan pindah dua langkah (`transferOwnership` lalu `acceptOwnership`), jadi nanti bisa diserahkan ke Safe.
+
+```bash
+cd contracts
+npm test               # 20 tes kontrak
+npm run deploy:testnet # testnet: ikut deploy tUSDG (token uji gratis, ada faucet())
+npm run deploy:mainnet # mainnet: USDG asli, harus mengetik yes
+```
+
+Alamat hasil deploy tersimpan di `contracts/deployments/<network>.json`.
+
 ## Struktur
 
 ```
@@ -84,6 +122,7 @@ app/index.html   aplikasi MVP: login wallet + posisi LP
 app/app.js       logika app (viem dari CDN, tanpa build step)
 app/app.css      style khusus app
 app/chain.js     Robinhood Chain + alamat kontrak Uniswap v4
+contracts/       smart contract (Hardhat): RetraProof.sol, tes, skrip kunci dan deploy
 ```
 
 Tidak ada build step dan tidak ada dependency.

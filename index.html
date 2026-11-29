@@ -76,6 +76,7 @@
             </a>
             <a href="#modules" class="btn btn--ghost">Explore the modules</a>
           </div>
+          <p class="hero__note"><i class="pulse"></i><span>Live now: Callouts. Markets and Proof are in development.</span></p>
 
           <dl class="hero__stats">
             <div><dt>Modules</dt><dd>3</dd></div>
@@ -88,7 +89,7 @@
         <div class="console" aria-label="RETRA live preview">
           <div class="console__bar">
             <span class="console__dots"><i></i><i></i><i></i></span>
-            <span class="mono">retra://overview</span>
+            <span class="mono">retra://preview</span>
             <span class="mono console__time" id="nyClock">--:-- ET</span>
           </div>
 
@@ -144,7 +145,7 @@
 
         <div class="modules">
           <a href="#markets" class="module module--markets reveal">
-            <div class="module__top"><span class="mono">01</span><span class="tag tag--markets">Markets</span></div>
+            <div class="module__top"><span class="module__status module__status--soon">Coming soon</span><span class="tag tag--markets">Markets</span></div>
             <h3>Stock tokens, priced by the clock.</h3>
             <p>Pools for tokenized stocks where fees and flow limits follow the exchange session — cheapest in regular hours, bounded when the market is closed.</p>
             <ul>
@@ -156,19 +157,19 @@
           </a>
 
           <a href="#callouts" class="module module--callouts reveal">
-            <div class="module__top"><span class="mono">02</span><span class="tag tag--callouts">Callouts</span></div>
+            <div class="module__top"><span class="module__status module__status--live">Live</span><span class="tag tag--callouts">Callouts</span></div>
             <h3>Every LP position is a post.</h3>
             <p>Open a concentrated range, publish it as a callout, and let anyone tail the exact bins in one tap. No screenshots, no trust — just the position.</p>
             <ul>
               <li>Bound to one on-chain position</li>
-              <li>Anti-shill badges from chain data</li>
-              <li>Tailers always sign their own tx</li>
+              <li>Checked on-chain before it's posted</li>
+              <li>Live in-range status in the feed</li>
             </ul>
             <span class="module__link">Open Callouts →</span>
           </a>
 
           <a href="#proof" class="module module--proof reveal">
-            <div class="module__top"><span class="mono">03</span><span class="tag tag--proof">Proof</span></div>
+            <div class="module__top"><span class="module__status module__status--dev">In development</span><span class="tag tag--proof">Proof</span></div>
             <h3>Science, re-run and verified.</h3>
             <p>Fund a USDG bounty on any paper with public code and data. It is re-run on attested GPUs and confirmed by a second node before a verdict is published.</p>
             <ul>
@@ -186,9 +187,9 @@
     <section class="section section--markets" id="markets">
       <div class="wrap">
         <header class="section__head reveal">
-          <p class="eyebrow eyebrow--markets">Module 01 · Markets</p>
+          <p class="eyebrow eyebrow--markets">Module 01 · Markets · Coming soon</p>
           <h2>A market with a clock. <em>A rule for every hour.</em></h2>
-          <p class="section__sub">RETRA Markets lists pools for tokenized stocks like AAPL, NVDA and TSLA. A Uniswap v4 hook reads the exchange session before every swap and sets the fee and flow limits to match.</p>
+          <p class="section__sub">RETRA Markets is the planned pool for tokenized stocks like AAPL, NVDA and TSLA. A Uniswap v4 hook will read the exchange session before every swap and set the fee and flow limits to match. The session clock below is live; the pools are not open yet.</p>
         </header>
 
         <div class="split">
@@ -266,7 +267,7 @@
         <!-- Opening auction -->
         <div class="auction reveal">
           <div class="auction__copy">
-            <p class="eyebrow eyebrow--markets">Opening auction</p>
+            <p class="eyebrow eyebrow--markets">Opening auction · planned</p>
             <h3 class="sub-title">One fair price at the open.</h3>
             <p class="muted">After a close, orders collect in escrow for ten minutes. At the open the contract picks the single price that matches the most volume. Anything unmatched goes back to its owner in full.</p>
             <dl class="auction__stats">
@@ -289,9 +290,13 @@
     <section class="section section--callouts" id="callouts">
       <div class="wrap">
         <header class="section__head reveal">
-          <p class="eyebrow eyebrow--callouts">Module 02 · Callouts</p>
+          <p class="eyebrow eyebrow--callouts">Module 02 · Callouts · Live</p>
           <h2>Strategies used to travel as screenshots. <em>Here the strategy is the post.</em></h2>
           <p class="section__sub">A callout is tied to one real position owned by the poster. Every number on the card is read from chain, and anyone can copy the range — sized and signed by themselves.</p>
+          <div class="section__cta">
+            <a href="#launch" data-link="app" class="btn btn--callouts">Open Callouts</a>
+            <span class="muted">Works today with Uniswap v4 positions on Robinhood Chain.</span>
+          </div>
         </header>
 
         <div class="split split--callouts">
@@ -303,7 +308,7 @@
                 <strong>@caller</strong>
                 <span class="mono muted">AAPL / USDG · 4m ago</span>
               </div>
-              <span class="tag tag--callouts">On chain</span>
+              <span class="tag tag--callouts">Example</span>
             </header>
             <p class="callout__text">Buying the dip into the curve. Range sits under spot — filling as it drifts down.</p>
 
@@ -334,21 +339,21 @@
 
           <!-- Flow + integrity -->
           <div class="reveal">
-            <h3 class="sub-title">From seeing a range to holding it.</h3>
+            <h3 class="sub-title">How it works today.</h3>
             <ol class="flow">
-              <li><span class="flow__n">1</span><div><strong>Sign in with X</strong><p>Identity only — handle and avatar. RETRA can never post for you.</p></div></li>
-              <li><span class="flow__n">2</span><div><strong>Link a wallet</strong><p>One EIP-191 signature, up to three wallets.</p></div></li>
-              <li><span class="flow__n">3</span><div><strong>Open a position</strong><p>Pick spot, curve or bid-ask bins in one transaction.</p></div></li>
-              <li><span class="flow__n">4</span><div><strong>Post the callout</strong><p>Your words, 280 characters. Goes live when the tx confirms.</p></div></li>
-              <li><span class="flow__n">5</span><div><strong>Anyone tails</strong><p>Exact bins, or the same shape re-anchored to the active bin.</p></div></li>
+              <li><span class="flow__n">1</span><div><strong>Connect your wallet</strong><p>MetaMask, Rabby or any wallet that works with Robinhood Chain.</p></div></li>
+              <li><span class="flow__n">2</span><div><strong>Sign in with one signature</strong><p>A signed message proves the wallet is yours. No transaction, no gas.</p></div></li>
+              <li><span class="flow__n">3</span><div><strong>Pick an open position</strong><p>RETRA lists your Uniswap v4 positions straight from the chain.</p></div></li>
+              <li><span class="flow__n">4</span><div><strong>Post the callout</strong><p>Your words, 280 characters. The server checks that you own the position and that it is still open.</p></div></li>
+              <li><span class="flow__n">5</span><div><strong>Anyone can follow it</strong><p>The feed shows the range and its live status. One-tap tail comes next.</p></div></li>
             </ol>
           </div>
         </div>
 
         <div class="integrity reveal">
           <div class="integrity__head">
-            <h3 class="sub-title">Anti-shill is built in, not bolted on.</h3>
-            <p class="muted">Badges are computed server-side from chain data. Deleting a callout cannot hide a bad call.</p>
+            <h3 class="sub-title">Anti-shill badges, coming next.</h3>
+            <p class="muted">Badges will be computed from chain data, so deleting a callout can't hide a bad call. Already live: links and wallet addresses are blocked in callouts.</p>
           </div>
           <div class="badges-grid">
             <div class="bcard"><span class="badge badge--warn">Quick exit</span><p>Caller removes half or more within 30 minutes of posting. Excluded from Best.</p></div>
@@ -365,9 +370,9 @@
     <section class="section section--proof" id="proof">
       <div class="wrap">
         <header class="section__head reveal">
-          <p class="eyebrow eyebrow--proof">Module 03 · Proof</p>
+          <p class="eyebrow eyebrow--proof">Module 03 · Proof · In development</p>
           <h2>One run is a claim. <em>Two matching runs are a verdict.</em></h2>
-          <p class="section__sub">RETRA Proof is a replication market. Post a paper and a USDG bounty, and its results are re-run on attested GPUs, then confirmed by an independent node before anything is published.</p>
+          <p class="section__sub">RETRA Proof is the replication market we're building. The plan: post a paper and a USDG bounty, its results are re-run on attested GPUs, and an independent node must confirm them before anything is published. The examples below show how it will look.</p>
         </header>
 
         <div class="split">
@@ -462,7 +467,7 @@
           </div>
 
           <div class="layers">
-            <div class="layer"><span class="mono layer__n">L1</span><div><strong>Identity</strong><p>Sign in with X (read-only scope) and link up to three wallets with one signature each.</p></div></div>
+            <div class="layer"><span class="mono layer__n">L1</span><div><strong>Identity</strong><p>Sign in with your wallet and one signature. A read-only X sign-in for handles and avatars comes later.</p></div></div>
             <div class="layer"><span class="mono layer__n">L2</span><div><strong>Settlement</strong><p>USDG on Robinhood Chain for swaps, auctions and bounties. Exact approvals only.</p></div></div>
             <div class="layer"><span class="mono layer__n">L3</span><div><strong>Canonical indexer</strong><p>Reads verified on-chain events for feeds, badges and pool state. Never holds funds.</p></div></div>
             <div class="layer"><span class="mono layer__n">L4</span><div><strong>Verification</strong><p>Open-source verifier, attestation checked against vendor services, hashes checked in your browser.</p></div></div>
@@ -479,12 +484,12 @@
           <h2>Your keys. Your range. <em>Your signature.</em></h2>
         </header>
         <div class="safety">
-          <div class="scard reveal"><span class="mono">01</span><strong>No admin key moves funds</strong><p>Treasury and upgrades sit behind a Safe and a timelock, with per-pool caps.</p></div>
-          <div class="scard reveal"><span class="mono">02</span><strong>Exact approvals</strong><p>Every deposit approves the amount you typed — never unlimited.</p></div>
-          <div class="scard reveal"><span class="mono">03</span><strong>Nothing auto-executes</strong><p>Tailing and quotes only prefill. You review, size and sign every transaction.</p></div>
-          <div class="scard reveal"><span class="mono">04</span><strong>Limits live on-chain</strong><p>Fees, flow caps and closure budgets are enforced by the hook and cannot be bypassed.</p></div>
-          <div class="scard reveal"><span class="mono">05</span><strong>X is read only</strong><p>We read your handle, name and avatar. We cannot post, like or DM.</p></div>
-          <div class="scard reveal"><span class="mono">06</span><strong>Paid on any verdict</strong><p>Proof bounties pay the same whatever the result, so nobody is paid to say yes.</p></div>
+          <div class="scard reveal"><strong>RETRA never holds your funds</strong><p>Callouts only reads the chain. Your positions stay in your wallet and on Uniswap.</p></div>
+          <div class="scard reveal"><strong>Signing in is not a transaction</strong><p>You sign a text message. RETRA never asks for a token approval or a transfer.</p></div>
+          <div class="scard reveal"><strong>Every callout is checked</strong><p>Before a callout is saved, the server confirms on-chain that you own the position and that it is still open.</p></div>
+          <div class="scard reveal"><strong>No links, no addresses</strong><p>Links and wallet or contract addresses are blocked in callouts, so the feed can't be used for phishing.</p></div>
+          <div class="scard reveal"><strong>Nothing auto-executes</strong><p>When tailing arrives it will only prefill a range. You review, size and sign every transaction yourself.</p></div>
+          <div class="scard reveal"><strong>Open source</strong><p>The website, app and server code are public on GitHub for anyone to check.</p></div>
         </div>
       </div>
     </section>
@@ -500,21 +505,20 @@
           <div class="status__col">
             <h3 class="status__h"><i class="pulse pulse--proof"></i>Live</h3>
             <ul>
-              <li><span class="tag tag--markets">Markets</span>Create, seed and swap stock-token pools</li>
-              <li><span class="tag tag--markets">Markets</span>Opening auction for USDG / stock pools</li>
-              <li><span class="tag tag--callouts">Callouts</span>Post a position and tail it in one tap</li>
-              <li><span class="tag tag--callouts">Callouts</span>Anti-shill badges on every card</li>
-              <li><span class="tag tag--proof">Proof</span>Paper intake and readiness checks</li>
-              <li><span class="tag tag--proof">Proof</span>USDG bounties with on-chain escrow</li>
+              <li><span class="tag tag--callouts">Callouts</span>Sign in with your wallet and one signature</li>
+              <li><span class="tag tag--callouts">Callouts</span>See any wallet's Uniswap v4 positions</li>
+              <li><span class="tag tag--callouts">Callouts</span>Post a callout for an open position</li>
+              <li><span class="tag tag--callouts">Callouts</span>Public feed with live in-range status</li>
             </ul>
           </div>
           <div class="status__col status__col--next">
             <h3 class="status__h"><i class="ring"></i>In progress</h3>
             <ul>
-              <li><span class="tag tag--proof">Proof</span>GPU TEE runs and attestation</li>
-              <li><span class="tag tag--proof">Proof</span>Second-node confirmation and on-chain certificates</li>
-              <li><span class="tag">Core</span>One portfolio view across all three modules</li>
-              <li><span class="tag">Core</span>Third-party audit of contracts and verifier</li>
+              <li><span class="tag tag--callouts">Callouts</span>Anti-shill badges and range honesty</li>
+              <li><span class="tag tag--callouts">Callouts</span>One-tap tail</li>
+              <li><span class="tag tag--proof">Proof</span>USDG bounty escrow contract on mainnet, unaudited and capped at 100 USDG. Bounty app next</li>
+              <li><span class="tag tag--markets">Markets</span>Session-aware stock-token pools (design)</li>
+              <li><span class="tag">Core</span>Third-party audit before contracts hold real money</li>
             </ul>
           </div>
         </div>
@@ -528,17 +532,17 @@
           <div class="token__copy">
             <p class="eyebrow">Token</p>
             <h2>$RETRA</h2>
-            <p class="section__sub">One token across all three modules. Holding unlocks tiers — nothing is printed.</p>
+            <p class="section__sub">A single token across all three modules is planned. It has not launched, and there is no sale.</p>
             <button type="button" class="token__ca" data-copy-ca title="Copy contract address">
               <span class="mono muted">Contract · Robinhood Chain</span>
               <span class="mono token__ca-value" id="tokenCa">To be announced</span>
             </button>
           </div>
           <div class="token__grid">
-            <div class="tcard"><strong>Fair launch</strong><p>Fixed supply, no presale, no owner functions.</p></div>
-            <div class="tcard"><strong>No staking, no emissions</strong><p>Holding unlocks tiers. Supply never grows.</p></div>
-            <div class="tcard"><strong>Holder tiers</strong><p>Lower bounty fees, free research runs, feed priority and larger jobs.</p></div>
-            <div class="tcard"><strong>Verification is free</strong><p>Reading a certificate or a callout never needs the token.</p></div>
+            <div class="tcard tcard--warn"><strong>Not launched yet</strong><p>There is no $RETRA token today and no presale. Anyone selling it is not us.</p></div>
+            <div class="tcard"><strong>Fair launch planned</strong><p>Fixed supply, no presale and no owner functions.</p></div>
+            <div class="tcard"><strong>Holder tiers (planned)</strong><p>Lower bounty fees, free research runs and feed priority.</p></div>
+            <div class="tcard"><strong>Using RETRA is free</strong><p>Reading and posting callouts never needs a token.</p></div>
           </div>
         </div>
       </div>
@@ -555,11 +559,15 @@
         <div class="faq reveal">
           <details open>
             <summary>What is RETRA?</summary>
-            <p>One app on Robinhood Chain with three modules: Markets for stock-token pools, Callouts for sharing and copying LP positions, and Proof for paying to re-run research. You sign in once and use all three.</p>
+            <p>One app on Robinhood Chain with three modules: Markets for stock-token pools, Callouts for sharing and copying LP positions, and Proof for paying to re-run research. Callouts is live today; Markets and Proof are in development.</p>
+          </details>
+          <details>
+            <summary>What can I use today?</summary>
+            <p>Callouts. Sign in with your wallet, see your Uniswap v4 positions on Robinhood Chain, post an open one as a callout and follow the public feed.</p>
           </details>
           <details>
             <summary>Do I need the $RETRA token to use it?</summary>
-            <p>No. Trading, tailing and reading certificates work with any wallet. Holding $RETRA only unlocks tiers such as lower bounty fees.</p>
+            <p>No. There is no token yet, and Callouts works with any wallet. If a token launches later, it will only unlock extras such as lower bounty fees.</p>
           </details>
           <details>
             <summary>Does tailing a callout copy the caller's profit?</summary>
@@ -567,7 +575,7 @@
           </details>
           <details>
             <summary>Why do Markets fees change during the day?</summary>
-            <p>Liquidity is thinner outside regular exchange hours, so fees rise and flow limits tighten to protect LPs. Regular hours are the cheapest at 0.05%.</p>
+            <p>Markets isn't open yet. In its design, liquidity is thinner outside regular exchange hours, so fees rise and flow limits tighten to protect LPs. Regular hours are the cheapest at 0.05%.</p>
           </details>
           <details>
             <summary>What happens if a paper fails replication?</summary>
@@ -575,7 +583,7 @@
           </details>
           <details>
             <summary>Can RETRA move my funds or post on my X account?</summary>
-            <p>No. There is no admin key that moves user funds, every approval is for the exact amount, and X access is read-only.</p>
+            <p>No. RETRA never asks for a transaction or a token approval, signing in is only a message signature, and RETRA has no access to your X account.</p>
           </details>
         </div>
       </div>

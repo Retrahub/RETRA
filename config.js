@@ -9,9 +9,9 @@ window.RETRA_CONFIG = {
 
   links: {
     app: "app/",  // tombol "Launch app" (aplikasi MVP di folder app/)
-    docs: "",     // tombol "Docs" / "Read the docs"
+    docs: "https://github.com/Retrahub/RETRA#readme", // tombol "Docs" / "Read the docs"
     x: "",        // akun X / Twitter, contoh: "https://x.com/retra"
-    github: "",   // repo publik (repo Retrahub/RETRA masih private)
+    github: "https://github.com/Retrahub/RETRA",      // repo publik
     explorer: "", // halaman kontrak di block explorer
   },
 
