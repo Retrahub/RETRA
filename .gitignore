@@ -1,4 +1,6 @@
 node_modules/
+dist/
+.netlify/
 .wrangler/
 .dev.vars
 .DS_Store
@@ -6,3 +8,7 @@ Thumbs.db
 *.log
 .env
 .env.*
+
+# Hardhat build output (contracts/)
+contracts/cache/
+contracts/artifacts/

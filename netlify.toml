@@ -1,0 +1,12 @@
+# Netlify: publish only the website and app files (not api/, README or tooling).
+# No dependencies to install: the build just copies the static files into dist/.
+[build]
+  command = "mkdir -p dist && cp -r index.html styles.css script.js config.js i18n.js assets app dist/"
+  publish = "dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
