@@ -11,9 +11,10 @@
 - The repo and GitHub Pages are public: every committed file is visible. Never commit keys or `.env` files.
 
 ## Auto-publish (owner's choice: every change goes live)
-- A Stop hook in `.claude/settings.local.json` runs `.claude/hooks/autopush.ps1` (both local, not committed) at the end of every Claude turn in a session started in `D:\RETRA`: it commits all changes, pushes to `main` (GitHub Pages redeploys), and deploys to Netlify (`retrahub.netlify.app`) when website files changed. It refuses to commit `.env`-type files or anything that looks like a private key, and never force-pushes.
+- A Stop hook in `.claude/settings.local.json` runs `.claude/hooks/autopush.ps1` (both local, not committed) at the end of every Claude turn in a session started in `D:\RETRA`: it commits all changes and pushes to `main`. It refuses to commit `.env`-type files or anything that looks like a private key, and never force-pushes.
 - Sessions started in another folder don't load that hook: at the end of such a turn run `'{}' | powershell -NoProfile -ExecutionPolicy Bypass -File D:\RETRA\.claude\hooks\autopush.ps1` yourself.
-- The Netlify site is not linked to the GitHub repo; its deploys come from the Netlify CLI on this computer, which must be logged in to the "Retra Hub" Netlify account.
+- A push to `main` redeploys both sites: GitHub Pages (https://retrahub.github.io/RETRA/) and Netlify (https://retrahub.netlify.app, project `retrahub`, linked to `Retrahub/RETRA`). Netlify builds with `netlify.toml`, whose `ignore` rule skips the build when no website file changed (free plan: 300 credits a month, each production deploy costs credits). Don't deploy to Netlify with the CLI.
+- The machine-wide Netlify CLI login belongs to another project: never use it for RETRA and never log it in, out or switch it. RETRA's own Netlify CLI login (admin tasks only) is kept apart; run Netlify commands as `$env:APPDATA = 'C:\Users\TUF DASH\.retra-netlify'; netlify.cmd …` (for `login --new`, also set `$env:BROWSER = 'none'` and have the owner open the link in the browser signed in to the "Retra Hub" Netlify account).
 
 ## Smart contracts (`contracts/`)
 - Hardhat; `npm test`, `npm run deploy:mainnet`, `npm run verify`. RetraProof (USDG bounty escrow) is live on Robinhood Chain mainnet; addresses in `contracts/deployments/mainnet.json`.
