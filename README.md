@@ -1,18 +1,20 @@
 # RETRA
 
-**Trade it. Tail it. Prove it.**
+**Best price. Fair hours. Proven calls.**
 
-🌐 **Website:** https://retrahub.github.io/RETRA/
+🌐 **Website:** https://retrahub.netlify.app (Netlify) · https://retrahub.github.io/RETRA/ (GitHub Pages)
 
-Website di-host gratis lewat GitHub Pages dari branch `main`. Setiap push ke `main` otomatis meng-update website dalam 1–2 menit.
+Kedua website di-host gratis dan otomatis ter-update setiap ada push ke `main`, dalam 1–2 menit.
 
-Landing page RETRA: satu aplikasi on-chain di Robinhood Chain yang menggabungkan tiga modul:
+RETRA adalah pasar token saham di Robinhood Chain (AAPL, NVDA, TSLA, dll.) dengan tiga alat. Semuanya tidak pernah memegang dana pengguna:
 
-| Modul | Isi |
-|---|---|
-| **Markets** | Pool saham tokenisasi (AAPL, NVDA, TSLA) dengan fee dan batas flow yang mengikuti jam bursa, plus opening auction |
-| **Callouts** | Posisi LP dijadikan postingan yang bisa di-*tail* dalam satu klik, lengkap dengan badge anti-shill |
-| **Proof** | Bounty USDG untuk menjalankan ulang riset di GPU teratestasi, dengan verdict per klaim |
+| Alat | Isi | Status |
+|---|---|---|
+| **Swap** | Membandingkan harga di semua pool dan memilih rute terbaik, dipecah ke beberapa pool kalau lebih untung | Segera hadir |
+| **Pools** | Pool token saham yang fee dan batas flow-nya mengikuti sesi bursa New York, plus lelang pembukaan | Segera hadir (jam sesi sudah live) |
+| **Callouts** | Posisi LP dijadikan postingan yang dicek di chain, dengan feed status live | **Live** |
+
+Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur ke sesi berikutnya), contoh kutipan rute yang interaktif (ilustrasi, bukan harga live), dan callout terbaru yang diambil dari server.
 
 ## Aplikasi MVP (Callouts Lite)
 

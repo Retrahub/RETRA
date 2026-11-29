@@ -15,6 +15,9 @@ window.RETRA_CONFIG = {
     explorer: "", // halaman kontrak di block explorer
   },
 
+  // Server RETRA (dipakai untuk menampilkan callout terbaru di landing page)
+  api: "https://retra-api.retra-api.workers.dev",
+
   // Bahasa awal kalau pengunjung belum pernah memilih: "auto" (ikut bahasa browser), "en", atau "id"
   defaultLanguage: "auto",
 };
