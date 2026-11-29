@@ -84,7 +84,7 @@ window.RETRA_I18N = {
 
     /* swap */
     "Before you sign.": "Sebelum kamu tanda tangan.",
-    "Stock-token liquidity on Robinhood Chain is spread over many pools, and many of them are traps with 50–99% fees. RETRA Swap quotes every clean Uniswap v4 pool live, shows which one pays the most, and opens the swap in the Uniswap app.": "Likuiditas token saham di Robinhood Chain tersebar di banyak pool, dan banyak di antaranya jebakan dengan fee 50–99%. RETRA Swap mengambil harga live dari semua pool Uniswap v4 yang bersih, menunjukkan mana yang memberi hasil terbanyak, lalu membuka swap-nya di aplikasi Uniswap.",
+    "Stock-token liquidity on Robinhood Chain is spread over many pools, and many of them are traps with 50–99% fees. RETRA Swap quotes every clean Uniswap v4 pool live, shows which one pays the most, and lets you swap right here (beta) or in the Uniswap app.": "Likuiditas token saham di Robinhood Chain tersebar di banyak pool, dan banyak di antaranya jebakan dengan fee 50–99%. RETRA Swap mengambil harga live dari semua pool Uniswap v4 yang bersih, menunjukkan mana yang memberi hasil terbanyak, lalu kamu bisa swap langsung di sini (beta) atau di aplikasi Uniswap.",
     "Open Swap (beta)": "Buka Swap (beta)",
     "Live quotes for AAPL, NVDA, TSLA, SPY and 9 more.": "Harga live untuk AAPL, NVDA, TSLA, SPY, dan 9 lainnya.",
     "Example quote": "Contoh kutipan harga",
@@ -98,7 +98,7 @@ window.RETRA_I18N = {
     "The quote lists each venue next to the others and splits the trade when two pools pay more than one.": "Kutipan harga menampilkan setiap pool berdampingan, dan memecah transaksi kalau dua pool memberi hasil lebih besar daripada satu.",
     "You sign": "Kamu tanda tangan",
     "One transaction from your wallet with a minimum-received limit. RETRA never holds your funds.": "Satu transaksi dari wallet-mu dengan batas minimum yang diterima. RETRA tidak pernah memegang danamu.",
-    "The beta compares pools and hands the swap to the Uniswap app. Splitting across pools and swapping inside RETRA come next.": "Versi beta membandingkan pool lalu menyerahkan swap ke aplikasi Uniswap. Memecah transaksi ke beberapa pool dan swap langsung di RETRA menyusul.",
+    "The beta swaps through the single best pool and simulates every swap on-chain before you sign. Splitting one trade across pools comes next.": "Versi beta melakukan swap lewat satu pool terbaik dan menyimulasikan setiap swap di chain sebelum kamu tanda tangan. Memecah satu transaksi ke beberapa pool menyusul.",
 
     /* pools */
     "Pools · Coming soon": "Pools · Segera hadir",
@@ -225,7 +225,7 @@ window.RETRA_I18N = {
     "One-tap tail": "Tail satu klik",
     "Beta: live quotes from clean Uniswap v4 pools": "Beta: harga live dari pool Uniswap v4 yang bersih",
     "Split one trade across pools": "Memecah satu transaksi ke beberapa pool",
-    "Swap inside RETRA, with a minimum-received limit": "Swap langsung di RETRA, dengan batas minimum yang diterima",
+    "Beta: swap inside RETRA, simulated before you sign": "Beta: swap langsung di RETRA, disimulasikan sebelum kamu tanda tangan",
     "Session-aware pools with a Uniswap v4 hook": "Pool yang mengikuti sesi dengan hook Uniswap v4",
     "Opening auction": "Lelang pembukaan",
     "Third-party audit before contracts hold real money": "Audit pihak ketiga sebelum kontrak memegang dana sungguhan",
@@ -249,7 +249,7 @@ window.RETRA_I18N = {
     "What is RETRA?": "Apa itu RETRA?",
     "A stock-token market on Robinhood Chain with three tools: Swap for the best route, Pools that keep market hours, and Callouts for following LP strategies proven on-chain. Callouts is live, Swap is in beta and Pools are in development.": "Pasar token saham di Robinhood Chain dengan tiga alat: Swap untuk rute terbaik, Pools yang mengikuti jam bursa, dan Callouts untuk mengikuti strategi LP yang terbukti di blockchain. Callouts sudah live, Swap dalam tahap beta, dan Pools masih dalam pengembangan.",
     "What can I use today?": "Apa yang sudah bisa dipakai sekarang?",
-    "Callouts and the Swap beta. Compare live prices for 13 stock tokens across clean Uniswap v4 pools, then swap in the Uniswap app. Sign in with your wallet to post an open position as a callout and follow the public feed. The New York session clock is live too.": "Callouts dan Swap beta. Bandingkan harga live 13 token saham di pool Uniswap v4 yang bersih, lalu swap di aplikasi Uniswap. Masuk dengan wallet untuk memposting posisi yang masih terbuka sebagai callout dan mengikuti feed publiknya. Jam sesi New York juga sudah live.",
+    "Callouts and the Swap beta. Compare live prices for 13 stock tokens across clean Uniswap v4 pools, then swap right here or in the Uniswap app. Sign in with your wallet to post an open position as a callout and follow the public feed. The New York session clock is live too.": "Callouts dan Swap beta. Bandingkan harga live 13 token saham di pool Uniswap v4 yang bersih, lalu swap langsung di sini atau di aplikasi Uniswap. Masuk dengan wallet untuk memposting posisi yang masih terbuka sebagai callout dan mengikuti feed publiknya. Jam sesi New York juga sudah live.",
     "Are stock tokens the same as owning the stock?": "Apakah token saham sama dengan memiliki sahamnya?",
     "No. Stock tokens on Robinhood Chain track a share price, but holding one is not the same as owning the share through a broker. Check the issuer's terms. On-chain prices can also differ from the stock market, especially outside regular hours.": "Tidak. Token saham di Robinhood Chain mengikuti harga saham, tapi memegangnya tidak sama dengan memiliki saham lewat broker. Cek ketentuan dari penerbitnya. Harga di blockchain juga bisa berbeda dari bursa saham, terutama di luar jam reguler.",
     "Why will Pools fees change during the day?": "Kenapa fee Pools nanti berubah sepanjang hari?",

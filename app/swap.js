@@ -6,14 +6,29 @@
  */
 import {
   createPublicClient,
+  createWalletClient,
+  custom,
+  decodeErrorResult,
   defineChain,
   fallback,
   formatUnits,
+  getAddress,
   http,
   parseAbi,
   parseUnits,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { CHAIN, CONTRACTS } from "./chain.js?v=6";
+import {
+  PERMIT2,
+  UNIVERSAL_ROUTER,
+  buildSwapCalldata,
+  erc20Abi,
+  erc20ApproveCalldata,
+  minOut,
+  permit2Abi,
+  permit2ApproveCalldata,
+  routerAbi,
+} from "./swap-tx.js?v=7";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -35,6 +50,35 @@ const STR = {
     price: (base, quote, p) => `1 ${base} = ${p} ${quote}`,
     go: (pay, get) => `Swap ${pay} → ${get} on Uniswap ↗`,
     noData: "The pool list couldn't be loaded.",
+    exConnect: "Connect wallet",
+    exNoWallet: "No wallet found in this browser. Install MetaMask, Rabby or OKX Wallet.",
+    exSwitch: "Switch to Robinhood Chain",
+    exApprove: (sym) => `Approve ${sym} (exact amount)`,
+    exPermit: "Allow the Uniswap router",
+    exSwap: (a, b) => `Swap ${a} → ${b}`,
+    exLow: (sym) => `Not enough ${sym}`,
+    exWait: "Waiting for a quote…",
+    exStep1: (sym) => `Approve ${sym} for Permit2 (exact amount)`,
+    exStep2: "Allow the Uniswap router through Permit2, for 30 minutes",
+    exStep3: "Simulate, then swap",
+    exPool: "Best pool",
+    exExpect: "You get about",
+    exMin: "Minimum you get",
+    exBal: "Your balance",
+    exConfirm: "Confirm in your wallet…",
+    exPending: "Waiting for the transaction on Robinhood Chain…",
+    exSim: "Simulating the swap on-chain…",
+    exSimFail: (why) => `The swap would fail on-chain, so nothing was sent: ${why}.`,
+    exWhyPrice: "the price moved past your slippage",
+    exWhyAllow: "the approval isn't in place yet",
+    exWhyDeadline: "it took too long",
+    exWhyOther: "unknown reason",
+    exRejected: "Cancelled in your wallet. Nothing was sent.",
+    exFailed: "The transaction failed on-chain. Only the network fee was spent.",
+    exDone: (amt, sym) => `Swapped. You received ${amt} ${sym}.`,
+    exStepDone: "Done. Next step is ready.",
+    exAdd: (sym) => `Add ${sym} to wallet`,
+    exTx: "View transaction ↗",
   },
   id: {
     pay: "Kamu bayar",
@@ -51,6 +95,35 @@ const STR = {
     price: (base, quote, p) => `1 ${base} = ${p} ${quote}`,
     go: (pay, get) => `Swap ${pay} → ${get} di Uniswap ↗`,
     noData: "Daftar pool belum bisa dimuat.",
+    exConnect: "Hubungkan wallet",
+    exNoWallet: "Tidak ada wallet di browser ini. Pasang MetaMask, Rabby, atau OKX Wallet.",
+    exSwitch: "Pindah ke Robinhood Chain",
+    exApprove: (sym) => `Approve ${sym} (jumlah pas)`,
+    exPermit: "Izinkan router Uniswap",
+    exSwap: (a, b) => `Swap ${a} → ${b}`,
+    exLow: (sym) => `Saldo ${sym} tidak cukup`,
+    exWait: "Menunggu harga…",
+    exStep1: (sym) => `Approve ${sym} untuk Permit2 (jumlah pas)`,
+    exStep2: "Izinkan router Uniswap lewat Permit2, selama 30 menit",
+    exStep3: "Simulasi, lalu swap",
+    exPool: "Pool terbaik",
+    exExpect: "Kamu dapat sekitar",
+    exMin: "Minimum yang kamu dapat",
+    exBal: "Saldo kamu",
+    exConfirm: "Konfirmasi di wallet kamu…",
+    exPending: "Menunggu transaksi di Robinhood Chain…",
+    exSim: "Menyimulasikan swap di chain…",
+    exSimFail: (why) => `Swap akan gagal di chain, jadi tidak ada yang dikirim: ${why}.`,
+    exWhyPrice: "harga bergerak melewati batas slippage",
+    exWhyAllow: "approval belum aktif",
+    exWhyDeadline: "waktunya terlalu lama",
+    exWhyOther: "alasan tidak diketahui",
+    exRejected: "Dibatalkan di wallet. Tidak ada yang dikirim.",
+    exFailed: "Transaksi gagal di chain. Hanya biaya jaringan yang terpakai.",
+    exDone: (amt, sym) => `Swap berhasil. Kamu menerima ${amt} ${sym}.`,
+    exStepDone: "Selesai. Langkah berikutnya siap.",
+    exAdd: (sym) => `Tambahkan ${sym} ke wallet`,
+    exTx: "Lihat transaksi ↗",
   },
 };
 let lang = document.documentElement.lang === "id" ? "id" : "en";
@@ -143,7 +216,7 @@ async function quote() {
         const r = res[i];
         if (r.status !== "success" || r.result[0] === 0n) return null;
         const outAmt = Number(formatUnits(r.result[0], out.decimals));
-        return { pool: p, out: outAmt };
+        return { pool: p, out: outAmt, raw: r.result[0], amountIn: exact };
       })
       .filter(Boolean)
       .sort((a, b) => b.out - a.out);
@@ -180,10 +253,12 @@ function render() {
   }
   go.href = url.toString();
   go.textContent = t("go", inp.symbol, out.symbol);
+  queueMicrotask(renderExec); // keep the "Swap in RETRA" panel in step with the quote state
 
   if (state.error === "bad") {
     rows.innerHTML = "";
     status.textContent = t("bad");
+    renderExec();
     return;
   }
   if (state.error === "err" && !state.quotes) {
@@ -225,6 +300,7 @@ function render() {
     .join("");
   const time = state.updatedAt ? state.updatedAt.toLocaleTimeString(lang === "id" ? "id-ID" : "en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
   status.textContent = state.error === "err" ? t("err") : t("updated", time, state.quotes.length);
+  refreshExec();
 }
 
 /* ---------- wiring ---------- */
@@ -285,8 +361,289 @@ async function start() {
   new MutationObserver(() => visible() && !state.quotes && schedule(0)).observe($("#viewSwap"), { attributes: true, attributeFilter: ["hidden"] });
 }
 
+/* =========================================================
+   Swap inside RETRA
+   1. tokenIn.approve(Permit2, exact)   2. Permit2.approve(tokenIn, router, exact, 30 min)
+   3. simulate UniversalRouter.execute from the user's address, then send it
+   ========================================================= */
+const wallet = () => window.ethereum;
+const walletClient = () => (wallet() ? createWalletClient({ chain, transport: custom(wallet()) }) : null);
+const ex = { account: null, chainOk: null, bps: 50, info: null, busy: false, msg: "", args: [], tone: "", tx: null, added: null };
+let exSeq = 0;
+
+// `msg` is a string key from STR (redrawn in the current language) or plain text such as a wallet error.
+function exMessage(msg, tone = "", tx = null, added = null, args = []) {
+  ex.msg = msg;
+  ex.args = args;
+  ex.tone = tone;
+  ex.tx = tx;
+  ex.added = added;
+  renderExec();
+}
+const exText = () => (ex.msg && STR.en[ex.msg] !== undefined ? t(ex.msg, ...ex.args) : ex.msg);
+
+async function refreshChainId() {
+  if (!wallet() || !ex.account) return (ex.chainOk = null);
+  try {
+    ex.chainOk = parseInt(await wallet().request({ method: "eth_chainId" }), 16) === CHAIN.id;
+  } catch (e) {
+    ex.chainOk = null;
+  }
+}
+
+// Balance and both allowances for the current input token and amount.
+async function refreshExec() {
+  const best = state.quotes && state.quotes[0];
+  if (!ex.account || !best || ex.busy) return renderExec();
+  const mySeq = ++exSeq;
+  const { inp } = sides();
+  try {
+    const [bal, alw, p2] = await client.multicall({
+      allowFailure: false,
+      contracts: [
+        { address: inp.address, abi: erc20Abi, functionName: "balanceOf", args: [ex.account] },
+        { address: inp.address, abi: erc20Abi, functionName: "allowance", args: [ex.account, PERMIT2] },
+        { address: PERMIT2, abi: permit2Abi, functionName: "allowance", args: [ex.account, inp.address, UNIVERSAL_ROUTER] },
+      ],
+    });
+    if (mySeq !== exSeq) return;
+    const now = BigInt(Math.floor(Date.now() / 1000));
+    ex.info = {
+      balance: bal,
+      needApprove: alw < best.amountIn,
+      needPermit: p2[0] < best.amountIn || BigInt(p2[1]) <= now + 120n,
+    };
+  } catch (e) {
+    console.error("RETRA swap: allowance check failed", e);
+  }
+  renderExec();
+}
+
+function nextStep() {
+  const best = state.quotes && state.quotes[0];
+  if (!wallet()) return { key: "nowallet" };
+  if (!ex.account) return { key: "connect" };
+  if (ex.chainOk === false) return { key: "switch" };
+  if (!best || !ex.info) return { key: "wait" };
+  if (ex.info.balance < best.amountIn) return { key: "low" };
+  if (ex.info.needApprove) return { key: "approve" };
+  if (ex.info.needPermit) return { key: "permit" };
+  return { key: "swap" };
+}
+
+function renderExec() {
+  const box = $("#swapExec");
+  if (!box || !data) return;
+  const { inp, out } = sides();
+  const best = state.quotes && state.quotes[0];
+  const step = nextStep();
+
+  // Summary: pool, expected, minimum, balance.
+  const rows = [];
+  if (best) {
+    const p = best.pool;
+    const feeTxt = (p.fee & 0x800000) !== 0 ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee);
+    rows.push([t("exPool"), `Uniswap v4 · ${feeTxt}`]);
+    rows.push([t("exExpect"), `${fmtNum(best.out)} ${out.symbol}`]);
+    rows.push([t("exMin"), `${fmtNum(Number(formatUnits(minOut(best.raw, ex.bps), out.decimals)))} ${out.symbol}`]);
+  }
+  if (ex.info) rows.push([t("exBal"), `${fmtNum(Number(formatUnits(ex.info.balance, inp.decimals)))} ${inp.symbol}`]);
+  $("#swapSummary").innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="mono">${esc(v)}</dd></div>`).join("");
+
+  // Steps with their state.
+  const order = ["approve", "permit", "swap"];
+  const at = order.indexOf(step.key);
+  const done = (k) => ex.info && ((k === "approve" && !ex.info.needApprove) || (k === "permit" && !ex.info.needPermit));
+  const labels = { approve: t("exStep1", inp.symbol), permit: t("exStep2"), swap: t("exStep3") };
+  $("#swapSteps").innerHTML = order
+    .map((k, i) => {
+      const cls = done(k) ? "is-done" : i === at ? "is-next" : "";
+      return `<li class="${cls}"><span class="swap__stepn mono">${done(k) ? "✓" : i + 1}</span>${esc(labels[k])}</li>`;
+    })
+    .join("");
+
+  // Main button.
+  const btn = $("#swapBtn");
+  const label = {
+    nowallet: t("exConnect"),
+    connect: t("exConnect"),
+    switch: t("exSwitch"),
+    wait: t("exWait"),
+    low: t("exLow", inp.symbol),
+    approve: t("exApprove", inp.symbol),
+    permit: t("exPermit"),
+    swap: t("exSwap", inp.symbol, out.symbol),
+  }[step.key];
+  btn.textContent = label;
+  btn.disabled = ex.busy || step.key === "wait" || step.key === "low" || state.loading;
+
+  // Message, transaction link and "add token" button.
+  const msg = $("#swapMsg");
+  msg.dataset.tone = ex.tone;
+  msg.innerHTML =
+    esc(exText()) +
+    (ex.tx ? ` <a href="${esc(`${CHAIN.explorer}/tx/${ex.tx}`)}" target="_blank" rel="noopener">${esc(t("exTx"))}</a>` : "") +
+    (ex.added ? ` <button type="button" class="btn btn--ghost btn--sm" id="swapAddToken">${esc(t("exAdd", ex.added.symbol))}</button>` : "");
+  const add = $("#swapAddToken");
+  if (add) add.addEventListener("click", () => watchAsset(ex.added));
+}
+
+function whyFailed(e) {
+  let data;
+  for (let x = e; x; x = x.cause) if (typeof x.data === "string" && x.data.startsWith("0x")) data = x.data;
+  try {
+    const name = decodeErrorResult({ abi: routerAbi, data }).errorName;
+    if (/TooLittleReceived/.test(name)) return t("exWhyPrice");
+    if (/Allowance/.test(name)) return t("exWhyAllow");
+    if (/Deadline/.test(name)) return t("exWhyDeadline");
+    return name;
+  } catch (err) {
+    return t("exWhyOther");
+  }
+}
+
+// Send one transaction from the user's wallet and wait for it on-chain.
+async function sendTx(to, dataHex) {
+  exMessage("exConfirm");
+  const hash = await walletClient().sendTransaction({ account: ex.account, to, data: dataHex, chain });
+  exMessage("exPending", "", hash);
+  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 180000 });
+  if (receipt.status !== "success") throw Object.assign(new Error("reverted"), { reverted: true, hash });
+  return receipt;
+}
+
+async function watchAsset(tk) {
+  try {
+    await wallet().request({
+      method: "wallet_watchAsset",
+      params: { type: "ERC20", options: { address: tk.address, symbol: tk.symbol, decimals: tk.decimals } },
+    });
+  } catch (e) {
+    /* the wallet may not support it; the token address is shown in the app */
+  }
+}
+
+async function onSwapClick() {
+  const step = nextStep();
+  if (step.key === "nowallet") return exMessage("exNoWallet", "warn");
+  if (ex.busy) return;
+  ex.busy = true;
+  renderExec();
+  try {
+    if (step.key === "connect") {
+      const [acct] = await wallet().request({ method: "eth_requestAccounts" });
+      ex.account = getAddress(acct);
+      await refreshChainId();
+      exMessage("");
+    } else if (step.key === "switch") {
+      try {
+        await wallet().request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN.hex }] });
+      } catch (e) {
+        if ((e?.code ?? e?.data?.originalError?.code) !== 4902) throw e;
+        await wallet().request({
+          method: "wallet_addEthereumChain",
+          params: [{ chainId: CHAIN.hex, chainName: CHAIN.name, nativeCurrency: CHAIN.nativeCurrency, rpcUrls: [CHAIN.rpc], blockExplorerUrls: [CHAIN.explorer] }],
+        });
+      }
+      await refreshChainId();
+      exMessage("");
+    } else {
+      await refreshChainId();
+      if (!ex.chainOk) throw Object.assign(new Error("wrong chain"), { wrongChain: true });
+      const best = state.quotes[0];
+      const { inp, out } = sides();
+      if (step.key === "approve") {
+        await sendTx(inp.address, erc20ApproveCalldata(best.amountIn));
+        exMessage("exStepDone", "ok");
+      } else if (step.key === "permit") {
+        const expiration = Math.floor(Date.now() / 1000) + 1800;
+        await sendTx(PERMIT2, permit2ApproveCalldata(inp.address, best.amountIn, expiration));
+        exMessage("exStepDone", "ok");
+      } else if (step.key === "swap") {
+        // Fresh quote for the chosen pool, minimum after slippage, then an on-chain simulation.
+        exMessage("exSim");
+        const p = best.pool;
+        const { result } = await client.simulateContract({
+          address: data.quoter,
+          abi: parseAbi([
+            "function quoteExactInputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)",
+          ]),
+          functionName: "quoteExactInputSingle",
+          args: [{ poolKey: { currency0: p.currency0, currency1: p.currency1, fee: p.fee, tickSpacing: p.tickSpacing, hooks: p.hooks }, zeroForOne: p.currency0.toLowerCase() === inp.address.toLowerCase(), exactAmount: best.amountIn, hookData: "0x" }],
+        });
+        const minimum = minOut(result[0], ex.bps);
+        const calldata = buildSwapCalldata({
+          pool: p,
+          tokenIn: inp.address,
+          tokenOut: out.address,
+          amountIn: best.amountIn,
+          amountOutMinimum: minimum,
+          deadline: BigInt(Math.floor(Date.now() / 1000) + 1200),
+        });
+        try {
+          await client.call({ account: ex.account, to: UNIVERSAL_ROUTER, data: calldata });
+        } catch (e) {
+          ex.busy = false;
+          return exMessage("exSimFail", "error", null, null, [whyFailed(e)]);
+        }
+        const receipt = await sendTx(UNIVERSAL_ROUTER, calldata);
+        // Amount actually received, from the token's Transfer log to the user.
+        const topic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+        const log = receipt.logs.find(
+          (l) => l.address.toLowerCase() === out.address.toLowerCase() && l.topics[0] === topic && ("0x" + l.topics[2].slice(26)).toLowerCase() === ex.account.toLowerCase()
+        );
+        const got = log ? fmtNum(Number(formatUnits(BigInt(log.data), out.decimals))) : fmtNum(Number(formatUnits(result[0], out.decimals)));
+        exMessage("exDone", "ok", receipt.transactionHash, out.symbol === "USDG" ? null : out, [got, out.symbol]);
+      }
+    }
+  } catch (e) {
+    const code = e?.code ?? e?.cause?.code;
+    if (code === 4001) exMessage("exRejected", "warn");
+    else if (e.reverted) exMessage("exFailed", "error", e.hash);
+    else if (e.wrongChain) exMessage("", "");
+    else exMessage(e?.shortMessage || e?.message || String(e), "error");
+  } finally {
+    ex.busy = false;
+    await refreshExec();
+  }
+}
+
+async function startExec() {
+  $("#swapBtn").addEventListener("click", onSwapClick);
+  $$("#swapSlip button").forEach((b) =>
+    b.addEventListener("click", () => {
+      $$("#swapSlip button").forEach((x) => {
+        const on = x === b;
+        x.classList.toggle("is-active", on);
+        x.setAttribute("aria-pressed", String(on));
+      });
+      ex.bps = Number(b.dataset.bps);
+      renderExec();
+    })
+  );
+  if (wallet()) {
+    try {
+      const [acct] = await wallet().request({ method: "eth_accounts" });
+      if (acct) ex.account = getAddress(acct);
+    } catch (e) {
+      /* not connected yet */
+    }
+    await refreshChainId();
+    if (wallet().on) {
+      wallet().on("accountsChanged", (a) => {
+        ex.account = a && a[0] ? getAddress(a[0]) : null;
+        ex.info = null;
+        refreshChainId().then(refreshExec);
+      });
+      wallet().on("chainChanged", () => refreshChainId().then(refreshExec));
+    }
+  }
+  renderExec();
+}
+
 window.addEventListener("retra:lang", (e) => {
   lang = e.detail === "id" ? "id" : "en";
   render();
+  renderExec();
 });
-start();
+start().then(startExec);

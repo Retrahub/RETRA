@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=6" />
-  <link rel="stylesheet" href="app.css?v=6" />
+  <link rel="stylesheet" href="app.css?v=7" />
 </head>
 <body>
   <header class="nav">
@@ -105,9 +105,30 @@
         <div class="swap__quotes">
           <p class="mono muted swap__status" id="swapUpdated" role="status" aria-live="polite"></p>
           <ol class="quote__rows" id="swapRows"></ol>
+          <!-- Swap inside RETRA: approve exact amount → allow Uniswap's router via Permit2 → simulate → swap -->
+          <div class="panel swap__exec" id="swapExec">
+            <div class="swap__exec-head">
+              <strong data-i18n="swapInRetra">Swap in RETRA</strong>
+              <span class="tag tag--warn" data-i18n="swapExecBeta">Beta · start small</span>
+            </div>
+            <div class="swap__slip">
+              <span class="mono muted" data-i18n="swapSlippage">Max slippage</span>
+              <div class="seg-toggle" id="swapSlip" role="group" aria-label="Max slippage">
+                <button type="button" data-bps="10" aria-pressed="false">0.1%</button>
+                <button type="button" data-bps="50" class="is-active" aria-pressed="true">0.5%</button>
+                <button type="button" data-bps="100" aria-pressed="false">1%</button>
+              </div>
+            </div>
+            <dl class="kv swap__summary" id="swapSummary"></dl>
+            <ol class="swap__steps" id="swapSteps"></ol>
+            <button type="button" class="btn btn--swap swap__btn" id="swapBtn" disabled>Connect wallet</button>
+            <p class="swap__msg" id="swapMsg" role="status" aria-live="polite"></p>
+            <p class="fine" data-i18n="swapExecFine">New, unaudited code: start with a small amount. Every swap is simulated on-chain before you sign, approvals are for the exact amount, and the swap cancels itself if you would receive less than the minimum shown.</p>
+          </div>
+
           <div class="swap__go">
-            <a id="swapGo" class="btn btn--primary" href="https://app.uniswap.org/swap?chain=robinhood" target="_blank" rel="noopener">Swap on Uniswap ↗</a>
-            <p class="fine" data-i18n="swapFine">Uniswap's router picks its own route, usually at or above the best pool here. Check the amount in your wallet before you sign. Stock tokens can lose value.</p>
+            <a id="swapGo" class="btn btn--ghost btn--sm" href="https://app.uniswap.org/swap?chain=robinhood" target="_blank" rel="noopener">Swap on Uniswap ↗</a>
+            <p class="fine" data-i18n="swapFine">Prefer Uniswap? The same tokens and amount open in the Uniswap app, whose router picks its own route. Check the amount in your wallet before you sign. Stock tokens can lose value.</p>
           </div>
         </div>
       </div>
@@ -189,6 +210,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
   <script type="module" src="app.js?v=6"></script>
-  <script type="module" src="swap.js?v=6"></script>
+  <script type="module" src="swap.js?v=8"></script>
 </body>
 </html>

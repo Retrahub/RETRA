@@ -22,7 +22,13 @@ Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur k
 
 - Harga **live** untuk 13 token saham (AAPL, NVDA, TSLA, SPY, QQQ, MSFT, GOOGL, AMZN, META, PLTR, AMD, COIN, NFLX) ↔ USDG, diambil dari **Uniswap v4 Quoter resmi** (`0x8dc1…8f94`) untuk setiap pool. Pool terbaik ditandai, dan selisih pool lain ditampilkan.
 - Bisa **Beli** (USDG → saham) atau **Jual** (saham → USDG). Harga diperbarui otomatis setiap 15 detik.
-- Tombol **Swap** membuka **aplikasi Uniswap** dengan token dan jumlah yang sudah terisi. RETRA tidak membuat atau mengirim transaksi apa pun.
+- **Swap langsung di RETRA (beta)**, lewat kontrak resmi Uniswap (`app/swap-tx.js`):
+  1. `token.approve(Permit2, jumlah pas)`, hanya kalau izinnya belum cukup.
+  2. `Permit2.approve(token, Universal Router, jumlah pas, 30 menit)`, hanya kalau belum ada.
+  3. Swap dengan `UniversalRouter.execute` (`V4_SWAP`: `SWAP_EXACT_IN_SINGLE` → `SETTLE_ALL` → `TAKE_ALL`) di pool terbaik, dengan batas minimum yang diterima sesuai slippage (0.1% / 0.5% / 1%).
+
+  Sebelum minta tanda tangan, setiap swap **disimulasikan di chain** dari alamat pengguna, dan tidak dikirim kalau simulasinya gagal. Universal Router di Robinhood Chain (`0x204F…0498`, versi 2.1.2) punya field tambahan `minHopPriceX36` di `ExactInputSingleParams` (dicek dari source yang terverifikasi). RETRA mengisinya 0, sedangkan `amountOutMinimum` tetap berlaku. Encoding sudah diuji dengan `eth_simulateV1` pada saldo asli di chain, untuk beli dan jual: token keluar dari pemanggil dan hasilnya masuk kembali ke pemanggil, persis sesuai quote.
+- Tombol **Swap on Uniswap** tetap ada sebagai alternatif: aplikasi Uniswap terbuka dengan token dan jumlah yang sudah terisi.
 - **Filter keamanan:** hanya pool **tanpa hook khusus** dan dengan **fee maksimal 1%** yang ditampilkan. Banyak pool di Robinhood Chain memasang fee 50–99% (jebakan) atau menjalankan kode hook yang belum diperiksa.
 - Daftar pool ada di `app/pools.json` dan dibuat oleh `node tools/discover-pools.mjs`, yang mencari event `Initialize` di PoolManager untuk setiap pasangan token/USDG, mengecek likuiditas, lalu mencoba quote. Jalankan ulang skrip ini sesekali untuk menangkap pool baru (butuh `npm install` di `api/` dulu; memakan waktu sekitar 10–15 menit).
 
