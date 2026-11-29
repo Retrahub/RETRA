@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RETRA App · Callouts</title>
+  <title>RETRA App · Swap and Callouts</title>
   <meta name="description" content="Post your Uniswap v4 LP positions on Robinhood Chain as callouts, and follow what other LPs are doing." />
   <meta name="theme-color" content="#09090B" />
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css" />
-  <link rel="stylesheet" href="app.css?v=4" />
+  <link rel="stylesheet" href="../styles.css?v=6" />
+  <link rel="stylesheet" href="app.css?v=6" />
 </head>
 <body>
   <header class="nav">
@@ -20,7 +20,7 @@
         <img src="../assets/logo.svg" alt="" width="28" height="28" />
         <span>RETRA</span>
       </a>
-      <span class="app-badge">Callouts · MVP</span>
+      <span class="app-badge">Beta</span>
       <div class="nav__cta">
         <div class="lang" role="group" aria-label="Language">
           <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -67,9 +67,51 @@
     </section>
 
     <nav class="tabs" role="tablist" aria-label="Views">
+      <a href="#swap" role="tab" class="tab" id="tabSwap" data-view="swap" data-i18n="tabSwap">Swap</a>
       <a href="#feed" role="tab" class="tab" id="tabFeed" data-view="feed" data-i18n="tabFeed">Feed</a>
       <a href="#positions" role="tab" class="tab" id="tabPositions" data-view="positions" data-i18n="tabPositions">My positions</a>
     </nav>
+
+    <!-- SWAP (beta: live quotes, the swap itself happens in the Uniswap app) -->
+    <section class="view" id="viewSwap" role="tabpanel" aria-labelledby="tabSwap" hidden>
+      <header class="positions__head">
+        <div>
+          <h2 data-i18n="swapTitle">Best price for stock tokens</h2>
+          <p class="muted feed__sub" data-i18n="swapSub">Live quotes from every Uniswap v4 pool that pairs the token with USDG on Robinhood Chain. Compare them, then swap in the Uniswap app. RETRA never touches your funds.</p>
+        </div>
+        <span class="tag tag--swap" data-i18n="swapBeta">Beta · quotes only</span>
+      </header>
+
+      <div class="swap">
+        <form class="panel swap__form" id="swapForm" novalidate>
+          <div class="seg-toggle swap__dir" id="swapDir" role="group" aria-label="Direction">
+            <button type="button" data-dir="buy" class="is-active" aria-pressed="true" data-i18n="swapBuy">Buy</button>
+            <button type="button" data-dir="sell" aria-pressed="false" data-i18n="swapSell">Sell</button>
+          </div>
+          <label class="swap__field" for="swapAmount">
+            <span class="mono muted" id="swapPayLabel">You pay</span>
+            <span class="swap__row">
+              <input id="swapAmount" class="input mono" type="text" inputmode="decimal" value="100" autocomplete="off" />
+              <span class="swap__unit mono" id="swapPayUnit">USDG</span>
+            </span>
+          </label>
+          <label class="swap__field" for="swapToken">
+            <span class="mono muted" data-i18n="swapToken">Stock token</span>
+            <select id="swapToken" class="input"></select>
+          </label>
+          <p class="swap__filter mono muted" data-i18n="swapFilter">Only pools without custom hooks and with a fee of 1% or less are shown. Many pools on the chain charge 50–99% or run unreviewed code.</p>
+        </form>
+
+        <div class="swap__quotes">
+          <p class="mono muted swap__status" id="swapUpdated" role="status" aria-live="polite"></p>
+          <ol class="quote__rows" id="swapRows"></ol>
+          <div class="swap__go">
+            <a id="swapGo" class="btn btn--primary" href="https://app.uniswap.org/swap?chain=robinhood" target="_blank" rel="noopener">Swap on Uniswap ↗</a>
+            <p class="fine" data-i18n="swapFine">Uniswap's router picks its own route, usually at or above the best pool here. Check the amount in your wallet before you sign. Stock tokens can lose value.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- FEED -->
     <section class="view" id="viewFeed" role="tabpanel" aria-labelledby="tabFeed">
@@ -146,6 +188,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="swap.js?v=6"></script>
 </body>
 </html>

@@ -275,9 +275,9 @@
      Swap: illustrative route quote (not live prices)
      ========================================================= */
   const VENUES = [
-    { name: "Uniswap v4 · 0.05%", fee: 0.0005, price: 231.3, depth: 40000 },
-    { name: "Uniswap v4 · 0.30%", fee: 0.003, price: 231.2, depth: 150000 },
-    { name: "Uniswap v3 · 0.30%", fee: 0.003, price: 231.9, depth: 60000 },
+    { name: "Uniswap v4 · 0.05%", fee: 0.0005, price: 360.3, depth: 40000 },
+    { name: "Uniswap v4 · 0.30%", fee: 0.003, price: 360.2, depth: 150000 },
+    { name: "Uniswap v3 · 0.30%", fee: 0.003, price: 360.9, depth: 60000 },
   ];
   // AAPL out for `usd` USDG: price, fee and a simple depth-based price impact.
   const outFor = (v, usd) => (usd / v.price) * (1 - v.fee) * (v.depth / (v.depth + usd));

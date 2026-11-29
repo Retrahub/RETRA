@@ -16,6 +16,16 @@ RETRA adalah pasar token saham di Robinhood Chain (AAPL, NVDA, TSLA, dll.) denga
 
 Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur ke sesi berikutnya), contoh kutipan rute yang interaktif (ilustrasi, bukan harga live), dan callout terbaru yang diambil dari server.
 
+## Swap (beta)
+
+🔵 **App:** https://retrahub.netlify.app/app/#swap
+
+- Harga **live** untuk 13 token saham (AAPL, NVDA, TSLA, SPY, QQQ, MSFT, GOOGL, AMZN, META, PLTR, AMD, COIN, NFLX) ↔ USDG, diambil dari **Uniswap v4 Quoter resmi** (`0x8dc1…8f94`) untuk setiap pool. Pool terbaik ditandai, dan selisih pool lain ditampilkan.
+- Bisa **Beli** (USDG → saham) atau **Jual** (saham → USDG). Harga diperbarui otomatis setiap 15 detik.
+- Tombol **Swap** membuka **aplikasi Uniswap** dengan token dan jumlah yang sudah terisi. RETRA tidak membuat atau mengirim transaksi apa pun.
+- **Filter keamanan:** hanya pool **tanpa hook khusus** dan dengan **fee maksimal 1%** yang ditampilkan. Banyak pool di Robinhood Chain memasang fee 50–99% (jebakan) atau menjalankan kode hook yang belum diperiksa.
+- Daftar pool ada di `app/pools.json` dan dibuat oleh `node tools/discover-pools.mjs`, yang mencari event `Initialize` di PoolManager untuk setiap pasangan token/USDG, mengecek likuiditas, lalu mencoba quote. Jalankan ulang skrip ini sesekali untuk menangkap pool baru (butuh `npm install` di `api/` dulu; memakan waktu sekitar 10–15 menit).
+
 ## Aplikasi MVP (Callouts Lite)
 
 🧪 **App:** https://retrahub.github.io/RETRA/app/

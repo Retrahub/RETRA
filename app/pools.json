@@ -1,0 +1,514 @@
+{
+  "generatedAt": "2026-11-29T16:06:04.537Z",
+  "chainId": 4663,
+  "quoter": "0x8dc178efb8111bb0973dd9d722ebeff267c98f94",
+  "stateView": "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b",
+  "usdg": {
+    "symbol": "USDG",
+    "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "decimals": 6
+  },
+  "tokens": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple",
+      "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xc748f4671a867db48b552f6b7650bf3255e05f80f00e3f7aad1b17ccb7898fdb",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "137838418266635504",
+          "createdBlock": 8379983
+        },
+        {
+          "id": "0xda4116b5894ee7479e64eae9276e1a2944ef0e5ce863a299d296a15618deee01",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 10000,
+          "liquidity": "143531185134834",
+          "createdBlock": 3813868
+        },
+        {
+          "id": "0xe5b9112909fde74416b44bb2169bb89870a1363e9897151a90126aa8e140d54f",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+          "fee": 250,
+          "tickSpacing": 3,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 250,
+          "liquidity": "26112501043791",
+          "createdBlock": 55896394
+        }
+      ]
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA",
+      "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0x3bb34a44f1b2b5f32c034c38a53065a521a47b199700fa9bd19d60985ff24bf1",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "38153094361770051",
+          "createdBlock": 1576460
+        },
+        {
+          "id": "0x84e2847d2fe2dab492ca065326efa51b6f7e0924f200f983b9939530834df815",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 80,
+          "tickSpacing": 1,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 80,
+          "liquidity": "403217219740665",
+          "createdBlock": 52314444
+        },
+        {
+          "id": "0x33833d86c64846f507e8e862cfc6ed33f029f3d0d679b629e51cea9ad0b25a26",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 2000,
+          "tickSpacing": 40,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 2000,
+          "liquidity": "22089854445576",
+          "createdBlock": 21262804
+        },
+        {
+          "id": "0x2d6ec380a3dc18dc4a2067ba6884835b49455cd79c8afa1f7625b6b2f85670a6",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 500,
+          "tickSpacing": 10,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 500,
+          "liquidity": "12780327839514",
+          "createdBlock": 13180220
+        },
+        {
+          "id": "0x6444a8e0b267406a15db74ca00c4a24bdfa81ed3180f5b6d0851f8ed6f4f29c5",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 100,
+          "tickSpacing": 1,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 100,
+          "liquidity": "10919120901662",
+          "createdBlock": 18594337
+        },
+        {
+          "id": "0x1d6b86ca25e01a320aa392d6b64e68c364245c2071a7315e80e3e0ccb7e87cc3",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 50,
+          "tickSpacing": 1,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 50,
+          "liquidity": "1394893242746",
+          "createdBlock": 18185847
+        }
+      ]
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla",
+      "address": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0x8517f8071ae5b831b738052f12125e8e3d6c158b78728aa44ce3b25e5104d32e",
+          "currency0": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "123190596874701545",
+          "createdBlock": 2670479
+        }
+      ]
+    },
+    {
+      "symbol": "SPY",
+      "name": "SPDR S&P 500 ETF",
+      "address": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xfe2a80bb5618fd14984b92ca6d45bf5ba67443ddb1435e28b2e48df2fc1526cd",
+          "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "505801523514157281",
+          "createdBlock": 9349681
+        },
+        {
+          "id": "0xe5923c8a8be481ec89a2ca784a2bbfa4235de6d88f92260fd66b660c4babf907",
+          "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 500,
+          "tickSpacing": 5,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 500,
+          "liquidity": "254201567578340167",
+          "createdBlock": 27032740
+        },
+        {
+          "id": "0xce8a4c040fb702aa6ef2283cc2dc16e3fa5ca963fe637c016641767537aac52f",
+          "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 275,
+          "tickSpacing": 3,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 275,
+          "liquidity": "130434374710443804",
+          "createdBlock": 124112802
+        },
+        {
+          "id": "0xe1ae6a4c6ccc9f037389a8d50a4f577bde1a9fe01d85d88ecbbd39955ce53288",
+          "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 100,
+          "tickSpacing": 1,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 100,
+          "liquidity": "81132129689642044",
+          "createdBlock": 84702740
+        },
+        {
+          "id": "0xf840a23a88418eebafeedba18aaefb9709c2e3c91ab0749962f6181e28205dd9",
+          "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 9000,
+          "tickSpacing": 90,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 9000,
+          "liquidity": "370972181249482",
+          "createdBlock": 24417142
+        },
+        {
+          "id": "0x373af02ddc07b764382372fe98f92410d3d70e6eb21f253199a8f458303a8bf2",
+          "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 500,
+          "tickSpacing": 10,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 500,
+          "liquidity": "45977028599",
+          "createdBlock": 17445559
+        }
+      ]
+    },
+    {
+      "symbol": "QQQ",
+      "name": "Invesco QQQ",
+      "address": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xf9568ec0cba6e9ba30d9daabbf3e807813b8852e5737b7d83ea06529c73c9758",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "27185714519916",
+          "createdBlock": 18808617
+        },
+        {
+          "id": "0xd3d49eaab15eb8f4d1d480a8518fc3ce4e60ca81d69904b3e7dc53b4fc0ce2d9",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 10000,
+          "liquidity": "13604308252813",
+          "createdBlock": 847603
+        },
+        {
+          "id": "0x05ff65d731121da3c9816429176f2d622db9bd58f08a63904dd131a6ad9215d9",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+          "fee": 2500,
+          "tickSpacing": 25,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 2500,
+          "liquidity": "6588639",
+          "createdBlock": 50491407
+        }
+      ]
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft",
+      "address": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0x9194a557b6a6bb2236b49ea7e2bbccec5d3eeb705aef00903be4b3de1d949579",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "37091889336489637",
+          "createdBlock": 12971135
+        },
+        {
+          "id": "0xdd04fe28b7f5fcb07b492cfd434286ff1a54b12eaa69ff00a2807fa1f2adc6a8",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
+          "fee": 900,
+          "tickSpacing": 9,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 900,
+          "liquidity": "54203228003625",
+          "createdBlock": 52714757
+        }
+      ]
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet",
+      "address": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xd4ecb79fdc521d7725d22b33ed43cb4e47aa96bfad76aa29577e3151f723ac5e",
+          "currency0": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "16462538125232623",
+          "createdBlock": 8386390
+        },
+        {
+          "id": "0xef22239f96c6ac95dcd57b90c6b14c0cc8c3c16844def34daef68dc9dd945344",
+          "currency0": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 10000,
+          "liquidity": "584374932555",
+          "createdBlock": 6038546
+        }
+      ]
+    },
+    {
+      "symbol": "AMZN",
+      "name": "Amazon",
+      "address": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xd32646872e6712af8cf778e34b6bbef1d2ae0bddd83764e1b07333518ad59333",
+          "currency0": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "6445235027103787",
+          "createdBlock": 10379084
+        },
+        {
+          "id": "0xefc94885c96b02696b9b45de43eeeb8ac53c0199cab42b4daae4911b96fb8825",
+          "currency0": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 2400,
+          "tickSpacing": 24,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 2400,
+          "liquidity": "4860735176514197",
+          "createdBlock": 54549028
+        },
+        {
+          "id": "0x751e89b1e830a959e282377cf53bacc046ff7d6b67c6209504c3db692992c3cd",
+          "currency0": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "fee": 2500,
+          "tickSpacing": 25,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 2500,
+          "liquidity": "942576488176619",
+          "createdBlock": 53559127
+        }
+      ]
+    },
+    {
+      "symbol": "META",
+      "name": "Meta Platforms",
+      "address": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0x5875d407a42965b0e768c8925cea290e06fa50603ef34fc99eb92a1050e6ae36",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "97801999153730976",
+          "createdBlock": 6937031
+        },
+        {
+          "id": "0xc58bb68060bcb7b3ea0f6d4a4afef1e57f628722e808db12afb6d1733552872f",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+          "fee": 310,
+          "tickSpacing": 3,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 310,
+          "liquidity": "974591857344274",
+          "createdBlock": 65205116
+        },
+        {
+          "id": "0xa808e67719941dbbf6a665d6ecf78d6767b176be7109fdd051bce211e6d696eb",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+          "fee": 2000,
+          "tickSpacing": 10,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 2000,
+          "liquidity": "12384045639356",
+          "createdBlock": 64284110
+        }
+      ]
+    },
+    {
+      "symbol": "PLTR",
+      "name": "Palantir",
+      "address": "0x894E1EC2D74FFE5AEF8Dc8A9e84686acCB964F2A",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xee430ee1003e1985e1828a01b9a20dad67ad4302994fe2abb4a173de4ac54623",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0x894E1EC2D74FFE5AEF8Dc8A9e84686acCB964F2A",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 10000,
+          "liquidity": "71293470978078401",
+          "createdBlock": 7080022
+        },
+        {
+          "id": "0xc59eaeda6d1a6f031bc7e1d039772f2d675e7b4de2c8668610f4471bd60b3802",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0x894E1EC2D74FFE5AEF8Dc8A9e84686acCB964F2A",
+          "fee": 1500,
+          "tickSpacing": 15,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 1500,
+          "liquidity": "369999196144214",
+          "createdBlock": 56093253
+        }
+      ]
+    },
+    {
+      "symbol": "AMD",
+      "name": "AMD",
+      "address": "0x86923f96303D656E4aa86D9d42D1e57ad2023fdC",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xde9f85fdd9e05a943a52f2c69ffafe3064a3287df03d02c9b431bc92d4781274",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0x86923f96303D656E4aa86D9d42D1e57ad2023fdC",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 10000,
+          "liquidity": "36270647009830053",
+          "createdBlock": 1572284
+        },
+        {
+          "id": "0x0147d1038acac38d1a1c0082f5529d2ca5f6610a952a0ae632b6465306fa3c7d",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0x86923f96303D656E4aa86D9d42D1e57ad2023fdC",
+          "fee": 375,
+          "tickSpacing": 4,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 375,
+          "liquidity": "520797957",
+          "createdBlock": 59114213
+        }
+      ]
+    },
+    {
+      "symbol": "COIN",
+      "name": "Coinbase",
+      "address": "0x6330D8C3178a418788dF01a47479c0ce7CCF450b",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0x007a13fa152f6dc383cad20a8eaab4e1e2538b606936eae2a424f8aa47d6db31",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0x6330D8C3178a418788dF01a47479c0ce7CCF450b",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 10000,
+          "liquidity": "29481908083484953",
+          "createdBlock": 16650907
+        }
+      ]
+    },
+    {
+      "symbol": "NFLX",
+      "name": "Netflix",
+      "address": "0xE0444EF8BF4eD74f74FD73686e2ddF4C1c5591E8",
+      "decimals": 18,
+      "pools": [
+        {
+          "id": "0xe4930a6215f21aa3b37c01adbded3362f56ae31b9a60066f5f9641e601d5111f",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xE0444EF8BF4eD74f74FD73686e2ddF4C1c5591E8",
+          "fee": 10000,
+          "tickSpacing": 100,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 10000,
+          "liquidity": "7086235980154001",
+          "createdBlock": 13418254
+        },
+        {
+          "id": "0xc3ce6292ae631e73a6adc6faaad7d10e326a9d11517a6dfcd001345d20097df4",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xE0444EF8BF4eD74f74FD73686e2ddF4C1c5591E8",
+          "fee": 1500,
+          "tickSpacing": 15,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 1500,
+          "liquidity": "173558454518308",
+          "createdBlock": 53667316
+        }
+      ]
+    }
+  ],
+  "filter": "no custom hooks, fee <= 1% (10000), liquidity > 0, quotes 10 USDG"
+}

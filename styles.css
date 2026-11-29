@@ -429,6 +429,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .eyebrow--swap { color: var(--swap); }
 .eyebrow--pools { color: var(--pools); }
 .module--swap { --accent: var(--swap); }
+.btn--swap { background: var(--swap); color: #0b1430; }
+.btn--swap:hover { filter: brightness(1.08); }
 .module--pools { --accent: var(--pools); }
 
 /* Hero market clock */

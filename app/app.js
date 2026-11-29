@@ -17,7 +17,7 @@ import {
   stringToHex,
   verifyMessage,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
-import { API_URL, BLOCKSCOUT_API, CHAIN, CONTRACTS, MAX_POSITIONS, SESSION_HOURS } from "./chain.js?v=4";
+import { API_URL, BLOCKSCOUT_API, CHAIN, CONTRACTS, MAX_POSITIONS, SESSION_HOURS } from "./chain.js?v=6";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -29,9 +29,18 @@ const MAX_TEXT = 280;
    ========================================================= */
 const STR = {
   en: {
-    eyebrow: "Week 2 preview",
-    title: "Every LP position is a post",
-    lead: "Sign in with your wallet, pick one of your open Uniswap v4 positions on Robinhood Chain and post it as a callout. Every card is checked against the chain.",
+    eyebrow: "RETRA app · beta",
+    title: "Compare, swap and share stock-token trades",
+    lead: "Compare live prices for stock tokens on Robinhood Chain, then post your open Uniswap v4 positions as callouts. Every number comes from the chain, and RETRA never holds your funds.",
+    tabSwap: "Swap",
+    swapTitle: "Best price for stock tokens",
+    swapSub: "Live quotes from every Uniswap v4 pool that pairs the token with USDG on Robinhood Chain. Compare them, then swap in the Uniswap app. RETRA never touches your funds.",
+    swapBeta: "Beta · quotes only",
+    swapBuy: "Buy",
+    swapSell: "Sell",
+    swapToken: "Stock token",
+    swapFilter: "Only pools without custom hooks and with a fee of 1% or less are shown. Many pools on the chain charge 50–99% or run unreviewed code.",
+    swapFine: "Uniswap's router picks its own route, usually at or above the best pool here. Check the amount in your wallet before you sign. Stock tokens can lose value.",
     signinTitle: "Sign in with your wallet",
     signinBody: "One signature proves the wallet is yours. No gas, no approval.",
     connect: "Connect wallet",
@@ -119,9 +128,18 @@ const STR = {
     footer: "Data is read live from Robinhood Chain (public RPC), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.",
   },
   id: {
-    eyebrow: "Pratinjau minggu 2",
-    title: "Setiap posisi LP adalah postingan",
-    lead: "Masuk dengan wallet, pilih salah satu posisi Uniswap v4 kamu yang masih terbuka di Robinhood Chain, lalu posting sebagai callout. Setiap kartu dicek langsung ke chain.",
+    eyebrow: "Aplikasi RETRA · beta",
+    title: "Bandingkan, swap, dan bagikan trade token saham",
+    lead: "Bandingkan harga live token saham di Robinhood Chain, lalu posting posisi Uniswap v4 kamu yang masih terbuka sebagai callout. Setiap angka berasal dari chain, dan RETRA tidak pernah memegang danamu.",
+    tabSwap: "Swap",
+    swapTitle: "Harga terbaik untuk token saham",
+    swapSub: "Harga live dari semua pool Uniswap v4 yang memasangkan token itu dengan USDG di Robinhood Chain. Bandingkan, lalu swap di aplikasi Uniswap. RETRA tidak pernah menyentuh danamu.",
+    swapBeta: "Beta · hanya harga",
+    swapBuy: "Beli",
+    swapSell: "Jual",
+    swapToken: "Token saham",
+    swapFilter: "Hanya pool tanpa hook khusus dan dengan fee maksimal 1% yang ditampilkan. Banyak pool di chain ini memasang fee 50–99% atau menjalankan kode yang belum diperiksa.",
+    swapFine: "Router Uniswap memilih rutenya sendiri, biasanya sama atau lebih baik dari pool terbaik di sini. Cek jumlahnya di wallet sebelum tanda tangan. Token saham bisa turun nilainya.",
     signinTitle: "Masuk dengan wallet",
     signinBody: "Satu tanda tangan membuktikan wallet ini milikmu. Tanpa gas, tanpa approval.",
     connect: "Hubungkan wallet",
@@ -1037,13 +1055,19 @@ async function submitCallout(e) {
 /* =========================================================
    Views (#feed / #positions)
    ========================================================= */
+const VIEWS = ["swap", "feed", "positions"];
+const viewFromHash = () => {
+  const h = location.hash.slice(1);
+  return VIEWS.includes(h) ? h : null;
+};
 function go(view) {
-  const next = view === "positions" ? "positions" : "feed";
+  const next = VIEWS.includes(view) ? view : "feed";
   if (location.hash !== `#${next}`) history.replaceState(null, "", `${location.pathname}${location.search}#${next}`);
   showView(next);
 }
 function showView(view) {
   state.view = view;
+  $("#viewSwap").hidden = view !== "swap";
   $("#viewFeed").hidden = view !== "feed";
   $("#viewPositions").hidden = view !== "positions";
   $$(".tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.view === view)));
@@ -1064,6 +1088,7 @@ function setLang(next) {
   renderPositions();
   renderFeed();
   if (msgKey) say(msgKey, $("#accountMsg").dataset.tone);
+  window.dispatchEvent(new CustomEvent("retra:lang", { detail: lang })); // swap.js redraws its text
 }
 
 /* =========================================================
@@ -1120,7 +1145,7 @@ $$(".tab").forEach((tab) =>
     go(tab.dataset.view);
   })
 );
-window.addEventListener("hashchange", () => showView(location.hash === "#positions" ? "positions" : "feed"));
+window.addEventListener("hashchange", () => showView(viewFromHash() || "feed"));
 $("#composeForm").addEventListener("submit", submitCallout);
 $("#composeText").addEventListener("input", () => {
   updateCount();
@@ -1162,7 +1187,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__retraDebug 
   setLang(initialLang);
 
   const param = new URL(location.href).searchParams.get("address");
-  showView(location.hash === "#positions" || (param && location.hash !== "#feed") ? "positions" : "feed");
+  showView(viewFromHash() || (param ? "positions" : "feed"));
 
   state.session = loadSession();
   // A server session must still be accepted by the API.
