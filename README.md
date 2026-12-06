@@ -150,7 +150,7 @@ npm run fork:pools     # gladi bersih di salinan mainnet: PoolManager, feed, tok
 npm run deploy:pools   # mainnet: hook + kalender + 12 pool, harus mengetik yes (aman dijalankan ulang)
 ```
 
-Detail teknis, invarian, kekuasaan owner, dan batasan yang diketahui: `contracts/AUDIT.md`. Cara melapor celah dan bug bounty: `SECURITY.md`.
+Detail teknis, invarian, kekuasaan owner, dan batasan yang diketahui: `contracts/AUDIT.md`. Cara melapor masalah keamanan: `SECURITY.md`.
 
 ## Struktur
 
@@ -175,7 +175,7 @@ app/chain.js     Robinhood Chain + alamat kontrak Uniswap v4
 contracts/       smart contract (Hardhat): RetraProof.sol, pools/RetraSessionHook.sol, tes, skrip kunci dan deploy, AUDIT.md
 app/pools.js     tab Pools: sesi, aturan, harga, tambah/tarik modal, statistik LP
 app/lp-tx.js     matematika likuiditas + calldata PositionManager (diuji di fork mainnet)
-SECURITY.md      cara melapor celah dan bug bounty
+SECURITY.md      cara melapor masalah keamanan (tanpa bug bounty)
 ```
 
 Tidak ada build step dan tidak ada dependency.
