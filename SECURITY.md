@@ -1,6 +1,6 @@
-# Security policy and bug bounty
+# Security policy
 
-RETRA is an **unaudited beta**. Its contracts run on Robinhood Chain mainnet with small caps. Please help us find problems before the caps go up.
+RETRA is an **unaudited beta**. Its contracts run on Robinhood Chain mainnet with small caps. If you find a problem, please tell us privately so we can fix it. There is no bug bounty and no reward.
 
 ## How to report
 
@@ -30,19 +30,6 @@ Out of scope:
 - Filling a pool's beta caps with many small swaps (known, and it costs the attacker fees).
 - Price moves, impermanent loss and normal market risk.
 - Spam, social engineering, phishing, physical attacks, and denial of service against the website host or public RPCs.
-
-## Rewards
-
-The bounty is in USDG, paid from the RETRA treasury, for the first valid report of each issue:
-
-| Severity | Example | Reward |
-|---|---|---|
-| Critical | LP or bounty funds can be taken or locked forever | to be announced |
-| High | Swaps can be forced at a far-off price, caps or the price check can be bypassed | to be announced |
-| Medium | Wrong session, fee or cap applied; a funder cannot get a refund they are owed | to be announced |
-| Low | Website shows wrong numbers that could mislead a user | credit in the release notes |
-
-The reward amounts are set by the owner and will be published here. Until then, valid reports are credited publicly (if you want) and reviewed first.
 
 ## Safe harbor
 

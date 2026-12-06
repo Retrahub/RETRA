@@ -1,6 +1,6 @@
 # RETRA contracts: audit package
 
-Everything an auditor (or a bug-bounty hunter) needs to review RETRA's contracts. Both contracts are **unaudited beta** code on Robinhood Chain mainnet (chain id 4663) with small caps.
+Everything an auditor (or anyone checking the code) needs to review RETRA's contracts. Both contracts are **unaudited beta** code on Robinhood Chain mainnet (chain id 4663) with small caps.
 
 ## Scope
 
@@ -66,4 +66,4 @@ See `README.md` ("RetraProof") for the flow. Invariants: the contract's USDG bal
 
 ## Getting a professional audit
 
-Suggested order once there is real money in the pools: (1) a public bug bounty with the policy in `../SECURITY.md`; (2) a competitive audit (for example Code4rena, Sherlock or Cantina) or a firm review of the ~600 lines in scope; (3) raise caps only after fixes are deployed and re-verified.
+Suggested order once there is real money in the pools: (1) a competitive audit (for example Code4rena, Sherlock or Cantina) or a firm review of the ~600 lines in scope; (2) raise caps only after fixes are deployed and re-verified. Problems found in the meantime can be reported privately as described in `../SECURITY.md` (no bug bounty).
