@@ -17,6 +17,13 @@ module.exports = {
     }
   },
   networks: {
+    // FORK=1 runs the in-memory chain as a copy of Robinhood Chain mainnet (npm run fork:pools). Test accounts only.
+    hardhat: process.env.FORK
+      ? {
+          forking: { url: process.env.FORK_RPC || "https://rpc.mainnet.chain.robinhood.com" },
+          chains: { 4663: { hardforkHistory: { cancun: 0 } } }
+        }
+      : {},
     robinhoodTestnet: { url: "https://rpc.testnet.chain.robinhood.com", chainId: 46630, accounts },
     robinhood: { url: "https://rpc.mainnet.chain.robinhood.com", chainId: 4663, accounts }
   }

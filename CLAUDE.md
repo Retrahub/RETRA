@@ -18,6 +18,7 @@
 
 ## Smart contracts (`contracts/`)
 - Hardhat; `npm test`, `npm run deploy:mainnet`, `npm run verify`. RetraProof (USDG bounty escrow) is live on Robinhood Chain mainnet; addresses in `contracts/deployments/mainnet.json`.
+- RETRA Pools: `contracts/pools/RetraSessionHook.sol` (Uniswap v4 hook: New York session fees, USDG caps, Chainlink price band; holds no funds). 12 stock/USDG pools; config in `scripts/lib/pools-config.js` (tokens, Chainlink feeds, NYSE calendar). `npm run fork:pools` rehearses on a mainnet fork; `npm run deploy:pools` deploys (owner types yes) and writes `app/retra-pools.json`, which the Pools and Swap tabs read. Extend the holiday calendar every year (`setCalendar`). Design, invariants and owner powers: `contracts/AUDIT.md`; bug bounty: `SECURITY.md` (GitHub private vulnerability reporting is on).
 - The deployer key lives only in `contracts/.env` (git-ignored). The owner enters it in their own terminal (`npm run key:set` / `key:new`; the scripts refuse to run without a real terminal). Never read, print, log, commit or ask for that key, and never run the key scripts for the owner. Mainnet deploys ask the owner to type yes in their own terminal.
 
 ## Talking to the owner

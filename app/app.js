@@ -33,13 +33,14 @@ const STR = {
     title: "Compare, swap and share stock-token trades",
     lead: "Compare live prices for stock tokens on Robinhood Chain, then post your open Uniswap v4 positions as callouts. Every number comes from the chain, and RETRA never holds your funds.",
     tabSwap: "Swap",
+    tabPools: "Pools",
     swapTitle: "Best price for stock tokens",
     swapSub: "Live quotes from every Uniswap v4 pool that pairs the token with USDG on Robinhood Chain. Compare them, then swap in the Uniswap app. RETRA never touches your funds.",
     swapBeta: "Beta · quotes only",
     swapBuy: "Buy",
     swapSell: "Sell",
     swapToken: "Stock token",
-    swapFilter: "Only pools without custom hooks and with a fee of 1% or less are shown. Many pools on the chain charge 50–99% or run unreviewed code.",
+    swapFilter: "Only pools with a fee of 1% or less and no custom hooks are shown, plus RETRA's own pools (market-hours fee). Many pools on the chain charge 50–99% or run unreviewed code.",
     swapFine: "Prefer Uniswap? The same tokens and amount open in the Uniswap app, whose router picks its own route. Check the amount in your wallet before you sign. Stock tokens can lose value.",
     swapInRetra: "Swap in RETRA",
     swapExecBeta: "Beta · start small",
@@ -136,13 +137,14 @@ const STR = {
     title: "Bandingkan, swap, dan bagikan trade token saham",
     lead: "Bandingkan harga live token saham di Robinhood Chain, lalu posting posisi Uniswap v4 kamu yang masih terbuka sebagai callout. Setiap angka berasal dari chain, dan RETRA tidak pernah memegang danamu.",
     tabSwap: "Swap",
+    tabPools: "Pools",
     swapTitle: "Harga terbaik untuk token saham",
     swapSub: "Harga live dari semua pool Uniswap v4 yang memasangkan token itu dengan USDG di Robinhood Chain. Bandingkan, lalu swap di aplikasi Uniswap. RETRA tidak pernah menyentuh danamu.",
     swapBeta: "Beta · hanya harga",
     swapBuy: "Beli",
     swapSell: "Jual",
     swapToken: "Token saham",
-    swapFilter: "Hanya pool tanpa hook khusus dan dengan fee maksimal 1% yang ditampilkan. Banyak pool di chain ini memasang fee 50–99% atau menjalankan kode yang belum diperiksa.",
+    swapFilter: "Hanya pool dengan fee maksimal 1% dan tanpa hook khusus yang ditampilkan, ditambah pool milik RETRA sendiri (fee ikut jam bursa). Banyak pool di chain ini memasang fee 50–99% atau menjalankan kode yang belum diperiksa.",
     swapFine: "Lebih suka Uniswap? Token dan jumlah yang sama terbuka di aplikasi Uniswap, yang router-nya memilih rute sendiri. Cek jumlahnya di wallet sebelum tanda tangan. Token saham bisa turun nilainya.",
     swapInRetra: "Swap di RETRA",
     swapExecBeta: "Beta · mulai kecil",
@@ -1063,7 +1065,7 @@ async function submitCallout(e) {
 /* =========================================================
    Views (#feed / #positions)
    ========================================================= */
-const VIEWS = ["swap", "feed", "positions"];
+const VIEWS = ["swap", "pools", "feed", "positions"];
 const viewFromHash = () => {
   const h = location.hash.slice(1);
   return VIEWS.includes(h) ? h : null;
@@ -1076,6 +1078,7 @@ function go(view) {
 function showView(view) {
   state.view = view;
   $("#viewSwap").hidden = view !== "swap";
+  $("#viewPools").hidden = view !== "pools";
   $("#viewFeed").hidden = view !== "feed";
   $("#viewPositions").hidden = view !== "positions";
   $$(".tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.view === view)));

@@ -46,6 +46,7 @@ const STR = {
     best: "Best",
     hook: "hook",
     dynamic: "dynamic fee",
+    retraFee: "fee by market session",
     vsBest: (p) => `${p} vs best`,
     price: (base, quote, p) => `1 ${base} = ${p} ${quote}`,
     go: (pay, get) => `Swap ${pay} → ${get} on Uniswap ↗`,
@@ -91,6 +92,7 @@ const STR = {
     best: "Terbaik",
     hook: "hook",
     dynamic: "fee dinamis",
+    retraFee: "fee ikut sesi bursa",
     vsBest: (p) => `${p} dari terbaik`,
     price: (base, quote, p) => `1 ${base} = ${p} ${quote}`,
     go: (pay, get) => `Swap ${pay} → ${get} di Uniswap ↗`,
@@ -283,13 +285,13 @@ function render() {
     .map((q, i) => {
       const p = q.pool;
       const dyn = (p.fee & 0x800000) !== 0;
-      const feeTxt = dyn ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee);
-      const hooked = p.hooks.toLowerCase() !== ZERO;
+      const feeTxt = p.retra ? t("retraFee") : dyn ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee);
+      const hooked = p.hooks.toLowerCase() !== ZERO && !p.retra;
       // Price of one stock token in USDG for this quote.
       const px = state.dir === "buy" ? Number(state.amount) / q.out : q.out / Number(state.amount);
       const diff = i === 0 ? "" : `<span class="qrow__diff mono">${esc(t("vsBest", `${(((q.out - best) / best) * 100).toFixed(2)}%`))}</span>`;
       return `<li class="qrow${i === 0 ? " qrow--best" : ""}">
-        <span class="qrow__name">Uniswap v4 · ${esc(feeTxt)}${hooked ? ` <span class="tag" title="${esc(p.hooks)}">${esc(t("hook"))}</span>` : ""}${
+        <span class="qrow__name">${p.retra ? "RETRA Pools" : "Uniswap v4"} · ${esc(feeTxt)}${hooked ? ` <span class="tag" title="${esc(p.hooks)}">${esc(t("hook"))}</span>` : ""}${
           i === 0 ? ` <span class="tag tag--swap">${esc(t("best"))}</span>` : ""
         }</span>
         <span class="qrow__out">${fmtNum(q.out)} ${esc(out.symbol)}</span>
@@ -318,6 +320,20 @@ async function start() {
   } catch (e) {
     $("#swapUpdated").textContent = t("noData");
     return;
+  }
+  // RETRA's own pools (market-hours fee, set by the RETRA hook), once they are deployed.
+  try {
+    const res = await fetch("retra-pools.json?v=1", { headers: { accept: "application/json" } });
+    if (res.ok) {
+      const retra = await res.json();
+      for (const rp of retra.pools || []) {
+        const tk = data.tokens.find((x) => x.symbol === rp.symbol);
+        if (!tk || tk.pools.some((p) => p.id === rp.poolId)) continue;
+        tk.pools.push({ id: rp.poolId, currency0: rp.currency0, currency1: rp.currency1, fee: rp.fee, tickSpacing: rp.tickSpacing, hooks: rp.hooks, lpFee: null, retra: true });
+      }
+    }
+  } catch (e) {
+    /* RETRA pools are optional for quoting */
   }
   const sel = $("#swapToken");
   sel.innerHTML = data.tokens
@@ -442,8 +458,8 @@ function renderExec() {
   const rows = [];
   if (best) {
     const p = best.pool;
-    const feeTxt = (p.fee & 0x800000) !== 0 ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee);
-    rows.push([t("exPool"), `Uniswap v4 · ${feeTxt}`]);
+    const feeTxt = p.retra ? t("retraFee") : (p.fee & 0x800000) !== 0 ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee);
+    rows.push([t("exPool"), `${p.retra ? "RETRA Pools" : "Uniswap v4"} · ${feeTxt}`]);
     rows.push([t("exExpect"), `${fmtNum(best.out)} ${out.symbol}`]);
     rows.push([t("exMin"), `${fmtNum(Number(formatUnits(minOut(best.raw, ex.bps), out.decimals)))} ${out.symbol}`]);
   }

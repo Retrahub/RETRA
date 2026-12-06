@@ -68,6 +68,7 @@
 
     <nav class="tabs" role="tablist" aria-label="Views">
       <a href="#swap" role="tab" class="tab" id="tabSwap" data-view="swap" data-i18n="tabSwap">Swap</a>
+      <a href="#pools" role="tab" class="tab" id="tabPools" data-view="pools" data-i18n="tabPools">Pools</a>
       <a href="#feed" role="tab" class="tab" id="tabFeed" data-view="feed" data-i18n="tabFeed">Feed</a>
       <a href="#positions" role="tab" class="tab" id="tabPositions" data-view="positions" data-i18n="tabPositions">My positions</a>
     </nav>
@@ -99,7 +100,7 @@
             <span class="mono muted" data-i18n="swapToken">Stock token</span>
             <select id="swapToken" class="input"></select>
           </label>
-          <p class="swap__filter mono muted" data-i18n="swapFilter">Only pools without custom hooks and with a fee of 1% or less are shown. Many pools on the chain charge 50–99% or run unreviewed code.</p>
+          <p class="swap__filter mono muted" data-i18n="swapFilter">Only pools with a fee of 1% or less and no custom hooks are shown, plus RETRA's own pools (market-hours fee). Many pools on the chain charge 50–99% or run unreviewed code.</p>
         </form>
 
         <div class="swap__quotes">
@@ -131,6 +132,68 @@
             <p class="fine" data-i18n="swapFine">Prefer Uniswap? The same tokens and amount open in the Uniswap app, whose router picks its own route. Check the amount in your wallet before you sign. Stock tokens can lose value.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- POOLS (beta): stock/USDG pools whose fee and limits follow the New York session. Text comes from pools.js. -->
+    <section class="view" id="viewPools" role="tabpanel" aria-labelledby="tabPools" hidden>
+      <header class="positions__head">
+        <div>
+          <h2 data-pi18n="title">Pools that keep market hours</h2>
+          <p class="muted feed__sub" data-pi18n="sub"></p>
+        </div>
+        <span class="tag tag--warn" data-pi18n="beta">Beta · unaudited</span>
+      </header>
+      <p class="mono muted swap__status" id="poolsStatus" role="status" aria-live="polite"></p>
+
+      <div class="pools__top">
+        <div class="panel pools__clock" id="poolsClock"></div>
+        <div class="panel pools__rules">
+          <strong data-pi18n="rulesTitle">Rules per session</strong>
+          <div class="pools__scroll"><table class="ptable" id="poolsRules"></table></div>
+          <p class="fine" data-pi18n="rulesFine"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <strong data-pi18n="listTitle">All RETRA pools</strong>
+        <div class="pools__scroll"><table class="ptable" id="poolsList"></table></div>
+        <p class="fine" data-pi18n="listFine"></p>
+      </div>
+
+      <div class="pools__top">
+        <div class="panel pools__add" id="poolsAdd">
+          <div class="swap__exec-head">
+            <strong data-pi18n="addTitle">Add liquidity</strong>
+            <span class="tag tag--warn" data-pi18n="addBeta">Start small</span>
+          </div>
+          <label class="swap__field" for="poolsToken">
+            <span class="mono muted" data-pi18n="pool">Pool</span>
+            <select id="poolsToken" class="input"></select>
+          </label>
+          <label class="swap__field" for="poolsAmount">
+            <span class="mono muted" data-pi18n="usdgSide">USDG you put in</span>
+            <span class="swap__row">
+              <input id="poolsAmount" class="input mono" type="text" inputmode="decimal" value="50" autocomplete="off" />
+              <span class="swap__unit mono">USDG</span>
+            </span>
+          </label>
+          <dl class="kv swap__summary" id="poolsSummary"></dl>
+          <ol class="swap__steps" id="poolsSteps"></ol>
+          <button type="button" class="btn btn--swap swap__btn" id="poolsBtn" disabled>Connect wallet</button>
+          <p class="swap__msg" id="poolsMsg" role="status" aria-live="polite"></p>
+          <p class="fine" data-pi18n="addFine"></p>
+        </div>
+        <div class="panel pools__mine">
+          <strong data-pi18n="mineTitle">Your RETRA positions</strong>
+          <div id="poolsMine" class="pools__minelist"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <strong data-pi18n="statsTitle">What LPs earned, per session</strong>
+        <div class="pools__scroll"><table class="ptable" id="poolsStats"></table></div>
+        <p class="fine" data-pi18n="statsFine"></p>
       </div>
     </section>
 
@@ -210,6 +273,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
   <script type="module" src="app.js?v=6"></script>
-  <script type="module" src="swap.js?v=8"></script>
+  <script type="module" src="swap.js?v=9"></script>
+  <script type="module" src="pools.js?v=1"></script>
 </body>
 </html>

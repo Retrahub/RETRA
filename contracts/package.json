@@ -10,11 +10,14 @@
     "key:check": "node scripts/check-key.js",
     "deploy:testnet": "hardhat run scripts/deploy-proof.js --network robinhoodTestnet",
     "deploy:mainnet": "hardhat run scripts/deploy-proof.js --network robinhood",
-    "verify": "node scripts/verify.js"
+    "verify": "node scripts/verify.js",
+    "fork:pools": "node -e \"process.env.FORK='1'; require('child_process').execSync('npx hardhat run scripts/fork-pools.js', {stdio:'inherit', env: process.env})\"",
+    "deploy:pools": "hardhat run scripts/deploy-pools.js --network robinhood"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "3.1.3",
     "@openzeppelin/contracts": "5.4.0",
+    "@uniswap/v4-core": "1.0.2",
     "ethers": "6.17.0",
     "hardhat": "2.29.1"
   }

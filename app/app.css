@@ -194,3 +194,28 @@ select.input { height: 46px; padding: 0 12px; appearance: auto; }
   .swap { grid-template-columns: 1fr; }
   .cc { padding: 16px; }
 }
+
+/* ---------- Pools (RETRA Pools beta) ---------- */
+#viewPools { display: grid; gap: 16px; }
+#viewPools[hidden] { display: none; }
+#viewPools > .panel, .pools__top > .panel { display: grid; gap: 12px; min-width: 0; }
+.pools__top { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+.pools__clock { align-content: start; }
+.pools__session { font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; color: var(--pools); }
+.pools__session--3 { color: var(--proof); }
+.pools__session--0 { color: var(--muted); }
+.pools__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ptable { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.ptable th { text-align: left; font-family: var(--mono); font-size: 0.72rem; font-weight: 500; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ptable td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ptable tr:last-child td { border-bottom: 0; }
+.ptable tr.is-now td { background: var(--pools-soft); }
+.ptable tr.is-total td { font-weight: 600; border-top: 1px solid var(--line-2); }
+.ptable td.warn { color: var(--warn); }
+.pools__add { border-color: rgba(255,107,87,.35); }
+.pools__minelist { display: grid; gap: 10px; }
+.pools__pos { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); flex-wrap: wrap; }
+@media (max-width: 860px) {
+  .pools__top { grid-template-columns: minmax(0, 1fr); }
+  .pools__session { font-size: 1.6rem; }
+}
