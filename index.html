@@ -6,12 +6,26 @@
   <title>RETRA · The stock-token market on Robinhood Chain</title>
   <meta name="description" content="RETRA brings stock tokens on Robinhood Chain into one place: swap on the best route, trade in pools that keep market hours, and follow LP strategies proven on-chain." />
   <meta name="theme-color" content="#09090B" />
+  <link rel="canonical" href="https://retrahub.netlify.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="RETRA" />
+  <meta property="og:url" content="https://retrahub.netlify.app/" />
+  <meta property="og:title" content="RETRA · The stock-token market on Robinhood Chain" />
+  <meta property="og:description" content="Swap stock tokens like AAPL, NVDA and TSLA at the best live price, straight from your own wallet. Follow LP strategies proven on-chain." />
+  <meta property="og:image" content="https://retrahub.netlify.app/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="RETRA: Best price. Fair hours. Proven calls." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RETRA · The stock-token market on Robinhood Chain" />
+  <meta name="twitter:description" content="Swap stock tokens at the best live price, straight from your own wallet. Follow LP strategies proven on-chain." />
+  <meta name="twitter:image" content="https://retrahub.netlify.app/assets/og.png" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <!-- Bump ?v= on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- ============ NAV ============ -->
@@ -29,12 +43,8 @@
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav__cta">
-        <div class="lang" role="group" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="id" aria-pressed="false">ID</button>
-        </div>
-        <a href="#docs" data-link="docs" class="btn btn--ghost btn--sm hide-sm">Docs</a>
-        <a href="#launch" data-link="app" class="btn btn--primary btn--sm hide-xs">Launch app</a>
+        <a href="guide/" data-link="guide" class="btn btn--ghost btn--sm hide-sm">Guide</a>
+        <a href="app/#swap" data-link="swap" class="btn btn--primary btn--sm hide-xs">Open Swap</a>
         <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span>
         </button>
@@ -72,12 +82,12 @@
           </p>
 
           <div class="hero__actions">
-            <a href="#launch" data-link="app" class="btn btn--primary">Open Callouts
+            <a href="app/#swap" data-link="swap" class="btn btn--primary">Swap now
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-            <a href="#how" class="btn btn--ghost">See how it works</a>
+            <a href="guide/" data-link="guide" class="btn btn--ghost">New here? Read the guide</a>
           </div>
-          <p class="hero__note"><i class="pulse"></i><span>Live now: Callouts and Swap beta. Pools are in development.</span></p>
+          <p class="hero__note"><i class="pulse"></i><span>Live now: Swap beta, Pools beta and Callouts.</span></p>
         </div>
 
         <!-- Live market clock -->
@@ -139,19 +149,20 @@
             <ul>
               <li>Live quotes for 13 stock tokens</li>
               <li>Best pool highlighted, junk pools filtered out</li>
-              <li>You sign; funds never leave your wallet</li>
+              <li>Split route when two pools pay more than one</li>
+              <li>You sign; RETRA never holds your funds</li>
             </ul>
             <span class="module__link">How Swap works →</span>
           </a>
 
           <a href="#pools" class="module module--pools reveal">
-            <div class="module__top"><span class="module__status module__status--soon">Coming soon</span><span class="tag tag--pools">Pools</span></div>
+            <div class="module__top"><span class="module__status module__status--dev">Beta</span><span class="tag tag--pools">Pools</span></div>
             <h3>Pools that keep market hours.</h3>
-            <p>Liquidity for stock tokens whose fees and flow limits follow the New York exchange session.</p>
+            <p>Twelve stock-token pools whose fees and swap caps follow the New York exchange session. Unaudited beta with small caps.</p>
             <ul>
-              <li>Cheapest in regular hours</li>
-              <li>Per-swap and rolling flow caps</li>
-              <li>One fair price at the open</li>
+              <li>0.05% in regular hours, up to 1% when closed</li>
+              <li>Per-swap caps while in beta</li>
+              <li>Swaps checked against the Chainlink price</li>
             </ul>
             <span class="module__link">How Pools work →</span>
           </a>
@@ -163,7 +174,8 @@
             <ul>
               <li>Bound to a position you own</li>
               <li>Checked on-chain before it's posted</li>
-              <li>Live in-range status in the feed</li>
+              <li>Honesty checks: opened when, still held, size kept</li>
+              <li>Tail: open the same pool and range on Uniswap</li>
             </ul>
             <span class="module__link">Open Callouts →</span>
           </a>
@@ -177,7 +189,7 @@
         <header class="section__head reveal">
           <p class="eyebrow eyebrow--swap">Swap · Beta</p>
           <h2>Every route, compared. <em>Before you sign.</em></h2>
-          <p class="section__sub">Stock-token liquidity on Robinhood Chain is spread over many pools, and many of them are traps with 50–99% fees. RETRA Swap quotes every clean Uniswap v4 pool live, shows which one pays the most, and lets you swap right here (beta) or in the Uniswap app.</p>
+          <p class="section__sub">Stock-token liquidity on Robinhood Chain is spread over many pools, and many of them are traps with 50–99% fees. RETRA Swap quotes every clean Uniswap v4 pool live, shows which one pays the most, splits a trade across two pools when that pays more, and lets you swap right here (beta) or in the Uniswap app.</p>
           <div class="section__cta">
             <a href="app/#swap" class="btn btn--swap">Open Swap (beta)</a>
             <span class="muted">Live quotes for AAPL, NVDA, TSLA, SPY and 9 more.</span>
@@ -221,9 +233,13 @@
     <section class="section section--pools" id="pools">
       <div class="wrap">
         <header class="section__head reveal">
-          <p class="eyebrow eyebrow--pools">Pools · Coming soon</p>
+          <p class="eyebrow eyebrow--pools">Pools · Beta</p>
           <h2>A market with a clock. <em>A rule for every hour.</em></h2>
-          <p class="section__sub">RETRA Pools are planned liquidity for stock tokens. A Uniswap v4 hook will read the New York exchange session before every swap and set the fee and flow limits to match. The clock is live today; the pools are not open yet.</p>
+          <p class="section__sub">RETRA Pools are live on Robinhood Chain mainnet as an unaudited beta: twelve stock-token/USDG pools run by a Uniswap v4 hook that reads the New York exchange session before every swap and sets the fee and swap caps to match. The hook holds no funds, and its source is verified on the block explorer.</p>
+          <div class="section__cta">
+            <a href="app/#pools" class="btn btn--primary">Open Pools (beta)</a>
+            <span class="muted">Beta caps keep each swap small. Add liquidity only with money you can afford to lose.</span>
+          </div>
         </header>
 
         <div class="split">
@@ -325,7 +341,7 @@
           <h2>Strategies used to travel as screenshots. <em>Here the strategy is the post.</em></h2>
           <p class="section__sub">A callout is tied to one real position owned by the poster. Every number on the card is read from chain, and anyone can follow the range, sized and signed by themselves.</p>
           <div class="section__cta">
-            <a href="#launch" data-link="app" class="btn btn--callouts">Open Callouts</a>
+            <a href="app/#feed" data-link="feed" class="btn btn--callouts">Open Callouts</a>
             <span class="muted">Works today with Uniswap v4 positions on Robinhood Chain.</span>
           </div>
         </header>
@@ -470,21 +486,25 @@
               <li><span class="tag tag--callouts">Callouts</span>Public feed with live in-range status</li>
               <li><span class="tag tag--swap">Swap</span>Beta: live quotes from clean Uniswap v4 pools</li>
               <li><span class="tag tag--swap">Swap</span>Beta: swap inside RETRA, simulated before you sign</li>
+              <li><span class="tag tag--swap">Swap</span>Beta: split one trade across two pools</li>
+              <li><span class="tag tag--swap">Swap</span>Your recent swaps, from the block explorer</li>
+              <li><span class="tag tag--pools">Pools</span>Beta: 12 market-hours pools on mainnet</li>
               <li><span class="tag tag--pools">Pools</span>Live New York session clock</li>
+              <li><span class="tag tag--callouts">Callouts</span>Honesty checks on every callout</li>
+              <li><span class="tag tag--callouts">Callouts</span>Tail: same pool and range on Uniswap</li>
             </ul>
           </div>
           <div class="status__col status__col--next">
             <h3 class="status__h"><i class="ring"></i>Next</h3>
             <ul>
-              <li><span class="tag tag--callouts">Callouts</span>Anti-shill badges and range honesty</li>
-              <li><span class="tag tag--callouts">Callouts</span>One-tap tail</li>
-              <li><span class="tag tag--swap">Swap</span>Split one trade across pools</li>
+              <li><span class="tag tag--pools">Pools</span>Higher caps after a clean beta</li>
+              <li><span class="tag tag--swap">Swap</span>ETH pairs and more stock tokens</li>
+              <li><span class="tag tag--callouts">Callouts</span>Tail in one tap, without leaving RETRA</li>
             </ul>
           </div>
           <div class="status__col status__col--later">
             <h3 class="status__h"><i class="ring ring--faint"></i>Later</h3>
             <ul>
-              <li><span class="tag tag--pools">Pools</span>Session-aware pools with a Uniswap v4 hook</li>
               <li><span class="tag tag--pools">Pools</span>Opening auction</li>
               <li><span class="tag">Core</span>Third-party audit before contracts hold real money</li>
             </ul>
@@ -527,18 +547,18 @@
         <div class="faq reveal">
           <details open>
             <summary>What is RETRA?</summary>
-            <p>A stock-token market on Robinhood Chain with three tools: Swap for the best route, Pools that keep market hours, and Callouts for following LP strategies proven on-chain. Callouts is live, Swap is in beta and Pools are in development.</p>
+            <p>A stock-token market on Robinhood Chain with three tools: Swap for the best route, Pools that keep market hours, and Callouts for following LP strategies proven on-chain. Callouts is live; Swap and Pools are in beta.</p>
           </details>
           <details>
             <summary>What can I use today?</summary>
-            <p>Callouts and the Swap beta. Compare live prices for 13 stock tokens across clean Uniswap v4 pools, then swap right here or in the Uniswap app. Sign in with your wallet to post an open position as a callout and follow the public feed. The New York session clock is live too.</p>
+            <p>All three. Swap: compare live prices for 13 stock tokens across clean Uniswap v4 pools and swap right here or in the Uniswap app. Pools (beta): add liquidity to RETRA's market-hours pools. Callouts: sign in with your wallet, post an open position and follow the public feed. New to all this? Start with the <a href="guide/">beginner guide</a>.</p>
           </details>
           <details>
             <summary>Are stock tokens the same as owning the stock?</summary>
             <p>No. Stock tokens on Robinhood Chain track a share price, but holding one is not the same as owning the share through a broker. Check the issuer's terms. On-chain prices can also differ from the stock market, especially outside regular hours.</p>
           </details>
           <details>
-            <summary>Why will Pools fees change during the day?</summary>
+            <summary>Why do Pools fees change during the day?</summary>
             <p>Liquidity is thinner outside regular exchange hours, so fees rise and flow limits tighten to protect liquidity providers. Regular hours are the cheapest at 0.05%.</p>
           </details>
           <details>
@@ -561,12 +581,12 @@
     <section class="cta" id="launch">
       <div class="wrap cta__inner reveal">
         <h2>Best price. Fair hours. <em>Proven calls.</em></h2>
-        <p>Compare prices with the Swap beta and share your positions with Callouts. Pools are on the way.</p>
+        <p>Swap stock tokens at the best live price with the Swap beta, and share your positions with Callouts. Pools are on the way.</p>
         <div class="hero__actions hero__actions--center">
-          <a href="#launch" data-link="app" class="btn btn--primary">Open Callouts</a>
-          <a href="#docs" data-link="docs" class="btn btn--ghost">Read the docs</a>
+          <a href="app/#swap" data-link="swap" class="btn btn--primary">Swap now</a>
+          <a href="guide/" data-link="guide" class="btn btn--ghost">Read the guide</a>
         </div>
-        <p class="fine">Stock tokens and LP positions can lose value. Tailing copies a range, not a result. Nothing on this site is financial advice.</p>
+        <p class="fine">Stock tokens and LP positions can lose value. Tailing copies a range, not a result. Nothing on this site is financial advice. <a href="terms/">Terms &amp; risks</a></p>
       </div>
     </section>
   </main>
@@ -579,8 +599,9 @@
         <p class="muted">The stock-token market on Robinhood Chain.<br />Best price. Fair hours. Proven calls.</p>
       </div>
       <div><h4>Product</h4><a href="#swap">Swap</a><a href="#pools">Pools</a><a href="#callouts">Callouts</a></div>
-      <div><h4>Developers</h4><a href="#docs" data-link="docs">Docs</a><a href="#docs" data-link="github">GitHub</a><a href="#launch" data-link="app">Callouts app</a></div>
-      <div><h4>Project</h4><a href="#token">$RETRA</a><a href="#safety">Safety</a><a href="#status">Status</a><a href="#faq">FAQ</a></div>
+      <div><h4>Start</h4><a href="guide/" data-link="guide">Beginner guide</a><a href="app/#swap" data-link="swap">Swap app</a><a href="app/#feed" data-link="feed">Callouts feed</a><a href="#docs" data-link="docs">Developer docs</a><a href="#docs" data-link="github">GitHub</a></div>
+      <div><h4>Project</h4><a href="#token">$RETRA</a><a href="#safety">Safety</a><a href="#status">Status</a><a href="#faq">FAQ</a><a href="terms/">Terms &amp; risks</a><a href="terms/#privacy">Privacy</a></div>
+      <div class="footer__social" id="socialCol" hidden><h4>Community</h4><a href="#" data-link="x" data-optional>X (Twitter)</a><a href="#" data-link="telegram" data-optional>Telegram</a></div>
     </div>
     <div class="wrap footer__bottom mono">
       <span>© <span id="year">2026</span> RETRA</span>
@@ -589,8 +610,7 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="config.js?v=6"></script>
-  <script src="i18n.js?v=7"></script>
-  <script src="script.js?v=6"></script>
+  <script src="config.js?v=7"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

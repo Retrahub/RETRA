@@ -219,3 +219,40 @@ select.input { height: 46px; padding: 0 12px; appearance: auto; }
   .pools__top { grid-template-columns: minmax(0, 1fr); }
   .pools__session { font-size: 1.6rem; }
 }
+
+/* No wallet in this browser: open RETRA inside a wallet app (phones) */
+.wallet-help { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; border-color: rgba(108,155,255,.35); background: var(--swap-soft); }
+.wallet-help[hidden] { display: none; }
+.wallet-help p { margin-top: 4px; font-size: 0.9rem; max-width: 60ch; }
+.wallet-help__links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Swap: split route legs and "Your recent swaps" */
+.qrow__legs { display: block; margin-top: 4px; font-size: 0.75rem; line-height: 1.4; white-space: normal; }
+.swap__history { display: grid; gap: 12px; }
+.swap__history[hidden] { display: none; }
+.swap__histlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.swap__histlist li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 0.9rem; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.swap__histlist li:last-child { border-bottom: 0; }
+.swap__histlist li.muted { display: block; color: var(--muted); }
+.swap__histlist a { font-size: 0.75rem; white-space: nowrap; }
+.swap__histlist a:hover { color: var(--text); }
+.swap__histdir { font-family: var(--mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); }
+.swap__histdir.is-buy { color: var(--proof); border-color: rgba(68,224,160,.35); }
+.swap__histdir.is-sell { color: var(--pools); border-color: rgba(255,107,87,.35); }
+@media (max-width: 560px) { .swap__histlist li { grid-template-columns: auto 1fr; } .swap__histlist a { grid-column: 2; } }
+
+/* Callouts: checks from the chain (anti-shill) and the Tail panel */
+.cc__checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.check-badge { font-family: var(--mono); font-size: 0.6875rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); cursor: help; }
+.check-badge--ok { color: var(--proof); border-color: rgba(68,224,160,.3); background: var(--proof-soft); }
+.check-badge--warn { color: var(--warn); border-color: rgba(255,181,71,.35); background: rgba(255,181,71,.08); }
+.cc__tail { position: relative; }
+.cc__tail > summary { list-style: none; cursor: pointer; }
+.cc__tail > summary::-webkit-details-marker { display: none; }
+.cc__tail[open] > summary { border-color: var(--callouts); color: var(--callouts); }
+.cc__tailbox { margin-top: 10px; padding: 14px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-2); display: grid; gap: 10px; font-size: 0.875rem; color: var(--muted); }
+.cc__tailbox dd { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.cc__tailbox .fine { margin-top: 0; }
+.pos__foot:has(.cc__tail[open]) { flex-direction: column; align-items: stretch; }
+.pos__foot .cc__tailbox a.btn--callouts { color: #120f24; font-family: var(--font); font-size: 0.875rem; justify-self: start; }
+.pos__foot .cc__tailbox a.btn--callouts:hover { color: #120f24; }

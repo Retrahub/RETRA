@@ -25,18 +25,18 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const MAX_TEXT = 280;
 
 /* =========================================================
-   Text (EN / ID). The language choice is shared with the home page.
+   Text (the site is English only)
    ========================================================= */
 const STR = {
   en: {
     eyebrow: "RETRA app · beta",
-    title: "Compare, swap and share stock-token trades",
-    lead: "Compare live prices for stock tokens on Robinhood Chain, then post your open Uniswap v4 positions as callouts. Every number comes from the chain, and RETRA never holds your funds.",
+    title: "Trade stock tokens on Robinhood Chain",
+    lead: "Swap at the best live price, add liquidity to pools that keep market hours, and post your Uniswap v4 positions as callouts. Every number comes from the chain, and RETRA never holds your funds.",
     tabSwap: "Swap",
     tabPools: "Pools",
     swapTitle: "Best price for stock tokens",
-    swapSub: "Live quotes from every Uniswap v4 pool that pairs the token with USDG on Robinhood Chain. Compare them, then swap in the Uniswap app. RETRA never touches your funds.",
-    swapBeta: "Beta · quotes only",
+    swapSub: "Live quotes from every clean Uniswap v4 pool that pairs the token with USDG on Robinhood Chain. RETRA finds the best route and you swap from your own wallet. RETRA never holds your funds.",
+    swapBeta: "Beta · live",
     swapBuy: "Buy",
     swapSell: "Sell",
     swapToken: "Stock token",
@@ -46,6 +46,8 @@ const STR = {
     swapExecBeta: "Beta · start small",
     swapSlippage: "Max slippage",
     swapExecFine: "New, unaudited code: start with a small amount. Every swap is simulated on-chain before you sign, approvals are for the exact amount, and the swap cancels itself if you would receive less than the minimum shown.",
+    histTitle: "Your recent swaps",
+    histFine: "From the block explorer, newest first. Shows swaps between USDG and the stock tokens listed here, made in RETRA or in any other app.",
     signinTitle: "Sign in with your wallet",
     signinBody: "One signature proves the wallet is yours. No gas, no approval.",
     connect: "Connect wallet",
@@ -62,7 +64,9 @@ const STR = {
     netOk: "Robinhood Chain",
     netWrong: "Other network",
     switchNet: "Switch to Robinhood Chain",
-    noWallet: "No wallet found in this browser. Install MetaMask or Rabby, or browse the feed and positions without one.",
+    noWallet: "No wallet found in this browser. On a phone, use the “Open in …” buttons below; on a computer, install OKX Wallet, MetaMask or Rabby. You can still browse the feed and positions.",
+    walletHelpTitle: "No wallet in this browser",
+    walletHelpBody: "On a phone, open RETRA inside your wallet app. On a computer, install a wallet extension such as OKX Wallet, MetaMask or Rabby.",
     rejected: "Request cancelled in your wallet.",
     pending: "Your wallet already has a request open. Open the wallet to finish or cancel it.",
     sigBad: "That signature doesn't match this wallet. Try signing in again.",
@@ -106,8 +110,30 @@ const STR = {
     posted: "Posted ✓",
     signInToPost: "Sign in to post",
     tail: "Tail",
-    tailSoon: "Tailing arrives in week 4",
-    week4: "week 4",
+    tailHow: (quote, base) => `Open the same pool in the Uniswap app, choose “Custom range” and enter this range (${quote} per ${base}). You pick the size and sign in your own wallet.`,
+    tailMin: "Min price",
+    tailMax: "Max price",
+    tailOpen: "Open this pool on Uniswap ↗",
+    tailFine: "Tailing copies a range, not a result. LP positions can lose value.",
+    copy: "Copy",
+    copied2: "Copied",
+    hTitle: "Checks from the chain",
+    hOpened: (d) => `Opened ${d} before posting`,
+    hOpenedTip: "The position existed well before the callout, so it wasn't opened just to post it.",
+    hOpenedFresh: (d) => `Opened only ${d} before posting`,
+    hOpenedFreshTip: "The position was opened right before the callout. That can be fine, but it can also be a setup to get others in.",
+    hHeld: "Still held by the author",
+    hHeldTip: "The wallet that posted this still owns the position.",
+    hMoved: "Moved to another wallet",
+    hMovedTip: "The position NFT is no longer in the author's wallet.",
+    hSame: "Same size as posted",
+    hSameTip: "The liquidity is the same as when the callout was posted.",
+    hAdded: "Added to since posting",
+    hAddedTip: "The author put more liquidity in after posting.",
+    hCut: (p) => `Cut by ${p} since posting`,
+    hCutTip: "The author removed a large part of the liquidity after posting.",
+    hClosed: "Closed after posting",
+    hClosedTip: "The author withdrew all liquidity after posting.",
     more: (n) => `Showing the first ${n} positions.`,
     explorer: "View on explorer ↗",
     copied: "Address copied",
@@ -132,114 +158,10 @@ const STR = {
     back: "← Back to the RETRA home page",
     footer: "Data is read live from Robinhood Chain (public RPC), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.",
   },
-  id: {
-    eyebrow: "Aplikasi RETRA · beta",
-    title: "Bandingkan, swap, dan bagikan trade token saham",
-    lead: "Bandingkan harga live token saham di Robinhood Chain, lalu posting posisi Uniswap v4 kamu yang masih terbuka sebagai callout. Setiap angka berasal dari chain, dan RETRA tidak pernah memegang danamu.",
-    tabSwap: "Swap",
-    tabPools: "Pools",
-    swapTitle: "Harga terbaik untuk token saham",
-    swapSub: "Harga live dari semua pool Uniswap v4 yang memasangkan token itu dengan USDG di Robinhood Chain. Bandingkan, lalu swap di aplikasi Uniswap. RETRA tidak pernah menyentuh danamu.",
-    swapBeta: "Beta · hanya harga",
-    swapBuy: "Beli",
-    swapSell: "Jual",
-    swapToken: "Token saham",
-    swapFilter: "Hanya pool dengan fee maksimal 1% dan tanpa hook khusus yang ditampilkan, ditambah pool milik RETRA sendiri (fee ikut jam bursa). Banyak pool di chain ini memasang fee 50–99% atau menjalankan kode yang belum diperiksa.",
-    swapFine: "Lebih suka Uniswap? Token dan jumlah yang sama terbuka di aplikasi Uniswap, yang router-nya memilih rute sendiri. Cek jumlahnya di wallet sebelum tanda tangan. Token saham bisa turun nilainya.",
-    swapInRetra: "Swap di RETRA",
-    swapExecBeta: "Beta · mulai kecil",
-    swapSlippage: "Slippage maksimal",
-    swapExecFine: "Kode baru yang belum diaudit: mulai dengan jumlah kecil. Setiap swap disimulasikan di chain sebelum kamu tanda tangan, approval hanya sejumlah yang ditukar, dan swap batal sendiri kalau hasilnya di bawah minimum yang ditampilkan.",
-    signinTitle: "Masuk dengan wallet",
-    signinBody: "Satu tanda tangan membuktikan wallet ini milikmu. Tanpa gas, tanpa approval.",
-    connect: "Hubungkan wallet",
-    connecting: "Menunggu wallet kamu…",
-    signIn: "Masuk",
-    signing: "Buka wallet kamu dan tanda tangani pesannya…",
-    signOut: "Keluar",
-    signedIn: "Sudah masuk",
-    notSigned: "Terhubung · belum masuk",
-    signedInMsg: "Berhasil masuk. Sekarang kamu bisa memposting posisi yang masih terbuka.",
-    signedInLocal: "Berhasil masuk di perangkat ini. Server RETRA belum aktif, jadi posting belum bisa.",
-    signedOutMsg: "Sudah keluar dari RETRA. Untuk memutus sepenuhnya, hapus situs ini dari daftar situs terhubung di wallet kamu.",
-    sessionExpired: "Sesi masukmu sudah habis. Masuk lagi untuk posting.",
-    netOk: "Robinhood Chain",
-    netWrong: "Jaringan lain",
-    switchNet: "Pindah ke Robinhood Chain",
-    noWallet: "Tidak ada wallet di browser ini. Pasang MetaMask atau Rabby, atau lihat-lihat feed dan posisi tanpa wallet.",
-    rejected: "Permintaan dibatalkan di wallet.",
-    pending: "Masih ada permintaan yang terbuka di wallet kamu. Buka wallet untuk menyelesaikan atau membatalkannya.",
-    sigBad: "Tanda tangan tidak cocok dengan wallet ini. Coba masuk lagi.",
-    tabFeed: "Feed",
-    tabPositions: "Posisi saya",
-    feedTitle: "Callout terbaru",
-    feedSub: "Setiap callout terikat ke posisi nyata. Status dan harga diperbarui langsung dari chain.",
-    refresh: "Muat ulang",
-    loadMore: "Muat lagi",
-    feedEmpty: "Belum ada callout. Masuk, buka “Posisi saya”, lalu posting yang pertama.",
-    feedErr: "Feed belum bisa dimuat. Coba lagi sebentar lagi.",
-    feedOff: "Server RETRA belum aktif, jadi feed masih kosong. Kamu sudah bisa masuk dan melihat posisi.",
-    lookupLabel: "Atau lihat alamat lain",
-    lookupBtn: "Lihat posisi",
-    badAddr: "Itu bukan alamat wallet. Alamat diawali 0x dan panjangnya 42 karakter.",
-    posTitle: "Posisi",
-    ownerFor: (a) => `Pemilik ${a}`,
-    emptyStart: "Hubungkan wallet atau tempel alamat untuk melihat posisi Uniswap v4-nya di Robinhood Chain.",
-    emptyNone: "Tidak ada posisi Uniswap v4 untuk alamat ini di Robinhood Chain.",
-    emptyActive: "Alamat ini hanya punya posisi yang sudah ditutup. Nyalakan “Tampilkan posisi tertutup” untuk melihatnya.",
-    errLoad: "Posisi belum bisa dibaca. RPC publik atau explorer mungkin sedang sibuk. Coba lagi sebentar lagi.",
-    retry: "Coba lagi",
-    showClosed: "Tampilkan posisi tertutup",
-    statTotal: "Posisi",
-    statActive: "Aktif",
-    statInRange: "Dalam range",
-    in: "Dalam range",
-    below: "Di luar range · bawah",
-    above: "Di luar range · atas",
-    closed: "Tertutup",
-    unknown: "Status tidak diketahui",
-    range: "Range harga",
-    current: "Harga sekarang",
-    atPost: "Saat posting → sekarang",
-    fee: "Fee",
-    hook: "Hook",
-    noHook: "Tidak ada",
-    dynamic: "Dinamis",
-    unit: (quote, base) => `Harga dalam ${quote} per ${base}`,
-    post: "Posting callout",
-    posted: "Sudah diposting ✓",
-    signInToPost: "Masuk untuk posting",
-    tail: "Tail",
-    tailSoon: "Fitur tail hadir di minggu 4",
-    week4: "minggu 4",
-    more: (n) => `Menampilkan ${n} posisi pertama.`,
-    explorer: "Lihat di explorer ↗",
-    copied: "Alamat disalin",
-    composeTitle: "Posting callout",
-    composeLabel: "Strategimu",
-    composeHint: "Link serta alamat wallet atau kontrak diblokir supaya pembaca aman dari phishing.",
-    composePlaceholder: "mis. Range sempit di sekitar spot, panen fee selagi harga sideways.",
-    cancel: "Batal",
-    postBtn: "Posting",
-    postingBtn: "Memposting…",
-    postedToast: "Callout diposting",
-    err_links_blocked: "Link serta alamat wallet atau kontrak tidak bisa diposting. Hapus dulu lalu coba lagi.",
-    err_too_long: "Maksimal 280 karakter.",
-    err_empty_text: "Tulis beberapa kata tentang strategimu.",
-    err_position_closed: "Posisi ini sudah ditutup. Hanya posisi yang masih terbuka yang bisa diposting.",
-    err_not_owner: "Hanya wallet pemilik posisi ini yang bisa mempostingnya.",
-    err_already_posted: "Posisi ini sudah punya callout.",
-    err_rate_limited: "Maksimal 10 callout per jam. Coba lagi nanti.",
-    err_signed_out: "Sesi masukmu sudah habis. Masuk lagi untuk posting.",
-    err_no_position: "Posisi itu tidak ada di Robinhood Chain.",
-    err_network: "Tidak bisa menghubungi server RETRA. Cek koneksi lalu coba lagi.",
-    back: "← Kembali ke beranda RETRA",
-    footer: "Data dibaca langsung dari Robinhood Chain (RPC publik), Blockscout, dan Uniswap v4. Posisi LP bisa rugi. Tail menyalin range, bukan hasil. Tidak ada isi halaman ini yang merupakan nasihat keuangan.",
-  },
 };
-let lang = "en";
+const lang = "en";
 const t = (key, ...args) => {
-  const v = STR[lang][key] ?? STR.en[key];
+  const v = STR.en[key];
   return typeof v === "function" ? v(...args) : v;
 };
 
@@ -355,6 +277,7 @@ const client = createPublicClient({
 const pmAbi = parseAbi([
   "function getPoolAndPositionInfo(uint256 tokenId) view returns ((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, uint256 info)",
   "function getPositionLiquidity(uint256 tokenId) view returns (uint128 liquidity)",
+  "function ownerOf(uint256 tokenId) view returns (address)",
 ]);
 const svAbi = parseAbi([
   "function getSlot0(bytes32 poolId) view returns (uint160 sqrtPriceX96, int24 tick, uint24 protocolFee, uint24 lpFee)",
@@ -876,29 +799,54 @@ function renderPositions() {
 /* =========================================================
    Feed
    ========================================================= */
+// When was a position opened? The first transfer of its NFT (the mint), from Blockscout. null if unknown.
+const mintTimes = new Map();
+async function mintTime(tokenId) {
+  if (mintTimes.has(tokenId)) return mintTimes.get(tokenId);
+  let at = null;
+  try {
+    const res = await fetch(`${BLOCKSCOUT_API}/tokens/${CONTRACTS.positionManager}/instances/${tokenId}/transfers`, { headers: { accept: "application/json" } });
+    if (res.ok) {
+      const items = (await res.json()).items || [];
+      // Newest first; a position NFT rarely moves, so its mint (from the zero address) is on the first page.
+      const mint = items.find((x) => /^0x0{40}$/i.test(String(x.from?.hash || "")));
+      if (mint?.timestamp) at = Date.parse(mint.timestamp);
+    }
+  } catch (e) {
+    at = null;
+  }
+  if (at !== null) mintTimes.set(tokenId, at);
+  return at;
+}
+
 async function withLiveStatus(items) {
   if (!items.length) return items;
   try {
-    const [liq, slots] = await Promise.all([
+    const ids = items.map((c) => BigInt(c.tokenId));
+    const [liq, owners, slots, mints] = await Promise.all([
       client.multicall({
         ...MC,
-        contracts: items.map((c) => ({
-          address: CONTRACTS.positionManager,
-          abi: pmAbi,
-          functionName: "getPositionLiquidity",
-          args: [BigInt(c.tokenId)],
-        })),
+        contracts: ids.map((id) => ({ address: CONTRACTS.positionManager, abi: pmAbi, functionName: "getPositionLiquidity", args: [id] })),
+      }),
+      client.multicall({
+        ...MC,
+        contracts: ids.map((id) => ({ address: CONTRACTS.positionManager, abi: pmAbi, functionName: "ownerOf", args: [id] })),
       }),
       readSlots(items.map((c) => c.poolId)),
+      Promise.all(items.map((c) => mintTime(c.tokenId))),
     ]);
     return items.map((c, i) => {
       const s = slots.get(c.poolId);
       const tick = s ? s.tick : null;
       const liquidity = liq[i].status === "success" ? liq[i].result : null;
+      const owner = owners[i].status === "success" ? owners[i].result : null;
       return {
         ...c,
         tick,
         lpFee: s ? s.lpFee : null,
+        liquidityNow: liquidity,
+        ownerNow: owner,
+        mintedAt: mints[i],
         status: liquidity === null ? "unknown" : statusOf(liquidity, tick, c.tickLower, c.tickUpper),
       };
     });
@@ -906,6 +854,75 @@ async function withLiveStatus(items) {
     console.error("RETRA: live status failed", e);
     return items.map((c) => ({ ...c, tick: null, lpFee: null, status: "unknown" }));
   }
+}
+
+/* ---------- anti-shill checks: facts from the chain that say how honest a callout is ---------- */
+const FRESH_MS = 60 * 60 * 1000; // a position opened less than an hour before its callout is flagged
+function fmtSpan(ms) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  if (m < 60) return `${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} h`;
+  return `${Math.round(h / 24)} d`;
+}
+function honesty(c) {
+  const out = [];
+  if (Number.isFinite(c.mintedAt)) {
+    const lead = Date.parse(c.createdAt) - c.mintedAt;
+    if (lead >= 0) out.push(lead < FRESH_MS ? ["warn", t("hOpenedFresh", fmtSpan(lead)), t("hOpenedFreshTip")] : ["ok", t("hOpened", fmtSpan(lead)), t("hOpenedTip")]);
+  }
+  if (c.ownerNow) {
+    out.push(c.ownerNow.toLowerCase() === c.address.toLowerCase() ? ["ok", t("hHeld"), t("hHeldTip")] : ["warn", t("hMoved"), t("hMovedTip")]);
+  }
+  if (c.liquidityNow != null && c.liquidityAtPost) {
+    let at;
+    try {
+      at = BigInt(c.liquidityAtPost);
+    } catch (e) {
+      at = 0n;
+    }
+    const now = BigInt(c.liquidityNow);
+    if (at > 0n) {
+      if (now === 0n) out.push(["warn", t("hClosed"), t("hClosedTip")]);
+      else if (now * 100n < at * 50n) out.push(["warn", t("hCut", `${100 - Number((now * 100n) / at)}%`), t("hCutTip")]);
+      else if (now * 100n > at * 105n) out.push(["ok", t("hAdded"), t("hAddedTip")]);
+      else out.push(["ok", t("hSame"), t("hSameTip")]);
+    }
+  }
+  if (!out.length) return "";
+  return `<ul class="cc__checks" aria-label="${esc(t("hTitle"))}">${out
+    .map(([tone, text, tip]) => `<li class="check-badge check-badge--${tone}" title="${esc(tip)}">${tone === "ok" ? "✓" : "!"} ${esc(text)}</li>`)
+    .join("")}</ul>`;
+}
+
+/* ---------- Tail: open the same pool in the Uniswap app with the range to copy ---------- */
+const plainPrice = (x) => (Number.isFinite(x) ? String(Number(x.toPrecision(6))) : "∞");
+function tailLink(c) {
+  const cur = (a) => (/^0x0{40}$/i.test(a) ? "ETH" : a);
+  const url = new URL("https://app.uniswap.org/positions/create/v4");
+  url.searchParams.set("chain", "robinhood");
+  url.searchParams.set("currencyA", cur(c.token0.address));
+  url.searchParams.set("currencyB", cur(c.token1.address));
+  url.searchParams.set("fee", JSON.stringify({ feeAmount: c.pool.fee, tickSpacing: c.pool.tickSpacing, isDynamic: (c.pool.fee & 0x800000) !== 0 }));
+  url.searchParams.set("hook", c.pool.hooks);
+  return url.toString();
+}
+function tailHtml(c) {
+  const price = (tick) => priceAt(tick, c.token0.decimals, c.token1.decimals);
+  const lo = plainPrice(price(c.tickLower));
+  const hi = plainPrice(price(c.tickUpper));
+  return `<details class="cc__tail">
+    <summary class="btn btn--ghost btn--sm">${t("tail")}</summary>
+    <div class="cc__tailbox">
+      <p>${esc(t("tailHow", c.token1.symbol, c.token0.symbol))}</p>
+      <dl class="pos__kv">
+        <div><dt>${t("tailMin")}</dt><dd class="mono">${esc(lo)} <button type="button" class="btn btn--ghost btn--sm" data-copy-text="${esc(lo)}">${t("copy")}</button></dd></div>
+        <div><dt>${t("tailMax")}</dt><dd class="mono">${esc(hi)} <button type="button" class="btn btn--ghost btn--sm" data-copy-text="${esc(hi)}">${t("copy")}</button></dd></div>
+      </dl>
+      <a class="btn btn--callouts btn--sm" href="${esc(tailLink(c))}" target="_blank" rel="noopener">${t("tailOpen")}</a>
+      <p class="fine">${t("tailFine")}</p>
+    </div>
+  </details>`;
 }
 
 async function loadFeed({ append = false } = {}) {
@@ -956,9 +973,10 @@ function calloutHtml(c) {
       <div><dt>${t("fee")}</dt><dd class="mono">${feeLabel(c.pool.fee, c.lpFee)}</dd></div>
     </dl>
     <p class="pos__unit mono muted">${t("unit", s1, s0)}</p>
+    ${honesty(c)}
     <footer class="pos__foot">
       <a href="${explorerLink(esc(c.tokenId))}" target="_blank" rel="noopener">${t("explorer")}</a>
-      <button type="button" class="btn btn--ghost btn--sm" disabled title="${esc(t("tailSoon"))}">${t("tail")} · ${t("week4")}</button>
+      ${tailHtml(c)}
     </footer>
   </article>`;
 }
@@ -1087,19 +1105,14 @@ function showView(view) {
 }
 
 /* =========================================================
-   Language
+   Static text
    ========================================================= */
-function setLang(next) {
-  lang = next === "id" ? "id" : "en";
-  document.documentElement.lang = lang;
+function applyText() {
   $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
-  $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   $("#composeText").placeholder = t("composePlaceholder");
   renderAccount();
   renderPositions();
   renderFeed();
-  if (msgKey) say(msgKey, $("#accountMsg").dataset.tone);
-  window.dispatchEvent(new CustomEvent("retra:lang", { detail: lang })); // swap.js redraws its text
 }
 
 /* =========================================================
@@ -1114,6 +1127,14 @@ $("#walletBtn").addEventListener("click", () => {
   const done = () => toast(t("copied"));
   if (navigator.clipboard) navigator.clipboard.writeText(state.account).then(done, () => toast(state.account));
   else toast(state.account);
+});
+// Tail panel: copy a min/max price to paste into the Uniswap app.
+$("#feedList").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-copy-text]");
+  if (!btn) return;
+  const v = btn.dataset.copyText;
+  if (navigator.clipboard) navigator.clipboard.writeText(v).then(() => toast(`${t("copied2")} ${v}`), () => toast(v));
+  else toast(v);
 });
 $("#showClosed").addEventListener("change", renderPositions);
 $("#lookup").addEventListener("submit", (e) => {
@@ -1156,7 +1177,7 @@ $$(".tab").forEach((tab) =>
     go(tab.dataset.view);
   })
 );
-window.addEventListener("hashchange", () => showView(viewFromHash() || "feed"));
+window.addEventListener("hashchange", () => showView(viewFromHash() || "swap"));
 $("#composeForm").addEventListener("submit", submitCallout);
 $("#composeText").addEventListener("input", () => {
   updateCount();
@@ -1164,16 +1185,6 @@ $("#composeText").addEventListener("input", () => {
 });
 $("#composeCancel").addEventListener("click", closeComposer);
 $("#composeClose").addEventListener("click", closeComposer);
-$$(".lang button").forEach((b) =>
-  b.addEventListener("click", () => {
-    setLang(b.dataset.lang);
-    try {
-      localStorage.setItem("retra-lang", lang);
-    } catch (e) {
-      /* not remembered */
-    }
-  })
-);
 
 if (wallet()?.on) {
   wallet().on("accountsChanged", (accts) => {
@@ -1187,18 +1198,26 @@ if (wallet()?.on) {
 if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__retraDebug = { state, renderPositions };
 
 /* ---------- start ---------- */
+/* ---------- no wallet in this browser (phones): offer to open RETRA inside a wallet app ---------- */
+function renderWalletHelp() {
+  const box = $("#walletHelp");
+  const WL = window.RETRA_WALLET_LINKS;
+  if (!box || !WL) return;
+  box.hidden = Boolean(wallet());
+  if (box.hidden) return;
+  $("#walletHelpLinks").innerHTML = WL.links(location.href)
+    .map((l) => `<a class="btn btn--ghost btn--sm" href="${esc(l.href)}" rel="noopener">Open in ${esc(l.name)}</a>`)
+    .join("");
+}
+window.addEventListener("hashchange", renderWalletHelp);
+window.addEventListener("ethereum#initialized", renderWalletHelp, { once: true }); // wallets that inject late
+
 (async function start() {
-  let initialLang = null;
-  try {
-    initialLang = localStorage.getItem("retra-lang");
-  } catch (e) {
-    initialLang = null;
-  }
-  if (initialLang !== "en" && initialLang !== "id") initialLang = /^id\b/i.test(navigator.language || "") ? "id" : "en";
-  setLang(initialLang);
+  applyText();
+  renderWalletHelp();
 
   const param = new URL(location.href).searchParams.get("address");
-  showView(viewFromHash() || (param ? "positions" : "feed"));
+  showView(viewFromHash() || (param ? "positions" : "swap"));
 
   state.session = loadSession();
   // A server session must still be accepted by the API.

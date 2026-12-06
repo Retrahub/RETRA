@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Beginner guide · RETRA</title>
+  <meta name="description" content="Your first stock-token swap on Robinhood Chain, step by step: wallet, network, ETH for gas, USDG, and how to read a quote." />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="canonical" href="https://retrahub.netlify.app/guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="RETRA" />
+  <meta property="og:url" content="https://retrahub.netlify.app/guide/" />
+  <meta property="og:title" content="Beginner guide · RETRA" />
+  <meta property="og:description" content="Your first stock-token swap on Robinhood Chain, step by step." />
+  <meta property="og:image" content="https://retrahub.netlify.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://retrahub.netlify.app/assets/og.png" />
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=7" />
+  <link rel="stylesheet" href="../assets/doc.css?v=1" />
+</head>
+<body>
+  <header class="nav doc-nav">
+    <div class="wrap nav__inner">
+      <a href="../" class="brand" aria-label="RETRA home">
+        <img src="../assets/logo.svg" alt="" width="28" height="28" />
+        <span>RETRA</span>
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../app/#swap"><i class="dot dot--swap"></i>Swap</a>
+        <a href="../app/#feed"><i class="dot dot--callouts"></i>Callouts</a>
+        <a href="./" class="is-here" aria-current="page">Guide</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="../app/#swap" class="btn btn--primary btn--sm">Open Swap</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="wrap">
+        <p class="eyebrow">Beginner guide · about 10 minutes</p>
+        <h1>Your first stock-token swap, <em>step by step.</em></h1>
+        <p class="lead">No experience needed. This guide takes you from an empty wallet to holding a stock token like AAPL on Robinhood Chain, and explains every number you see on the way.</p>
+        <div class="hero__actions">
+          <a href="#wallet" class="btn btn--swap">Start at step 1</a>
+          <a href="#words" class="btn btn--ghost">Just explain the words</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap doc-layout">
+      <nav class="doc-toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#wallet">1 · Get a wallet</a>
+        <a href="#network">2 · Add Robinhood Chain</a>
+        <a href="#funds">3 · Get ETH and USDG</a>
+        <a href="#swap">4 · Swap in RETRA</a>
+        <a href="#tokens">5 · See your tokens</a>
+        <a href="#words">Words explained</a>
+        <a href="#safe">Stay safe</a>
+        <a href="#faq">Questions</a>
+      </nav>
+
+      <article class="doc">
+        <section id="wallet">
+          <h2><span class="step-num">1</span>Get a wallet</h2>
+          <p>A <strong>wallet</strong> is an app that holds your tokens and signs your transactions. Only you control it: RETRA never sees your recovery phrase and never holds your money.</p>
+          <p>Any wallet that works with Ethereum-style networks is fine. Popular ones are <strong>OKX Wallet</strong>, <strong>MetaMask</strong> and <strong>Rabby</strong>.</p>
+          <h3>On a computer</h3>
+          <p>Install the wallet as a browser extension, create a wallet and write your recovery phrase on paper. Then open RETRA in the same browser.</p>
+          <h3>On a phone</h3>
+          <p>Chrome and Safari on a phone have no wallet built in. Open RETRA <strong>inside your wallet app's own browser</strong> instead. These buttons do that for you:</p>
+          <div class="doc-actions" id="walletLinks"></div>
+          <div class="doc-box doc-box--warn">
+            <p><strong>Never share your recovery phrase.</strong> No real team, RETRA included, will ever ask for it. Anyone who has it can take everything in the wallet.</p>
+          </div>
+        </section>
+
+        <section id="network">
+          <h2><span class="step-num">2</span>Add Robinhood Chain</h2>
+          <p>Stock tokens on RETRA live on <strong>Robinhood Chain</strong>, a network built on Ethereum. Your wallet needs to know about it once. Press the button and approve it in your wallet:</p>
+          <div class="doc-actions">
+            <button type="button" class="btn btn--swap" id="addChainBtn">Add Robinhood Chain to my wallet</button>
+          </div>
+          <p class="doc-msg" id="addChainMsg" role="status" aria-live="polite"></p>
+          <p>If your wallet asks for the details by hand, use these:</p>
+          <div class="doc-scroll">
+            <table class="doc-table">
+              <tbody>
+                <tr><td>Network name</td><td>Robinhood Chain</td></tr>
+                <tr><td>Chain ID</td><td><code>4663</code></td></tr>
+                <tr><td>RPC URL</td><td><code>https://rpc.mainnet.chain.robinhood.com</code></td></tr>
+                <tr><td>Currency symbol</td><td><code>ETH</code></td></tr>
+                <tr><td>Block explorer</td><td><code>https://robinhoodchain.blockscout.com</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="funds">
+          <h2><span class="step-num">3</span>Get ETH and USDG</h2>
+          <p>You need two things on Robinhood Chain:</p>
+          <ul>
+            <li><strong>ETH for gas.</strong> Every transaction pays a small network fee, called gas, in ETH. Without ETH nothing moves, even if you have plenty of USDG. A small amount lasts for many swaps.</li>
+            <li><strong>USDG to buy with.</strong> USDG is a dollar stablecoin: 1 USDG is meant to be worth 1 US dollar. Stock tokens on RETRA are priced in USDG.</li>
+          </ul>
+          <h3>Moving funds in from another network (bridging)</h3>
+          <p>A <strong>bridge</strong> moves your ETH or USDG from another network, such as Ethereum, to Robinhood Chain. Robinhood's documentation lists these routes:</p>
+          <div class="doc-scroll">
+            <table class="doc-table">
+              <thead><tr><th>Route</th><th>Speed</th><th>Good for</th></tr></thead>
+              <tbody>
+                <tr><td><a href="https://portal.arbitrum.io/bridge?destinationChain=robinhood-chain&amp;sourceChain=ethereum" target="_blank" rel="noopener">Arbitrum canonical bridge</a></td><td>In ~10 min · out ~7 days</td><td>ETH and tokens from Ethereum, no third party</td></tr>
+                <tr><td><a href="https://stargate.finance" target="_blank" rel="noopener">Stargate</a> (LayerZero)</td><td>Minutes</td><td>USDG and other omnichain tokens</td></tr>
+                <tr><td><a href="https://app.transporter.io/?to=robinhood&amp;tab=token" target="_blank" rel="noopener">Transporter</a> (Chainlink CCIP)</td><td>Minutes</td><td>Token transfers across chains</td></tr>
+                <tr><td>Relay, Across</td><td>Seconds</td><td>Fast, low-cost transfers</td></tr>
+                <tr><td>LI.FI, 0x</td><td>Seconds to minutes</td><td>Swap and bridge in one step</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The full, current list is on <a href="https://docs.robinhood.com/chain/bridging/" target="_blank" rel="noopener">Robinhood Chain's bridging page</a>. Start there and follow its links, so you never land on a fake bridge site.</p>
+          <div class="doc-box">
+            <p><strong>Already have ETH on Robinhood Chain but no USDG?</strong> Swap a little ETH to USDG in the Uniswap app first, and keep some ETH for gas.</p>
+          </div>
+        </section>
+
+        <section id="swap">
+          <h2><span class="step-num">4</span>Swap in RETRA</h2>
+          <ol>
+            <li>Open <a href="../app/#swap">the Swap tab</a> and press <strong>Connect wallet</strong>. If the wallet asks to switch to Robinhood Chain, approve it.</li>
+            <li>Choose <strong>Buy</strong> (USDG → stock token) or <strong>Sell</strong> (stock token → USDG).</li>
+            <li>Pick the token, for example AAPL, and type the amount. <strong>Start small</strong> for your first try.</li>
+            <li>RETRA lists a live quote from every clean pool. The top row, marked <strong>Best</strong>, gives you the most for your money, after fees and price impact.</li>
+            <li>Pick a <strong>max slippage</strong> (0.5% is a good default). The panel shows the <strong>minimum you will receive</strong>. If the price moves past it, the swap cancels itself and nothing is spent but a little gas.</li>
+            <li>Press the button and sign in your wallet. The first swap of a token takes up to three signatures:
+              <ul>
+                <li><strong>Approve</strong>: lets Permit2, Uniswap's shared approval contract, move exactly this amount of your token.</li>
+                <li><strong>Allow</strong>: lets Uniswap's router use that amount for 30 minutes.</li>
+                <li><strong>Swap</strong>: the trade itself. RETRA simulates it first, so a swap that would fail is caught before you sign.</li>
+              </ul>
+            </li>
+            <li>Done. RETRA shows what you received and a link to the transaction on the block explorer.</li>
+          </ol>
+          <div class="doc-actions">
+            <a href="../app/#swap" class="btn btn--swap">Open Swap</a>
+          </div>
+        </section>
+
+        <section id="tokens">
+          <h2><span class="step-num">5</span>See your tokens in the wallet</h2>
+          <p>Wallets only show tokens they know. If a stock token does not appear after a swap, add it once. Press <strong>Add</strong> while your wallet is connected to Robinhood Chain, or copy the address and paste it into your wallet under "Import token" or "Add custom token".</p>
+          <div class="token-list" id="tokenList" aria-live="polite"></div>
+          <p class="doc-msg" id="tokenMsg" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="words">
+          <h2>Words explained</h2>
+          <dl class="gloss">
+            <div><dt>Stock token</dt><dd>A token on Robinhood Chain that tracks the price of a share, such as Apple (AAPL). Holding one is not the same as owning the share through a broker: check the issuer's terms.</dd></div>
+            <div><dt>USDG</dt><dd>A stablecoin meant to stay at 1 US dollar. It is what you pay with and receive on RETRA.</dd></div>
+            <div><dt>Gas</dt><dd>The small network fee every transaction pays, in ETH. It goes to the network, not to RETRA.</dd></div>
+            <div><dt>Pool</dt><dd>A pot of two tokens, such as AAPL and USDG, that anyone can trade against. One token can have several pools, each with its own price, size and fee.</dd></div>
+            <div><dt>Fee tier (0.3%, 0.05%, 0.01%)</dt><dd>What a pool charges per swap. It is paid to the people who put money in that pool. A cheap pool is not always the best one: a small pool can give a worse price.</dd></div>
+            <div><dt>Price impact</dt><dd>How much your own trade moves the price. Big trades in small pools move it a lot, so you get less per token.</dd></div>
+            <div><dt>Slippage</dt><dd>How far the price may move between your quote and your swap. Your max slippage sets the minimum you accept; below it, the swap cancels.</dd></div>
+            <div><dt>Approval (Permit2)</dt><dd>Permission for a contract to move a set amount of one of your tokens. RETRA asks for the exact amount of each swap, never unlimited.</dd></div>
+            <div><dt>LP (liquidity provider)</dt><dd>Someone who puts tokens in a pool to earn the fees. Their stake is a position, and it can lose value.</dd></div>
+            <div><dt>Callout</dt><dd>A post on RETRA tied to a real LP position. Its numbers are read from the chain, so it cannot be faked with a screenshot.</dd></div>
+          </dl>
+        </section>
+
+        <section id="safe">
+          <h2>Stay safe</h2>
+          <ul>
+            <li><strong>Start small.</strong> RETRA's swap is new and unaudited. Try a few dollars first.</li>
+            <li><strong>Check the address bar.</strong> RETRA lives at <code>retrahub.netlify.app</code> and <code>retrahub.github.io/RETRA</code>.</li>
+            <li><strong>Read what you sign.</strong> Your wallet shows the amount and the contract. If something looks different from RETRA's screen, reject it.</li>
+            <li><strong>Nobody from RETRA will message you first</strong> or ask for your recovery phrase, a "verification" payment or remote access.</li>
+            <li><strong>Prices can fall.</strong> Stock tokens track real shares and can lose value. On-chain prices can also differ from the stock market, especially outside US trading hours.</li>
+          </ul>
+          <p>More detail: <a href="../terms/">Terms &amp; risks</a>.</p>
+        </section>
+
+        <section id="faq">
+          <h2>Questions</h2>
+          <div class="faq">
+            <details><summary>Why does my first swap need three signatures?</summary><p>Approve and Allow are permissions for exactly this amount, so no contract can ever take more than the swap needs. The third signature is the swap itself. Because the permissions are used up by the swap, the next swap asks for them again.</p></details>
+            <details><summary>My wallet shows "insufficient funds for gas".</summary><p>You need a little ETH on Robinhood Chain to pay gas. Bridge some in (step 3) and try again.</p></details>
+            <details><summary>My swap was cancelled. Did I lose money?</summary><p>Only the gas for that attempt. A swap cancels when the price moves past your max slippage, so you never receive less than the minimum shown. Refresh the quote and try again, or raise the max slippage a little.</p></details>
+            <details><summary>I swapped, but the token doesn't show in my wallet.</summary><p>The token is there; your wallet just doesn't list it yet. Add it with the buttons in step 5, or paste its address as a custom token.</p></details>
+            <details><summary>Can I trade at night or on weekends?</summary><p>Yes. Robinhood Chain runs around the clock. Outside US market hours, pool prices can drift further from the stock market, so check the quote carefully.</p></details>
+            <details><summary>Does RETRA charge a fee?</summary><p>No. You pay the pool's fee (shown on each quote) and the network gas. RETRA adds nothing on top.</p></details>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__bottom mono">
+      <span>© 2026 RETRA · <a href="../">Home</a> · <a href="../app/#swap">Swap</a> · <a href="../terms/">Terms &amp; risks</a></span>
+      <span>Nothing here is financial advice.</span>
+    </div>
+  </footer>
+
+  <script src="../assets/wallet-links.js?v=1"></script>
+  <script src="guide.js?v=1"></script>
+</body>
+</html>

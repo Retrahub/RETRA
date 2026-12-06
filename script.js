@@ -1,4 +1,4 @@
-/* RETRA landing page: market clock, route quote demo, latest callout, language */
+/* RETRA landing page: market clock, route quote demo, latest callout */
 (() => {
   "use strict";
   document.documentElement.classList.add("js");
@@ -8,9 +8,8 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SVG = "http://www.w3.org/2000/svg";
 
-  /* ---------- settings (config.js) + language state (i18n.js) ---------- */
+  /* ---------- settings (config.js) ---------- */
   const CFG = window.RETRA_CONFIG || {};
-  const I18N = window.RETRA_I18N || {};
   const UI_EN = {
     baseFee: "base fee",
     caMissing: "Contract address not announced yet",
@@ -27,15 +26,10 @@
     latestMore: "See the feed →",
     latestErr: "The feed can't be reached right now.",
   };
-  let lang = "en";
-  const langHooks = [];
-  const onLang = (fn) => langHooks.push(fn);
   const ui = (k, ...a) => {
-    const v = (lang === "id" && I18N.ui && I18N.ui[k]) || UI_EN[k];
+    const v = UI_EN[k];
     return typeof v === "function" ? v(...a) : v;
   };
-  const localize = (group, key, base) =>
-    lang === "id" && I18N[group] && I18N[group][key] ? { ...base, ...I18N[group][key] } : base;
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -67,18 +61,34 @@
   const links = CFG.links || {};
   $$("[data-link]").forEach((a) => {
     const url = String(links[a.dataset.link] || "").trim();
-    if (!url) return; // keep the on-page anchor as a placeholder
+    if (!url) {
+      // community links without a URL are hidden; others keep their on-page anchor
+      if (a.hasAttribute("data-optional")) a.hidden = true;
+      return;
+    }
     a.href = url;
     if (/^https?:\/\//i.test(url)) {
       a.target = "_blank";
       a.rel = "noopener";
     }
   });
+  const socialCol = $("#socialCol");
+  if (socialCol) socialCol.hidden = !$$("a[data-optional]", socialCol).some((a) => !a.hidden);
   const appUrl = String(links.app || "app/");
+
+  /* ---------- visitor stats (Cloudflare Web Analytics, cookie-free; off until config.js has a token) ---------- */
+  const cfToken = String(CFG.analyticsToken || "").trim();
+  if (/^[a-f0-9]{32}$/i.test(cfToken)) {
+    const beacon = document.createElement("script");
+    beacon.defer = true;
+    beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    beacon.setAttribute("data-cf-beacon", JSON.stringify({ token: cfToken }));
+    document.head.appendChild(beacon);
+  }
 
   const ca = String(CFG.contractAddress || "").trim();
   $("#caText").textContent = ca ? `${ca.slice(0, 6)}…${ca.slice(-4)}` : "TBA";
-  onLang(() => ($("#tokenCa").textContent = ca || ui("tba")));
+  $("#tokenCa").textContent = ca || ui("tba");
   $$("[data-copy-ca]").forEach((btn) =>
     btn.addEventListener("click", () => {
       if (!ca) return toast(ui("caMissing"));
@@ -174,7 +184,7 @@
     const d = Math.floor(mins / 1440);
     const h = Math.floor((mins % 1440) / 60);
     const m = mins % 60;
-    const U = lang === "id" ? { d: " hari", h: " jam", m: " mnt" } : { d: "d", h: "h", m: "m" };
+    const U = { d: "d", h: "h", m: "m" };
     if (d) return `${d}${U.d} ${h}${U.h}`;
     if (h) return `${h}${U.h} ${m}${U.m}`;
     return `${m}${U.m}`;
@@ -226,11 +236,9 @@
   /* ---------- session panel + hero clock ---------- */
   const sessionBtns = $$(".session");
   let liveSession = null;
-  let selectedSession = null;
 
   function showSession(key) {
-    selectedSession = key;
-    const s = localize("sessions", key, SESSIONS[key]);
+    const s = SESSIONS[key];
     sessionBtns.forEach((b) => {
       const on = b.dataset.session === key;
       b.classList.toggle("is-active", on);
@@ -249,7 +257,7 @@
     const now = new Date();
     const n = nyParts(now);
     const key = sessionAt(n);
-    const s = localize("sessions", key, SESSIONS[key]);
+    const s = SESSIONS[key];
     $("#nyClock").textContent = `${String(n.hh).padStart(2, "0")}:${String(n.mm).padStart(2, "0")} ET`;
     $("#heroSession").textContent = s.name;
     $("#heroFee").textContent = ui("baseFee") + " " + fmtFee(s.fee);
@@ -257,7 +265,7 @@
     if (ringHand) ringHand.setAttribute("transform", `rotate(${(n.t / 24) * 360} ${C} ${C})`);
     if (ring) ring.classList.toggle("is-closed", key === "closed");
     const nx = nextChange(now);
-    $("#clockNext").textContent = nx ? ui("next", localize("sessions", nx.session, SESSIONS[nx.session]).name, fmtDuration(nx.at - now)) : "";
+    $("#clockNext").textContent = nx ? ui("next", SESSIONS[nx.session].name, fmtDuration(nx.at - now)) : "";
     if (key !== liveSession) {
       sessionBtns.forEach((b) => b.classList.toggle("is-now", b.dataset.session === key));
       if (liveSession === null) showSession(key);
@@ -266,10 +274,6 @@
   }
   tickClock();
   setInterval(tickClock, 20000);
-  onLang(() => {
-    tickClock();
-    if (selectedSession) showSession(selectedSession);
-  });
 
   /* =========================================================
      Swap: illustrative route quote (not live prices)
@@ -321,7 +325,6 @@
     })
   );
   renderQuote();
-  onLang(renderQuote);
 
   /* =========================================================
      Latest callout (live, from the RETRA API)
@@ -329,7 +332,7 @@
   let latest = { state: "loading", item: null };
   function timeAgo(iso) {
     const s = (Date.parse(iso) - Date.now()) / 1000;
-    const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
+    const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" });
     const steps = [[60, "second"], [3600, "minute", 60], [86400, "hour", 3600], [604800, "day", 86400], [Infinity, "week", 604800]];
     for (const [limit, unit, div = 1] of steps) if (Math.abs(s) < limit) return rtf.format(Math.round(s / div), unit);
     return "";
@@ -371,7 +374,6 @@
     }
     renderLatest();
   })();
-  onLang(renderLatest);
 
   /* =========================================================
      Canvas helpers + callout card + opening auction
@@ -488,7 +490,7 @@
       shape: "Same 14-bin curve, re-anchored just under the active bin. You choose the size and sign.",
     };
     let tailMode = "exact";
-    const noteFor = (mode) => (lang === "id" && I18N.tail && I18N.tail[mode]) || notes[mode];
+    const noteFor = (mode) => notes[mode];
     $$(".callout .seg-toggle button").forEach((btn) =>
       btn.addEventListener("click", () => {
         $$(".callout .seg-toggle button").forEach((b) => {
@@ -502,7 +504,6 @@
         requestAnimationFrame(draw);
       })
     );
-    onLang(() => ($("#tailNote").textContent = noteFor(tailMode)));
     const tailBtn = $("#tailBtn");
     tailBtn.addEventListener("click", () => {
       tailBtn.textContent = ui("prefilled");
@@ -514,54 +515,5 @@
       draw();
     });
     draw();
-  })();
-
-  /* =========================================================
-     Language (EN / ID)
-     Swaps every static text node that has an entry in RETRA_I18N.text,
-     then lets each module redraw the text it writes at runtime.
-     ========================================================= */
-  (function language() {
-    const dict = I18N.text || {};
-    const norm = (s) => s.replace(/\s+/g, " ").trim();
-    const nodes = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const p = n.parentElement;
-      if (!p || p.closest("script, style, #quoteRows, #quoteSplit, #latestText, #heroSession, #heroFee, #clockNext, #nyClock")) continue;
-      const key = norm(n.nodeValue);
-      if (!key || !dict[key]) continue;
-      const v = n.nodeValue;
-      nodes.push({ n, en: v, id: v.match(/^\s*/)[0] + dict[key] + v.match(/\s*$/)[0] });
-    }
-    const buttons = $$(".lang button");
-    function setLang(next) {
-      lang = next === "id" ? "id" : "en";
-      document.documentElement.lang = lang;
-      nodes.forEach((o) => (o.n.nodeValue = o[lang]));
-      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-      langHooks.forEach((fn) => fn());
-    }
-    buttons.forEach((b) =>
-      b.addEventListener("click", () => {
-        setLang(b.dataset.lang);
-        try {
-          localStorage.setItem("retra-lang", lang);
-        } catch (e) {
-          /* storage unavailable: the choice just isn't remembered */
-        }
-      })
-    );
-    let initial = null;
-    try {
-      initial = localStorage.getItem("retra-lang");
-    } catch (e) {
-      initial = null;
-    }
-    if (initial !== "en" && initial !== "id") {
-      const pref = CFG.defaultLanguage || "auto";
-      initial = pref === "auto" ? (/^id\b/i.test(navigator.language || "") ? "id" : "en") : pref;
-    }
-    setLang(initial);
   })();
 })();

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Terms, risks and privacy · RETRA</title>
+  <meta name="description" content="What RETRA is and is not, the risks of stock tokens and on-chain swaps, and what data RETRA keeps." />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="canonical" href="https://retrahub.netlify.app/terms/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="RETRA" />
+  <meta property="og:url" content="https://retrahub.netlify.app/terms/" />
+  <meta property="og:title" content="Terms, risks and privacy · RETRA" />
+  <meta property="og:image" content="https://retrahub.netlify.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=7" />
+  <link rel="stylesheet" href="../assets/doc.css?v=1" />
+</head>
+<body>
+  <header class="nav doc-nav">
+    <div class="wrap nav__inner">
+      <a href="../" class="brand" aria-label="RETRA home">
+        <img src="../assets/logo.svg" alt="" width="28" height="28" />
+        <span>RETRA</span>
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../app/#swap"><i class="dot dot--swap"></i>Swap</a>
+        <a href="../app/#feed"><i class="dot dot--callouts"></i>Callouts</a>
+        <a href="../guide/">Guide</a>
+        <a href="./" class="is-here" aria-current="page">Terms</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="../app/#swap" class="btn btn--primary btn--sm">Open Swap</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="wrap">
+        <p class="eyebrow">Terms · Risks · Privacy</p>
+        <h1>Plain rules, <em>plainly written.</em></h1>
+        <p class="lead">What RETRA is and is not, the risks you take when you use it, and the little data it keeps. By using RETRA you agree to these terms. Last updated 7 December 2026.</p>
+      </div>
+    </section>
+
+    <div class="wrap doc-layout">
+      <nav class="doc-toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#what">What RETRA is</a>
+        <a href="#you">Your part</a>
+        <a href="#risks">Risks</a>
+        <a href="#callouts">Callouts rules</a>
+        <a href="#liability">No warranty</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <article class="doc">
+        <section id="what">
+          <h2>What RETRA is, and what it is not</h2>
+          <p>RETRA is a free, open-source <strong>website and app</strong> for stock tokens on Robinhood Chain. It shows live prices from public pools, builds transactions that <strong>you</strong> sign in your own wallet, and hosts Callouts, posts tied to real liquidity positions.</p>
+          <ul>
+            <li><strong>RETRA never holds your funds or keys.</strong> Every swap goes from your wallet to public smart contracts (Uniswap v4, Permit2 and, for RETRA Pools, RETRA's own hook contract) and back to your wallet.</li>
+            <li><strong>RETRA is not a broker, exchange, bank or financial adviser.</strong> Nothing on RETRA is an offer, a recommendation or financial, legal or tax advice.</li>
+            <li><strong>RETRA does not issue the stock tokens or USDG.</strong> Their issuers set the terms, including who may hold them and what they are backed by.</li>
+            <li><strong>RETRA charges no fee.</strong> You pay the pool's swap fee, which goes to that pool's liquidity providers, and the network's gas.</li>
+            <li><strong>The $RETRA token has not launched</strong> and there is no token sale. Anyone offering you $RETRA is not us.</li>
+          </ul>
+        </section>
+
+        <section id="you">
+          <h2>Your part</h2>
+          <ul>
+            <li>You are old enough to make binding agreements where you live, and using RETRA and holding stock tokens is <strong>legal for you</strong>. Stock tokens are not offered in every country, and in some, including the United States, they may not be available to you. Check the issuer's terms.</li>
+            <li>You keep your wallet, recovery phrase and devices safe. Nobody can reverse a transaction you signed.</li>
+            <li>You check every transaction in your wallet before you sign it.</li>
+            <li>You do not use RETRA to break the law, to launder money, to manipulate prices or to attack the site, the API or other users.</li>
+          </ul>
+        </section>
+
+        <section id="risks">
+          <h2>Risks</h2>
+          <p>Please read these before you put in money you care about.</p>
+          <ul>
+            <li><strong>New, unaudited code.</strong> RETRA's swap builder, app and contracts are a beta and have not had a third-party audit. Bugs can cost money. Start small.</li>
+            <li><strong>Price risk.</strong> Stock tokens track real shares and can lose value fast. Liquidity positions can lose value even when prices recover.</li>
+            <li><strong>Prices can differ from the stock market.</strong> Pools trade around the clock; outside US market hours, during halts or in small pools, on-chain prices can drift far from the last share price.</li>
+            <li><strong>Thin pools and price impact.</strong> A large trade in a small pool gets a much worse price. Always read the minimum you will receive.</li>
+            <li><strong>Third-party contracts.</strong> Uniswap v4, Permit2, Chainlink price feeds, bridges, USDG and the stock tokens are run by others. RETRA cannot fix or reverse a problem in them. A stablecoin can lose its peg.</li>
+            <li><strong>Network risk.</strong> Robinhood Chain, its RPC servers or the block explorer can be slow or down, which can delay or fail a transaction.</li>
+            <li><strong>Phishing.</strong> Fake sites and fake support accounts copy real projects. Use only <code>retrahub.netlify.app</code> or <code>retrahub.github.io/RETRA</code>, and never share your recovery phrase.</li>
+            <li><strong>Rules can change.</strong> Laws on tokenized stocks and crypto change, and a token's issuer may restrict or stop it.</li>
+          </ul>
+        </section>
+
+        <section id="callouts">
+          <h2>Callouts rules</h2>
+          <ul>
+            <li>A callout is the author's own opinion, not RETRA's. RETRA checks that the position exists and belongs to the author's wallet; it does not check that the idea is good.</li>
+            <li>Following ("tailing") a callout copies a price range, not a result. You can lose money doing it.</li>
+            <li>No links, wallet or contract addresses, scams, impersonation, hate or illegal content. Links and addresses are blocked automatically to protect readers.</li>
+            <li>RETRA may hide callouts that break these rules, without notice.</li>
+          </ul>
+        </section>
+
+        <section id="liability">
+          <h2>No warranty, limited liability</h2>
+          <p>RETRA is provided <strong>"as is"</strong>, without warranties of any kind. It may change, pause or stop at any time. To the fullest extent the law allows, the people behind RETRA are not liable for losses from using it, including losses from bugs, third-party contracts, network problems, price moves or your own mistakes.</p>
+          <p>RETRA's code is public on <a href="https://github.com/Retrahub/RETRA" target="_blank" rel="noopener">GitHub</a>, so anyone can check what the site does.</p>
+        </section>
+
+        <section id="privacy">
+          <h2>Privacy</h2>
+          <p>RETRA has <strong>no accounts, no emails and no cookies</strong>. Here is everything it touches:</p>
+          <div class="doc-scroll">
+            <table class="doc-table">
+              <thead><tr><th>What</th><th>Where</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td>Your wallet address</td><td>Public blockchain; RETRA's server when you sign in</td><td>To read your positions and prove a callout is yours</td></tr>
+                <tr><td>Sign-in session</td><td>Your browser, plus a scrambled (hashed) copy on RETRA's server for 24 hours</td><td>So you don't sign every time</td></tr>
+                <tr><td>Callouts you post</td><td>RETRA's server (Cloudflare), public on the feed</td><td>That is what a callout is</td></tr>
+                <tr><td>Swaps you make</td><td>Public blockchain only</td><td>RETRA does not store them</td></tr>
+                <tr><td>Standard web logs (IP address, browser)</td><td>Hosting providers: Netlify, GitHub Pages, Cloudflare</td><td>To serve the site and stop abuse</td></tr>
+                <tr><td>Visitor counts, if switched on</td><td>Cloudflare Web Analytics (cookie-free, no personal profile)</td><td>To know how many people visit</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>RETRA does not sell data, show ads or track you across sites. Price data comes from public servers for Robinhood Chain; they see your IP address when your browser asks them for prices.</p>
+          <p>Remember that <strong>blockchains are public and permanent</strong>: anyone can see a wallet's balances and transactions. To ask for a callout to be removed, contact us below.</p>
+        </section>
+
+        <section id="contact">
+          <h2>Contact</h2>
+          <p>Questions or requests: open an issue on <a href="https://github.com/Retrahub/RETRA/issues" target="_blank" rel="noopener">GitHub</a>. Found a security problem? Please report it privately; see the <a href="https://github.com/Retrahub/RETRA/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a>.</p>
+          <div class="doc-box doc-box--warn">
+            <p><strong>RETRA will never message you first,</strong> and never asks for your recovery phrase, a password, a "verification" payment or remote access to your device.</p>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__bottom mono">
+      <span>© 2026 RETRA · <a href="../">Home</a> · <a href="../guide/">Guide</a> · <a href="../app/#swap">Swap</a></span>
+      <span>Nothing here is financial advice.</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,11 +1,11 @@
 # Netlify: publish only the website and app files (not api/, README or tooling).
 # No dependencies to install: the build just copies the static files into dist/.
 [build]
-  command = "mkdir -p dist && cp -r index.html styles.css script.js config.js i18n.js assets app dist/"
+  command = "mkdir -p dist && cp -r index.html styles.css script.js config.js assets app guide terms dist/"
   publish = "dist"
   # Skip the build (and its free-plan credits) when a push changes no website file, e.g. only the README,
   # api/ or contracts/. Exit 0 = skip. A build without cache (both refs equal) always runs.
-  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- index.html styles.css script.js config.js i18n.js assets app netlify.toml'
+  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- index.html styles.css script.js config.js assets app guide terms netlify.toml'
 
 [[headers]]
   for = "/*"

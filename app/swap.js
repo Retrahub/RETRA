@@ -1,8 +1,10 @@
 /*
- * RETRA Swap (beta, quotes only)
- * Live quotes from every Uniswap v4 pool in pools.json that pairs a stock token with USDG on
- * Robinhood Chain, using the official V4Quoter. The swap itself happens in the Uniswap app:
- * RETRA never builds or sends a transaction here.
+ * RETRA Swap (beta)
+ * Live quotes from every clean Uniswap v4 pool in pools.json (plus RETRA's own pools) that pairs a
+ * stock token with USDG on Robinhood Chain, using the official V4Quoter. When splitting one trade
+ * across the two best pools pays more, RETRA offers that split route. The swap is built here
+ * (swap-tx.js), simulated from the user's address and signed in the user's own wallet.
+ * "Your recent swaps" reads the wallet's token transfers from Blockscout.
  */
 import {
   createPublicClient,
@@ -17,18 +19,18 @@ import {
   parseAbi,
   parseUnits,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
-import { CHAIN, CONTRACTS } from "./chain.js?v=6";
+import { BLOCKSCOUT_API, CHAIN, CONTRACTS } from "./chain.js?v=6";
 import {
   PERMIT2,
   UNIVERSAL_ROUTER,
-  buildSwapCalldata,
+  buildRouteCalldata,
   erc20Abi,
   erc20ApproveCalldata,
   minOut,
   permit2Abi,
   permit2ApproveCalldata,
   routerAbi,
-} from "./swap-tx.js?v=7";
+} from "./swap-tx.js?v=8";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -52,7 +54,7 @@ const STR = {
     go: (pay, get) => `Swap ${pay} → ${get} on Uniswap ↗`,
     noData: "The pool list couldn't be loaded.",
     exConnect: "Connect wallet",
-    exNoWallet: "No wallet found in this browser. Install MetaMask, Rabby or OKX Wallet.",
+    exNoWallet: "No wallet found in this browser. On a phone, use the “Open in …” buttons above; on a computer, install OKX Wallet, MetaMask or Rabby.",
     exSwitch: "Switch to Robinhood Chain",
     exApprove: (sym) => `Approve ${sym} (exact amount)`,
     exPermit: "Allow the Uniswap router",
@@ -80,57 +82,20 @@ const STR = {
     exStepDone: "Done. Next step is ready.",
     exAdd: (sym) => `Add ${sym} to wallet`,
     exTx: "View transaction ↗",
-  },
-  id: {
-    pay: "Kamu bayar",
-    get: "Kamu dapat",
-    loading: "Mengambil harga live…",
-    updated: (t, n) => `Live dari ${n} pool · diperbarui ${t}`,
-    none: "Saat ini tidak ada pool di Robinhood Chain yang bisa memenuhi jumlah ini.",
-    err: "Harga belum bisa diambil dari chain. Mencoba lagi beberapa detik lagi.",
-    bad: "Masukkan jumlah lebih dari nol.",
-    best: "Terbaik",
-    hook: "hook",
-    dynamic: "fee dinamis",
-    retraFee: "fee ikut sesi bursa",
-    vsBest: (p) => `${p} dari terbaik`,
-    price: (base, quote, p) => `1 ${base} = ${p} ${quote}`,
-    go: (pay, get) => `Swap ${pay} → ${get} di Uniswap ↗`,
-    noData: "Daftar pool belum bisa dimuat.",
-    exConnect: "Hubungkan wallet",
-    exNoWallet: "Tidak ada wallet di browser ini. Pasang MetaMask, Rabby, atau OKX Wallet.",
-    exSwitch: "Pindah ke Robinhood Chain",
-    exApprove: (sym) => `Approve ${sym} (jumlah pas)`,
-    exPermit: "Izinkan router Uniswap",
-    exSwap: (a, b) => `Swap ${a} → ${b}`,
-    exLow: (sym) => `Saldo ${sym} tidak cukup`,
-    exWait: "Menunggu harga…",
-    exStep1: (sym) => `Approve ${sym} untuk Permit2 (jumlah pas)`,
-    exStep2: "Izinkan router Uniswap lewat Permit2, selama 30 menit",
-    exStep3: "Simulasi, lalu swap",
-    exPool: "Pool terbaik",
-    exExpect: "Kamu dapat sekitar",
-    exMin: "Minimum yang kamu dapat",
-    exBal: "Saldo kamu",
-    exConfirm: "Konfirmasi di wallet kamu…",
-    exPending: "Menunggu transaksi di Robinhood Chain…",
-    exSim: "Menyimulasikan swap di chain…",
-    exSimFail: (why) => `Swap akan gagal di chain, jadi tidak ada yang dikirim: ${why}.`,
-    exWhyPrice: "harga bergerak melewati batas slippage",
-    exWhyAllow: "approval belum aktif",
-    exWhyDeadline: "waktunya terlalu lama",
-    exWhyOther: "alasan tidak diketahui",
-    exRejected: "Dibatalkan di wallet. Tidak ada yang dikirim.",
-    exFailed: "Transaksi gagal di chain. Hanya biaya jaringan yang terpakai.",
-    exDone: (amt, sym) => `Swap berhasil. Kamu menerima ${amt} ${sym}.`,
-    exStepDone: "Selesai. Langkah berikutnya siap.",
-    exAdd: (sym) => `Tambahkan ${sym} ke wallet`,
-    exTx: "Lihat transaksi ↗",
+    split: "Split route",
+    splitTag: "Best · split",
+    splitWhy: (gain) => `Splitting this trade across two pools pays ${gain} more than the best single pool, in one transaction.`,
+    exRoute: "Route",
+    histTitle: "Your recent swaps",
+    histLoading: "Loading your swaps from the explorer…",
+    histNone: "No swaps between USDG and these stock tokens yet.",
+    histErr: "Couldn't load your swaps from the explorer right now.",
+    histBuy: (got, sym, paid) => `Bought ${got} ${sym} for ${paid} USDG`,
+    histSell: (sold, sym, got) => `Sold ${sold} ${sym} for ${got} USDG`,
   },
 };
-let lang = document.documentElement.lang === "id" ? "id" : "en";
 const t = (k, ...a) => {
-  const v = STR[lang][k] ?? STR.en[k];
+  const v = STR.en[k];
   return typeof v === "function" ? v(...a) : v;
 };
 const esc = (s) =>
@@ -161,7 +126,7 @@ const quoterAbi = parseAbi([
 
 /* ---------- state ---------- */
 let data = null;
-const state = { dir: "buy", amount: "100", symbol: "AAPL", quotes: null, error: null, loading: false, updatedAt: null };
+const state = { dir: "buy", amount: "100", symbol: "AAPL", quotes: null, split: null, error: null, loading: false, updatedAt: null };
 let seq = 0;
 let timer = null;
 
@@ -171,6 +136,62 @@ const sides = () => {
   const usdg = data.usdg;
   return state.dir === "buy" ? { inp: usdg, out: tk } : { inp: tk, out: usdg };
 };
+// What the swap button trades: the split route when it pays more, otherwise the best single pool.
+const route = () => (state.quotes && state.quotes.length ? state.split || state.quotes[0] : null);
+const legsOf = (r) => (r.split ? r.legs : [{ pool: r.pool, amountIn: r.amountIn }]);
+
+const feeText = (p) => (p.retra ? t("retraFee") : (p.fee & 0x800000) !== 0 ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee));
+const poolName = (p) => `${p.retra ? "RETRA Pools" : "Uniswap v4"} · ${feeText(p)}`;
+const routeName = (r) => (r.split ? r.legs.map((l, i) => `${i === 0 ? r.pct : 100 - r.pct}% ${poolName(l.pool)}`).join(" + ") : poolName(r.pool));
+
+const quoteCall = (p, inp, amount) => ({
+  address: data.quoter,
+  abi: quoterAbi,
+  functionName: "quoteExactInputSingle",
+  args: [
+    {
+      poolKey: { currency0: p.currency0, currency1: p.currency1, fee: p.fee, tickSpacing: p.tickSpacing, hooks: p.hooks },
+      zeroForOne: p.currency0.toLowerCase() === inp.address.toLowerCase(),
+      exactAmount: amount,
+      hookData: "0x",
+    },
+  ],
+});
+
+// Try 10%…90% of the trade in the best pool and the rest in the second best. A split is offered only
+// when it beats the best single pool by at least SPLIT_MIN_GAIN (0.02%).
+const SPLIT_MIN_GAIN = 0.0002;
+async function findSplit(inp, out, exact, quotes) {
+  if (!quotes || quotes.length < 2) return null;
+  const [A, B] = quotes;
+  const amounts = [];
+  const calls = [];
+  for (let i = 1; i <= 9; i++) {
+    const a = (exact * BigInt(i)) / 10n;
+    amounts.push(a);
+    calls.push(quoteCall(A.pool, inp, a), quoteCall(B.pool, inp, exact - a));
+  }
+  const res = await client.multicall({ allowFailure: true, batchSize: 32768, contracts: calls });
+  let best = null;
+  amounts.forEach((a, i) => {
+    const ra = res[2 * i];
+    const rb = res[2 * i + 1];
+    if (ra.status !== "success" || rb.status !== "success" || ra.result[0] === 0n || rb.result[0] === 0n) return;
+    const total = ra.result[0] + rb.result[0];
+    if (!best || total > best.raw) {
+      best = {
+        raw: total,
+        pct: (i + 1) * 10,
+        legs: [
+          { pool: A.pool, amountIn: a, raw: ra.result[0] },
+          { pool: B.pool, amountIn: exact - a, raw: rb.result[0] },
+        ],
+      };
+    }
+  });
+  if (!best || Number(best.raw) < Number(A.raw) * (1 + SPLIT_MIN_GAIN)) return null;
+  return { split: true, pct: best.pct, legs: best.legs, raw: best.raw, out: Number(formatUnits(best.raw, out.decimals)), amountIn: exact };
+}
 
 async function quote() {
   const tk = token();
@@ -198,22 +219,10 @@ async function quote() {
     const res = await client.multicall({
       allowFailure: true,
       batchSize: 32768,
-      contracts: tk.pools.map((p) => ({
-        address: data.quoter,
-        abi: quoterAbi,
-        functionName: "quoteExactInputSingle",
-        args: [
-          {
-            poolKey: { currency0: p.currency0, currency1: p.currency1, fee: p.fee, tickSpacing: p.tickSpacing, hooks: p.hooks },
-            zeroForOne: p.currency0.toLowerCase() === inp.address.toLowerCase(),
-            exactAmount: exact,
-            hookData: "0x",
-          },
-        ],
-      })),
+      contracts: tk.pools.map((p) => quoteCall(p, inp, exact)),
     });
     if (mySeq !== seq) return;
-    state.quotes = tk.pools
+    const quotes = tk.pools
       .map((p, i) => {
         const r = res[i];
         if (r.status !== "success" || r.result[0] === 0n) return null;
@@ -222,6 +231,15 @@ async function quote() {
       })
       .filter(Boolean)
       .sort((a, b) => b.out - a.out);
+    let split = null;
+    try {
+      split = await findSplit(inp, out, exact, quotes);
+    } catch (e) {
+      split = null; // the single best pool still works
+    }
+    if (mySeq !== seq) return;
+    state.quotes = quotes;
+    state.split = split;
     state.updatedAt = new Date();
   } catch (e) {
     if (mySeq !== seq) return;
@@ -279,28 +297,36 @@ function render() {
     return;
   }
 
-  const best = state.quotes[0].out;
+  const items = state.split ? [state.split, ...state.quotes] : state.quotes;
+  const best = items[0].out;
   const stock = state.dir === "buy" ? out : inp;
-  rows.innerHTML = state.quotes
+  rows.innerHTML = items
     .map((q, i) => {
-      const p = q.pool;
-      const dyn = (p.fee & 0x800000) !== 0;
-      const feeTxt = p.retra ? t("retraFee") : dyn ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee);
-      const hooked = p.hooks.toLowerCase() !== ZERO && !p.retra;
       // Price of one stock token in USDG for this quote.
       const px = state.dir === "buy" ? Number(state.amount) / q.out : q.out / Number(state.amount);
       const diff = i === 0 ? "" : `<span class="qrow__diff mono">${esc(t("vsBest", `${(((q.out - best) / best) * 100).toFixed(2)}%`))}</span>`;
-      return `<li class="qrow${i === 0 ? " qrow--best" : ""}">
-        <span class="qrow__name">${p.retra ? "RETRA Pools" : "Uniswap v4"} · ${esc(feeTxt)}${hooked ? ` <span class="tag" title="${esc(p.hooks)}">${esc(t("hook"))}</span>` : ""}${
+      let name;
+      if (q.split) {
+        const gain = `${(((q.out - state.quotes[0].out) / state.quotes[0].out) * 100).toFixed(2)}%`;
+        name = `${esc(t("split"))} <span class="tag tag--swap">${esc(t("splitTag"))}</span>
+          <span class="qrow__legs mono muted">${esc(routeName(q))}</span>
+          <span class="qrow__legs mono muted">${esc(t("splitWhy", gain))}</span>`;
+      } else {
+        const p = q.pool;
+        const hooked = p.hooks.toLowerCase() !== ZERO && !p.retra;
+        name = `${esc(poolName(p))}${hooked ? ` <span class="tag" title="${esc(p.hooks)}">${esc(t("hook"))}</span>` : ""}${
           i === 0 ? ` <span class="tag tag--swap">${esc(t("best"))}</span>` : ""
-        }</span>
+        }`;
+      }
+      return `<li class="qrow${i === 0 ? " qrow--best" : ""}">
+        <span class="qrow__name">${name}</span>
         <span class="qrow__out">${fmtNum(q.out)} ${esc(out.symbol)}</span>
         <span class="qrow__meta mono muted">${esc(t("price", stock.symbol, "USDG", fmtNum(px, 4)))}${diff}</span>
         <span class="qrow__bar"><span style="width:${((q.out / best) * 100).toFixed(1)}%"></span></span>
       </li>`;
     })
     .join("");
-  const time = state.updatedAt ? state.updatedAt.toLocaleTimeString(lang === "id" ? "id-ID" : "en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
+  const time = state.updatedAt ? state.updatedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
   status.textContent = state.error === "err" ? t("err") : t("updated", time, state.quotes.length);
   refreshExec();
 }
@@ -323,7 +349,7 @@ async function start() {
   }
   // RETRA's own pools (market-hours fee, set by the RETRA hook), once they are deployed.
   try {
-    const res = await fetch("retra-pools.json?v=1", { headers: { accept: "application/json" } });
+    const res = await fetch("retra-pools.json?v=1", { headers: { accept: "application/json" }, cache: "no-cache" });
     if (res.ok) {
       const retra = await res.json();
       for (const rp of retra.pools || []) {
@@ -409,7 +435,7 @@ async function refreshChainId() {
 
 // Balance and both allowances for the current input token and amount.
 async function refreshExec() {
-  const best = state.quotes && state.quotes[0];
+  const best = route();
   if (!ex.account || !best || ex.busy) return renderExec();
   const mySeq = ++exSeq;
   const { inp } = sides();
@@ -436,7 +462,7 @@ async function refreshExec() {
 }
 
 function nextStep() {
-  const best = state.quotes && state.quotes[0];
+  const best = route();
   if (!wallet()) return { key: "nowallet" };
   if (!ex.account) return { key: "connect" };
   if (ex.chainOk === false) return { key: "switch" };
@@ -451,15 +477,13 @@ function renderExec() {
   const box = $("#swapExec");
   if (!box || !data) return;
   const { inp, out } = sides();
-  const best = state.quotes && state.quotes[0];
+  const best = route();
   const step = nextStep();
 
   // Summary: pool, expected, minimum, balance.
   const rows = [];
   if (best) {
-    const p = best.pool;
-    const feeTxt = p.retra ? t("retraFee") : (p.fee & 0x800000) !== 0 ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee);
-    rows.push([t("exPool"), `${p.retra ? "RETRA Pools" : "Uniswap v4"} · ${feeTxt}`]);
+    rows.push([best.split ? t("exRoute") : t("exPool"), routeName(best)]);
     rows.push([t("exExpect"), `${fmtNum(best.out)} ${out.symbol}`]);
     rows.push([t("exMin"), `${fmtNum(Number(formatUnits(minOut(best.raw, ex.bps), out.decimals)))} ${out.symbol}`]);
   }
@@ -551,6 +575,7 @@ async function onSwapClick() {
       ex.account = getAddress(acct);
       await refreshChainId();
       exMessage("");
+      loadHistory();
     } else if (step.key === "switch") {
       try {
         await wallet().request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN.hex }] });
@@ -566,7 +591,7 @@ async function onSwapClick() {
     } else {
       await refreshChainId();
       if (!ex.chainOk) throw Object.assign(new Error("wrong chain"), { wrongChain: true });
-      const best = state.quotes[0];
+      const best = route();
       const { inp, out } = sides();
       if (step.key === "approve") {
         await sendTx(inp.address, erc20ApproveCalldata(best.amountIn));
@@ -576,23 +601,17 @@ async function onSwapClick() {
         await sendTx(PERMIT2, permit2ApproveCalldata(inp.address, best.amountIn, expiration));
         exMessage("exStepDone", "ok");
       } else if (step.key === "swap") {
-        // Fresh quote for the chosen pool, minimum after slippage, then an on-chain simulation.
+        // Fresh quote for every leg of the chosen route, minimum after slippage, then an on-chain simulation.
         exMessage("exSim");
-        const p = best.pool;
-        const { result } = await client.simulateContract({
-          address: data.quoter,
-          abi: parseAbi([
-            "function quoteExactInputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)",
-          ]),
-          functionName: "quoteExactInputSingle",
-          args: [{ poolKey: { currency0: p.currency0, currency1: p.currency1, fee: p.fee, tickSpacing: p.tickSpacing, hooks: p.hooks }, zeroForOne: p.currency0.toLowerCase() === inp.address.toLowerCase(), exactAmount: best.amountIn, hookData: "0x" }],
-        });
-        const minimum = minOut(result[0], ex.bps);
-        const calldata = buildSwapCalldata({
-          pool: p,
+        const legs = legsOf(best);
+        const fresh = await client.multicall({ allowFailure: false, contracts: legs.map((l) => quoteCall(l.pool, inp, l.amountIn)) });
+        const quoted = fresh.reduce((sum, r) => sum + r[0], 0n);
+        const result = [quoted];
+        const minimum = minOut(quoted, ex.bps);
+        const calldata = buildRouteCalldata({
+          legs: legs.map((l) => ({ pool: l.pool, amountIn: l.amountIn })),
           tokenIn: inp.address,
           tokenOut: out.address,
-          amountIn: best.amountIn,
           amountOutMinimum: minimum,
           deadline: BigInt(Math.floor(Date.now() / 1000) + 1200),
         });
@@ -610,6 +629,7 @@ async function onSwapClick() {
         );
         const got = log ? fmtNum(Number(formatUnits(BigInt(log.data), out.decimals))) : fmtNum(Number(formatUnits(result[0], out.decimals)));
         exMessage("exDone", "ok", receipt.transactionHash, out.symbol === "USDG" ? null : out, [got, out.symbol]);
+        setTimeout(loadHistory, 6000); // the explorer indexes new blocks after a few seconds
       }
     }
   } catch (e) {
@@ -624,8 +644,74 @@ async function onSwapClick() {
   }
 }
 
+/* ---------- your recent swaps (Blockscout token transfers of the connected wallet) ---------- */
+let histSeq = 0;
+async function loadHistory() {
+  const box = $("#swapHistory");
+  const list = $("#swapHistoryList");
+  if (!box || !data) return;
+  const acct = ex.account;
+  if (!acct) {
+    box.hidden = true;
+    return;
+  }
+  const mySeq = ++histSeq;
+  box.hidden = false;
+  if (!list.children.length) list.innerHTML = `<li class="muted">${esc(t("histLoading"))}</li>`;
+  // Only the real USDG and the listed stock tokens count: spam tokens copy their names (even "USDG").
+  const known = new Map([[data.usdg.address.toLowerCase(), data.usdg], ...data.tokens.map((x) => [x.address.toLowerCase(), x])]);
+  const me = acct.toLowerCase();
+  try {
+    const res = await fetch(`${BLOCKSCOUT_API}/addresses/${acct}/token-transfers?type=ERC-20`, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (mySeq !== histSeq) return;
+    const byTx = new Map();
+    for (const it of json.items || []) {
+      const tok = known.get(String(it.token?.address_hash || it.token?.address || "").toLowerCase());
+      const hash = it.transaction_hash || it.tx_hash;
+      if (!tok || !hash) continue;
+      let amount;
+      try {
+        amount = BigInt(it.total?.value || "0");
+      } catch (e) {
+        continue;
+      }
+      const e = byTx.get(hash) || { hash, time: it.timestamp, sent: new Map(), got: new Map() };
+      const add = (m) => m.set(tok, (m.get(tok) || 0n) + amount);
+      if (String(it.from?.hash || "").toLowerCase() === me) add(e.sent);
+      if (String(it.to?.hash || "").toLowerCase() === me) add(e.got);
+      byTx.set(hash, e);
+    }
+    const swaps = [...byTx.values()]
+      .filter((e) => e.sent.size === 1 && e.got.size === 1 && [...e.sent.keys()][0] !== [...e.got.keys()][0])
+      .slice(0, 8);
+    if (!swaps.length) {
+      list.innerHTML = `<li class="muted">${esc(t("histNone"))}</li>`;
+      return;
+    }
+    list.innerHTML = swaps
+      .map((e) => {
+        const [[inTok, inAmt]] = [...e.sent.entries()];
+        const [[outTok, outAmt]] = [...e.got.entries()];
+        const fin = fmtNum(Number(formatUnits(inAmt, inTok.decimals)));
+        const fout = fmtNum(Number(formatUnits(outAmt, outTok.decimals)));
+        const isBuy = inTok === data.usdg;
+        const text = isBuy ? t("histBuy", fout, outTok.symbol, fin) : outTok === data.usdg ? t("histSell", fin, inTok.symbol, fout) : `${fin} ${inTok.symbol} → ${fout} ${outTok.symbol}`;
+        const when = e.time ? new Date(e.time).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+        return `<li><span class="swap__histdir ${isBuy ? "is-buy" : "is-sell"}">${isBuy ? "Buy" : "Sell"}</span><span>${esc(text)}</span><a class="mono muted" href="${esc(`${CHAIN.explorer}/tx/${e.hash}`)}" target="_blank" rel="noopener">${esc(when)} ↗</a></li>`;
+      })
+      .join("");
+  } catch (e) {
+    if (mySeq !== histSeq) return;
+    list.innerHTML = `<li class="muted">${esc(t("histErr"))}</li>`;
+  }
+}
+
 async function startExec() {
   $("#swapBtn").addEventListener("click", onSwapClick);
+  const histBtn = $("#swapHistoryRefresh");
+  if (histBtn) histBtn.addEventListener("click", loadHistory);
   $$("#swapSlip button").forEach((b) =>
     b.addEventListener("click", () => {
       $$("#swapSlip button").forEach((x) => {
@@ -649,17 +735,15 @@ async function startExec() {
       wallet().on("accountsChanged", (a) => {
         ex.account = a && a[0] ? getAddress(a[0]) : null;
         ex.info = null;
+        $("#swapHistoryList").innerHTML = "";
         refreshChainId().then(refreshExec);
+        loadHistory();
       });
       wallet().on("chainChanged", () => refreshChainId().then(refreshExec));
     }
   }
   renderExec();
+  loadHistory();
 }
 
-window.addEventListener("retra:lang", (e) => {
-  lang = e.detail === "id" ? "id" : "en";
-  render();
-  renderExec();
-});
 start().then(startExec);

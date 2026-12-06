@@ -62,6 +62,7 @@ const STR = {
     hDepth: "Depth (USDG side)",
     hNow: "Now",
     stale: "price stale",
+    age: (h) => (h >= 24 ? `${(h / 24).toFixed(1)} d old` : `${Math.round(h)} h old`),
     empty: "empty",
     addTitle: "Add liquidity",
     addBeta: "Start small",
@@ -74,7 +75,7 @@ const STR = {
     stepPermit: (sym) => `Allow Uniswap's PositionManager to use that ${sym}, for 30 minutes`,
     stepMint: "Simulate, then add liquidity",
     connect: "Connect wallet",
-    noWallet: "No wallet found in this browser. Install MetaMask, Rabby or OKX Wallet.",
+    noWallet: "No wallet found in this browser. On a phone, use the “Open in …” buttons above; on a computer, install OKX Wallet, MetaMask or Rabby.",
     switchNet: "Switch to Robinhood Chain",
     wait: "Waiting for the pool data…",
     low: (sym) => `Not enough ${sym}`,
@@ -134,6 +135,10 @@ const hookAbi = parseAbi([
   "function paused() view returns (bool)",
   "event SessionSwap(bytes32 indexed id, uint8 session, bool priceStale, uint256 usdgAmount, uint24 fee)",
 ]);
+const feedAbi = parseAbi([
+  "function decimals() view returns (uint8)",
+  "function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)",
+]);
 const svAbi = parseAbi([
   "function getSlot0(bytes32 poolId) view returns (uint160 sqrtPriceX96, int24 tick, uint24 protocolFee, uint24 lpFee)",
   "function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)",
@@ -161,13 +166,15 @@ function usdPerStockFromX128(x, p) {
 async function load() {
   if (!cfg) {
     try {
-      const res = await fetch("retra-pools.json?v=1", { headers: { accept: "application/json" } });
+      // Revalidate every time, so a 404 cached from before the deploy can't stick.
+      const res = await fetch("retra-pools.json?v=1", { cache: "no-cache", headers: { accept: "application/json" } });
       if (res.status === 404) {
         live.notDeployed = true;
         return render();
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       cfg = await res.json();
+      live.notDeployed = false;
     } catch (e) {
       live.error = true;
       return render();
@@ -187,6 +194,9 @@ async function load() {
           { address: H, abi: hookAbi, functionName: "status", args: [p.token] },
           { address: CONTRACTS.stateView, abi: svAbi, functionName: "getSlot0", args: [p.poolId] },
           { address: CONTRACTS.stateView, abi: svAbi, functionName: "getLiquidity", args: [p.poolId] },
+          // The last Chainlink price itself, so it can be shown (with its age) even when it is too old to trade on.
+          { address: p.feed, abi: feedAbi, functionName: "latestRoundData" },
+          { address: p.feed, abi: feedAbi, functionName: "decimals" },
         ]),
       ],
     });
@@ -196,11 +206,15 @@ async function load() {
     live.session = s ? Number(s[0]) : null;
     live.paused = !!ok(res[6]);
     live.pools = cfg.pools.map((p, i) => {
-      const st = ok(res[7 + 3 * i]);
-      const slot = ok(res[8 + 3 * i]);
-      const liq = ok(res[9 + 3 * i]);
+      const st = ok(res[7 + 5 * i]);
+      const slot = ok(res[8 + 5 * i]);
+      const liq = ok(res[9 + 5 * i]);
+      const round = ok(res[10 + 5 * i]);
+      const fdec = ok(res[11 + 5 * i]);
       return {
         ...p,
+        feedPrice: round && fdec !== null && round[1] > 0n ? Number(formatUnits(round[1], Number(fdec))) : NaN,
+        feedAgeH: round ? (Date.now() / 1000 - Number(round[3])) / 3600 : NaN,
         status: st && { session: Number(st[0]), stale: st[1], fee: Number(st[2]), oracleX128: st[3], poolX128: st[4], devBps: st[5] },
         sqrtP: slot ? slot[0] : null,
         liquidity: liq ?? 0n,
@@ -314,14 +328,15 @@ function render() {
     live.pools
       .map((p) => {
         const st = p.status;
-        const oracle = st && st.oracleX128 > 0n ? usdPerStockFromX128(st.oracleX128, p) : NaN;
+        const oracle = st && st.oracleX128 > 0n ? usdPerStockFromX128(st.oracleX128, p) : p.feedPrice;
+        const age = Number.isFinite(p.feedAgeH) && p.feedAgeH >= 1 ? ` <span class="muted">· ${esc(t("age", p.feedAgeH))}</span>` : "";
         const poolPx = p.sqrtP ? lpTx.usdgPerStock({ sqrtPriceX96: p.sqrtP, usdgIs0: usdgIs0(p), stockDecimals: p.decimals }) : NaN;
         const depth = p.liquidity > 0n && p.sqrtP ? (usdgIs0(p) ? (p.liquidity * lpTx.Q96) / p.sqrtP : (p.liquidity * p.sqrtP) / lpTx.Q96) : 0n;
         const diff = st && st.oracleX128 > 0n ? `${(Number(st.devBps) / 100).toFixed(2)}%` : "—";
         const nowTxt = st ? `${names[st.session]} · ${pct(st.fee)}${st.stale ? ` · ${t("stale")}` : ""}` : "—";
         return `<tr>
           <td><strong>${esc(p.symbol)}</strong> <span class="muted">/ USDG</span></td>
-          <td class="mono">${Number.isFinite(oracle) ? "$" + num(oracle) : "—"}</td>
+          <td class="mono">${Number.isFinite(oracle) ? "$" + num(oracle) + age : "—"}</td>
           <td class="mono">${p.liquidity > 0n && Number.isFinite(poolPx) ? "$" + num(poolPx) : `<span class="muted">${esc(t("empty"))}</span>`}</td>
           <td class="mono">${p.liquidity > 0n ? esc(diff) : "—"}</td>
           <td class="mono">${depth > 0n ? usd(depth) : "0"}</td>

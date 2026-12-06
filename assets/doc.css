@@ -1,0 +1,64 @@
+/* RETRA text pages (guide/, terms/): builds on styles.css */
+.doc-nav .nav__links a.is-here { color: var(--text); }
+.doc-hero { padding: 72px 0 40px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse 60% 60% at 90% 0%, rgba(108,155,255,0.10), transparent 70%); }
+.doc-hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -0.035em; line-height: 1.05; max-width: 18ch; }
+.doc-hero h1 em { color: var(--muted); }
+.doc-hero p.lead { margin-top: 18px; color: var(--muted); font-size: 1.125rem; max-width: 62ch; }
+.doc-hero .hero__actions { margin-top: 28px; }
+
+.doc-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; padding-top: 56px; padding-bottom: 96px; }
+.doc-toc { position: sticky; top: 88px; align-self: start; display: grid; gap: 4px; }
+.doc-toc a { color: var(--muted); font-size: 0.9375rem; padding: 6px 0; }
+.doc-toc a:hover { color: var(--text); }
+.doc-toc strong { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); font-weight: 500; margin-bottom: 8px; }
+
+.doc { max-width: 760px; min-width: 0; }
+.doc > section { padding-bottom: 56px; margin-bottom: 56px; border-bottom: 1px solid var(--line); scroll-margin-top: 88px; }
+.doc > section:last-child { border-bottom: 0; margin-bottom: 0; }
+.doc h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -0.03em; margin-bottom: 16px; display: flex; align-items: center; gap: 14px; }
+.doc h3 { font-size: 1.125rem; margin: 28px 0 10px; }
+.doc p, .doc li { color: var(--muted); line-height: 1.65; }
+.doc p + p { margin-top: 12px; }
+.doc p strong, .doc li strong { color: var(--text); font-weight: 600; }
+.doc a:not(.btn) { color: var(--swap); text-decoration: underline; text-underline-offset: 3px; }
+.doc ol, .doc ul { padding-left: 22px; display: grid; gap: 8px; margin-top: 12px; }
+.doc code { font-family: var(--mono); font-size: 0.85em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--text); word-break: break-all; }
+
+.step-num { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--swap-soft); color: var(--swap); border: 1px solid rgba(108,155,255,.35); font-family: var(--mono); font-size: 0.95rem; }
+
+.doc-box { margin-top: 20px; padding: 16px 18px; border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: var(--surface); }
+.doc-box p { margin: 0; }
+.doc-box--warn { border-color: rgba(255,181,71,.4); background: rgba(255,181,71,.06); }
+.doc-box--warn strong { color: var(--warn) !important; }
+.doc-box--ok { border-color: rgba(68,224,160,.35); background: rgba(68,224,160,.05); }
+
+.doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.doc-actions .btn { height: 40px; }
+.doc-msg { margin-top: 10px; font-size: 0.875rem; color: var(--muted); min-height: 1.2em; }
+
+.doc-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.9375rem; }
+.doc-table th, .doc-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.doc-table th { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); font-weight: 500; }
+.doc-table td { color: var(--muted); }
+.doc-table td:first-child { color: var(--text); white-space: nowrap; }
+.doc-scroll { overflow-x: auto; }
+
+.token-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; }
+.token-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.token-item b { font-family: var(--mono); font-weight: 500; color: var(--text); }
+.token-item small { display: block; color: var(--dim); font-size: 0.75rem; }
+.token-item button { flex: none; }
+
+.gloss { display: grid; gap: 12px; margin-top: 16px; }
+.gloss div { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.gloss dt { font-weight: 600; color: var(--text); }
+.gloss dd { margin: 4px 0 0; color: var(--muted); line-height: 1.6; }
+
+.doc .faq { margin-top: 16px; }
+.doc .faq details p { padding-bottom: 18px; }
+
+@media (max-width: 900px) {
+  .doc-layout { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; }
+  .doc-toc { position: static; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .doc-toc strong { width: 100%; margin-bottom: 0; }
+}

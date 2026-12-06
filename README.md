@@ -10,9 +10,11 @@ RETRA adalah pasar token saham di Robinhood Chain (AAPL, NVDA, TSLA, dll.) denga
 
 | Alat | Isi | Status |
 |---|---|---|
-| **Swap** | Membandingkan harga di semua pool dan memilih rute terbaik, dipecah ke beberapa pool kalau lebih untung | Segera hadir |
-| **Pools** | Pool token saham yang fee dan batas flow-nya mengikuti sesi bursa New York, plus lelang pembukaan | Segera hadir (jam sesi sudah live) |
-| **Callouts** | Posisi LP dijadikan postingan yang dicek di chain, dengan feed status live | **Live** |
+| **Swap** | Membandingkan harga di semua pool dan memilih rute terbaik, dipecah ke dua pool kalau lebih untung | **Beta** |
+| **Pools** | 12 pool token saham yang fee dan batas swap-nya mengikuti sesi bursa New York | **Beta** (mainnet, belum diaudit) |
+| **Callouts** | Posisi LP dijadikan postingan yang dicek di chain, dengan cek kejujuran dan tombol Tail | **Live** |
+
+Website **hanya berbahasa Inggris** (pilihan owner, 7 Desember 2026). Halaman lain: panduan pemula `guide/` dan syarat, risiko & privasi `terms/`.
 
 Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur ke sesi berikutnya), contoh kutipan rute yang interaktif (ilustrasi, bukan harga live), dan callout terbaru yang diambil dari server.
 
@@ -28,9 +30,12 @@ Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur k
   3. Swap dengan `UniversalRouter.execute` (`V4_SWAP`: `SWAP_EXACT_IN_SINGLE` → `SETTLE_ALL` → `TAKE_ALL`) di pool terbaik, dengan batas minimum yang diterima sesuai slippage (0.1% / 0.5% / 1%).
 
   Sebelum minta tanda tangan, setiap swap **disimulasikan di chain** dari alamat pengguna, dan tidak dikirim kalau simulasinya gagal. Universal Router di Robinhood Chain (`0x204F…0498`, versi 2.1.2) punya field tambahan `minHopPriceX36` di `ExactInputSingleParams` (dicek dari source yang terverifikasi). RETRA mengisinya 0, sedangkan `amountOutMinimum` tetap berlaku. Encoding sudah diuji dengan `eth_simulateV1` pada saldo asli di chain, untuk beli dan jual: token keluar dari pemanggil dan hasilnya masuk kembali ke pemanggil, persis sesuai quote.
+- **Split route:** RETRA juga mencoba membagi transaksi ke dua pool terbaik (10%–90%). Kalau hasilnya minimal 0,02% lebih banyak daripada pool tunggal terbaik, baris "Split route" muncul paling atas dan tombol swap memakainya: satu transaksi dengan `SWAP_EXACT_IN_SINGLE` dua kali, lalu satu `SETTLE_ALL` dan satu `TAKE_ALL` (batas minimum berlaku untuk total). Diuji dengan `eth_simulateV1` (beli SPY 5.000 USDG dibagi 70/30: hasil persis sama dengan quote; minimum terlalu tinggi → `V4TooLittleReceived`).
+- **Your recent swaps:** riwayat swap USDG ↔ token saham dari wallet yang tersambung, dibaca dari Blockscout. Hanya token asli dari daftar RETRA yang dihitung, karena ada token palsu yang menyamar sebagai "USDG".
+- **HP:** kalau browser tidak punya wallet, app menampilkan tombol "Open in OKX Wallet / MetaMask" (`assets/wallet-links.js`) yang membuka RETRA di browser bawaan aplikasi wallet.
 - Tombol **Swap on Uniswap** tetap ada sebagai alternatif: aplikasi Uniswap terbuka dengan token dan jumlah yang sudah terisi.
 - **Filter keamanan:** hanya pool **tanpa hook khusus** dan dengan **fee maksimal 1%** yang ditampilkan. Banyak pool di Robinhood Chain memasang fee 50–99% (jebakan) atau menjalankan kode hook yang belum diperiksa.
-- Daftar pool ada di `app/pools.json` dan dibuat oleh `node tools/discover-pools.mjs`, yang mencari event `Initialize` di PoolManager untuk setiap pasangan token/USDG, mengecek likuiditas, lalu mencoba quote. Jalankan ulang skrip ini sesekali untuk menangkap pool baru (butuh `npm install` di `api/` dulu; memakan waktu sekitar 10–15 menit).
+- Daftar pool ada di `app/pools.json` dan dibuat oleh `node tools/discover-pools.mjs`, yang mencari event `Initialize` di PoolManager untuk setiap pasangan token/USDG, mengecek likuiditas, lalu mencoba quote. GitHub Actions menjalankannya otomatis **setiap Senin** (`.github/workflows/refresh-pools.yml`) dan hanya commit kalau ada pool yang bertambah atau hilang (`tools/pools-changed.mjs`), supaya kredit Netlify tidak terbuang. Bisa juga dijalankan manual dari tab Actions, atau di komputer (butuh `npm install` di `api/` dulu; sekitar 10–15 menit).
 
 ## Aplikasi MVP (Callouts Lite)
 
@@ -126,21 +131,51 @@ npm run deploy:mainnet # mainnet: USDG asli, harus mengetik yes
 
 Alamat hasil deploy tersimpan di `contracts/deployments/<network>.json`.
 
+### RetraSessionHook: RETRA Pools (pool yang ikut jam bursa)
+
+Kontrak `contracts/contracts/pools/RetraSessionHook.sol`: hook Uniswap v4 untuk 12 pool token saham/USDG (AAPL, NVDA, TSLA, SPY, QQQ, MSFT, GOOGL, AMZN, META, PLTR, AMD, COIN; NFLX tidak punya feed Chainlink di Robinhood Chain). **Belum diaudit**, dengan batas beta.
+
+- Sebelum setiap swap, hook membaca sesi bursa New York (termasuk jam musim panas dan kalender libur NYSE) dan memasang fee LP: 0,05% reguler, 0,30% pra-pasar/setelah tutup, 0,50% malam, 1,00% tutup.
+- Setelah swap: batas per swap dan per jam (per hari saat tutup) dalam USDG, dan selama harga Chainlink live, swap tidak boleh membuat harga pool lebih jauh dari pita harga (±2% reguler) kecuali mendekatkan.
+- Harga Chainlink basi (> 26 jam) atau `oraclePaused()` di token → pool memakai aturan tutup.
+- Hook tidak memegang dana dan tidak punya callback tambah/tarik modal, jadi modal LP selalu bisa ditarik, juga saat di-pause.
+- Hanya owner yang bisa membuat pool (dimulai di harga Chainlink).
+
+Halaman aplikasi: tab **Pools** (`app/pools.js`, logika LP di `app/lp-tx.js`). Daftar pool untuk website: `app/retra-pools.json`, ditulis oleh skrip deploy. Tab Swap ikut membandingkan harga dari pool RETRA.
+
+```bash
+cd contracts
+npm test               # 74 tes (RetraProof + RETRA Pools, hook diuji dengan PoolManager Uniswap asli)
+npm run fork:pools     # gladi bersih di salinan mainnet: PoolManager, feed, token, Quoter, PositionManager asli
+npm run deploy:pools   # mainnet: hook + kalender + 12 pool, harus mengetik yes (aman dijalankan ulang)
+```
+
+Detail teknis, invarian, kekuasaan owner, dan batasan yang diketahui: `contracts/AUDIT.md`. Cara melapor celah dan bug bounty: `SECURITY.md`.
+
 ## Struktur
 
 ```
-index.html       halaman utama
+index.html       halaman utama (hanya bahasa Inggris)
 styles.css       semua style (dark theme, responsif)
-config.js        PENGATURAN: contract address, link tombol, bahasa awal
-i18n.js          terjemahan Bahasa Indonesia (tombol EN / ID di navbar)
-script.js        interaksi: jam sesi New York, grafik bins, kartu callout, terminal, verdict, ganti bahasa
+config.js        PENGATURAN: contract address, link tombol, link komunitas, token statistik
+script.js        interaksi: jam sesi New York, contoh quote, callout terbaru, link dari config.js
 serve.js         server statis kecil untuk preview lokal
+guide/           panduan pemula (wallet, jaringan, ETH/USDG, cara swap, tambah token)
+terms/           syarat penggunaan, risiko, dan privasi
 assets/logo.svg  logo dan favicon
+assets/og.png    gambar preview saat link dibagikan (sumbernya tools/og.html)
+assets/doc.css   style halaman guide/ dan terms/
+assets/wallet-links.js  tombol "Open in OKX Wallet / MetaMask" untuk HP
+tools/           discover-pools.mjs (daftar pool), pools-changed.mjs, og.html
+.github/workflows/refresh-pools.yml  update daftar pool otomatis setiap Senin
 app/index.html   aplikasi MVP: login wallet + posisi LP
 app/app.js       logika app (viem dari CDN, tanpa build step)
 app/app.css      style khusus app
 app/chain.js     Robinhood Chain + alamat kontrak Uniswap v4
-contracts/       smart contract (Hardhat): RetraProof.sol, tes, skrip kunci dan deploy
+contracts/       smart contract (Hardhat): RetraProof.sol, pools/RetraSessionHook.sol, tes, skrip kunci dan deploy, AUDIT.md
+app/pools.js     tab Pools: sesi, aturan, harga, tambah/tarik modal, statistik LP
+app/lp-tx.js     matematika likuiditas + calldata PositionManager (diuji di fork mainnet)
+SECURITY.md      cara melapor celah dan bug bounty
 ```
 
 Tidak ada build step dan tidak ada dependency.
@@ -152,20 +187,24 @@ Buka `config.js`, isi nilainya, simpan, lalu refresh halaman:
 ```js
 contractAddress: "0x...",            // muncul di chip CA dan section $RETRA, bisa di-copy
 links: {
-  app: "https://app.retra.xyz",      // tombol "Launch app"
-  docs: "https://docs.retra.xyz",    // tombol "Docs"
-  x: "https://x.com/retra",          // link X / Twitter di footer
-  github: "",
-  explorer: "",
+  swap: "app/#swap",                 // tombol "Swap now" / "Open Swap"
+  guide: "guide/",                   // tombol "Guide"
+  x: "https://x.com/...",            // kolom Community di footer (kosong = disembunyikan)
+  telegram: "https://t.me/...",      // kolom Community di footer (kosong = disembunyikan)
 },
+analyticsToken: "",                  // token Cloudflare Web Analytics (kosong = tanpa statistik)
 ```
 
-Link yang dikosongkan tetap tampil dan mengarah ke bagian di halaman ini.
+Link X dan Telegram yang kosong disembunyikan dari footer; link lain yang kosong mengarah ke bagian di halaman ini.
+
+### Statistik pengunjung (gratis, tanpa cookie)
+
+1. Masuk ke dashboard Cloudflare → **Analytics & Logs → Web Analytics → Add a site**, isi `retrahub.netlify.app`, pilih cara pasang **manual (JS snippet)**.
+2. Salin nilai `token` dari snippet (32 karakter), tempel ke `analyticsToken` di `config.js`, lalu push.
 
 ## Bahasa
 
-Tombol **EN / ID** di navbar mengganti seluruh teks. Pilihan pengunjung diingat di browser mereka.
-Teks baru di `index.html` perlu ditambahkan juga terjemahannya di `i18n.js` (bagian `text`).
+Website dan app **hanya berbahasa Inggris** sejak 7 Desember 2026 (pilihan owner). Tombol EN / ID dan `i18n.js` sudah dihapus.
 
 ## Menjalankan di komputer
 
@@ -177,4 +216,4 @@ Lalu buka http://localhost:5173
 
 ## Yang masih placeholder
 
-Di `config.js`, contract address `$RETRA` (tampil "TBA") dan link Docs, X, GitHub, explorer masih kosong. Tombol **Launch app** sudah mengarah ke `app/`.
+Di `config.js`, contract address `$RETRA` (tampil "TBA"), link X, Telegram dan explorer, serta `analyticsToken` masih kosong.
