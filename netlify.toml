@@ -1,7 +1,8 @@
 # Netlify: publish only the website and app files (not api/, README or tooling).
 # No dependencies to install: the build just copies the static files into dist/.
 [build]
-  command = "mkdir -p dist && cp -r index.html styles.css script.js config.js assets app guide terms dist/"
+  # rm -rf first: Netlify's build cache can keep an old dist/, so deleted files (e.g. i18n.js) would stay live.
+  command = "rm -rf dist && mkdir -p dist && cp -r index.html styles.css script.js config.js assets app guide terms dist/"
   publish = "dist"
   # Skip the build (and its free-plan credits) when a push changes no website file, e.g. only the README,
   # api/ or contracts/. Exit 0 = skip. A build without cache (both refs equal) always runs.
