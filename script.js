@@ -87,8 +87,11 @@
   }
 
   const ca = String(CFG.contractAddress || "").trim();
-  $("#caText").textContent = ca ? `${ca.slice(0, 6)}…${ca.slice(-4)}` : "TBA";
-  $("#tokenCa").textContent = ca || ui("tba");
+  // The hero "CA" chip was removed while there is no token; it comes back by adding #caText to index.html.
+  const caText = $("#caText");
+  if (caText) caText.textContent = ca ? `${ca.slice(0, 6)}…${ca.slice(-4)}` : "TBA";
+  const tokenCa = $("#tokenCa");
+  if (tokenCa) tokenCa.textContent = ca || ui("tba");
   $$("[data-copy-ca]").forEach((btn) =>
     btn.addEventListener("click", () => {
       if (!ca) return toast(ui("caMissing"));
