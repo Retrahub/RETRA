@@ -74,7 +74,23 @@ const poolIdOf = (k) =>
   );
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lc = (a) => a.toLowerCase();
-const multicall = (contracts) => client.multicall({ allowFailure: true, batchSize: 4096, multicallAddress: MULTICALL3, contracts });
+// The official RPC answers 429 when asked too much too fast (it happened on GitHub's runners):
+// wait 5 s, 10 s, 20 s … and try again, up to 6 times.
+async function withBackoff(what, fn) {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const text = `${e?.status ?? ""} ${e?.shortMessage ?? ""} ${e?.details ?? ""} ${e?.message ?? ""}`;
+      if (i >= 6 || !/429|rate|limit|too many|timeout|timed out|fetch failed/i.test(text)) throw e;
+      const wait = 5000 * 2 ** i;
+      console.warn(`${what}: busy RPC, retrying in ${wait / 1000} s`);
+      await sleep(wait);
+    }
+  }
+}
+const multicall = (contracts) =>
+  withBackoff("multicall", () => client.multicall({ allowFailure: true, batchSize: 4096, multicallAddress: MULTICALL3, contracts }));
 
 // 1. Verify tokens on-chain.
 const usdgDecimals = Number(await client.readContract({ address: USDG, abi: erc20, functionName: "decimals" }));
@@ -93,15 +109,22 @@ for (const [symbol, name, address] of TOKENS) {
 console.log(`tokens verified: ${tokens.map((t) => t.symbol).join(", ")}`);
 
 // 2. Initialize events for one exact pair, in 10M-block chunks.
-//    (USDG or ETH alone match far too many launchpad pools; an exact pair keeps results small.)
+//    USDG or ETH alone match far too many launchpad pools; an exact pair keeps results small. The RPC
+//    allows a 10M-block range only with one value per topic (with OR lists only 100k blocks), so it is one
+//    pair per request: about 27 pairs × 14 chunks. The tokens date from the chain's first blocks, so a
+//    later start block wouldn't save requests. Paced, and retried with backoff when the RPC is busy.
 const latest = await client.getBlockNumber();
 async function initLogs(a, b) {
   const [c0, c1] = lc(a) < lc(b) ? [a, b] : [b, a];
   const logs = [];
   for (let from = 0n; from <= latest; from += CHUNK) {
     const to = from + CHUNK - 1n > latest ? latest : from + CHUNK - 1n;
-    logs.push(...(await client.getLogs({ address: POOL_MANAGER, event: initialize, args: { currency0: c0, currency1: c1 }, fromBlock: from, toBlock: to })));
-    await sleep(200);
+    logs.push(
+      ...(await withBackoff(`getLogs ${from}`, () =>
+        client.getLogs({ address: POOL_MANAGER, event: initialize, args: { currency0: c0, currency1: c1 }, fromBlock: from, toBlock: to })
+      ))
+    );
+    await sleep(400);
   }
   return logs;
 }
