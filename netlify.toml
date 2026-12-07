@@ -14,3 +14,9 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
+
+# The web app manifest (Add to Home screen) needs its own type; Netlify would send application/octet-stream.
+[[headers]]
+  for = "/assets/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
