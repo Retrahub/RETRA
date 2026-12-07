@@ -1,7 +1,12 @@
-// RETRA: find Uniswap v4 pools that pair stock tokens with USDG on Robinhood Chain.
+// RETRA: find Uniswap v4 pools for stock tokens on Robinhood Chain.
 // Writes app/pools.json, which the Swap page quotes live. Re-run to pick up new pools:
 //   node tools/discover-pools.mjs
+// Three kinds of pools:
+//   tokens[].pools     stock token / USDG
+//   tokens[].ethPools  stock token / ETH (native ETH, currency0 = address 0)
+//   ethUsdgPools       USDG / ETH, for the two-step route ETH → USDG → stock token (and back)
 // Reads only public chain data. Uses viem from api/node_modules (run `npm install` in api/ first).
+// GitHub Actions runs it every Monday (.github/workflows/refresh-pools.yml).
 import { writeFileSync } from "node:fs";
 import {
   createPublicClient,
@@ -10,6 +15,7 @@ import {
   keccak256,
   parseAbi,
   parseAbiItem,
+  parseEther,
   parseUnits,
 } from "../api/node_modules/viem/_esm/index.js";
 
@@ -17,7 +23,10 @@ const RPC = "https://rpc.mainnet.chain.robinhood.com"; // allows 10M blocks per 
 const POOL_MANAGER = "0x8366a39CC670B4001A1121B8F6A443A643e40951";
 const STATE_VIEW = "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b";
 const QUOTER = "0x8dc178efb8111bb0973dd9d722ebeff267c98f94";
+const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
 const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
+const ZERO = "0x0000000000000000000000000000000000000000";
+const ETH = ZERO; // native ETH is address 0 in Uniswap v4
 const CHUNK = 10_000_000n;
 
 // Stock tokens (Robinhood Chain StockFactory). Symbols are checked on-chain before use.
@@ -36,6 +45,13 @@ const TOKENS = [
   ["COIN", "Coinbase", "0x6330D8C3178a418788dF01a47479c0ce7CCF450b"],
   ["NFLX", "Netflix", "0xE0444EF8BF4eD74f74FD73686e2ddF4C1c5591E8"],
 ];
+
+// Safety filter for every pool: no custom hooks (their code isn't reviewed here) and a fee of at most 1%.
+// Anyone can create a pool, and many have 50-99% fees or hooks that act as traps.
+const MAX_FEE = 10_000; // 1% in Uniswap fee units (hundredths of a basis point)
+// ETH pools are numerous and many are nearly empty: keep only those that quote close to the best one.
+const ETH_DIRECT = { probe: parseEther("0.01"), keepWithin: 0.5, max: 5 }; // stock/ETH: quote >= 50% of best
+const ETH_HUB = { probe: parseEther("0.1"), keepWithin: 0.95, max: 4 }; // USDG/ETH: quote >= 95% of best
 
 const client = createPublicClient({ transport: http(RPC, { timeout: 90_000, retryCount: 3, retryDelay: 1500 }) });
 const initialize = parseAbiItem(
@@ -58,6 +74,7 @@ const poolIdOf = (k) =>
   );
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lc = (a) => a.toLowerCase();
+const multicall = (contracts) => client.multicall({ allowFailure: true, batchSize: 4096, multicallAddress: MULTICALL3, contracts });
 
 // 1. Verify tokens on-chain.
 const usdgDecimals = Number(await client.readContract({ address: USDG, abi: erc20, functionName: "decimals" }));
@@ -71,82 +88,99 @@ for (const [symbol, name, address] of TOKENS) {
     console.warn(`skip ${symbol}: on-chain symbol is ${onchain}`);
     continue;
   }
-  tokens.push({ symbol, name, address, decimals: Number(decimals), pools: [] });
+  tokens.push({ symbol, name, address, decimals: Number(decimals), pools: [], ethPools: [] });
 }
-const bySymbolAddr = new Map(tokens.map((t) => [lc(t.address), t]));
 console.log(`tokens verified: ${tokens.map((t) => t.symbol).join(", ")}`);
 
-// 2. Initialize events for each exact token/USDG pair, in 10M-block chunks.
-//    (USDG alone matches far too many launchpad pools; an exact pair keeps results small.)
+// 2. Initialize events for one exact pair, in 10M-block chunks.
+//    (USDG or ETH alone match far too many launchpad pools; an exact pair keeps results small.)
 const latest = await client.getBlockNumber();
-const found = [];
-for (const t of tokens) {
-  const [c0, c1] = lc(USDG) < lc(t.address) ? [USDG, t.address] : [t.address, USDG];
+async function initLogs(a, b) {
+  const [c0, c1] = lc(a) < lc(b) ? [a, b] : [b, a];
+  const logs = [];
   for (let from = 0n; from <= latest; from += CHUNK) {
     const to = from + CHUNK - 1n > latest ? latest : from + CHUNK - 1n;
-    const logs = await client.getLogs({
-      address: POOL_MANAGER,
-      event: initialize,
-      args: { currency0: c0, currency1: c1 },
-      fromBlock: from,
-      toBlock: to,
-    });
-    for (const l of logs) found.push(l);
+    logs.push(...(await client.getLogs({ address: POOL_MANAGER, event: initialize, args: { currency0: c0, currency1: c1 }, fromBlock: from, toBlock: to })));
     await sleep(200);
   }
-  console.log(`${t.symbol}/USDG: ${found.filter((l) => [lc(l.args.currency0), lc(l.args.currency1)].includes(lc(t.address))).length} pool(s) initialised`);
+  return logs;
 }
 
-// 3. Keep pools whose other side is one of our stock tokens, with liquidity and a working quote.
-//    Safety filter: no custom hooks (their code isn't reviewed here) and a fee of at most 1%.
-//    Anyone can create a pool, and many have 50-99% fees or hooks that act as traps.
-const MAX_FEE = 10_000; // 1% in Uniswap fee units (hundredths of a basis point)
-for (const l of found) {
-  const { currency0, currency1, fee, tickSpacing, hooks } = l.args;
-  const token = bySymbolAddr.get(lc(currency0)) || bySymbolAddr.get(lc(currency1));
-  if (!token) continue;
-  if (lc(hooks) !== "0x0000000000000000000000000000000000000000" || Number(fee) > MAX_FEE) continue;
-  const key = { currency0, currency1, fee: Number(fee), tickSpacing: Number(tickSpacing), hooks };
-  const id = poolIdOf(key);
-  if (id !== l.args.id) {
-    console.warn(`pool id mismatch for ${token.symbol}, skipped`);
-    continue;
+// 3. Clean pools of one pair that have liquidity and quote `probe` of `tokenIn` (batched with Multicall3).
+async function cleanPools(logs, tokenIn, probe) {
+  const keys = [];
+  for (const l of logs) {
+    const { currency0, currency1, fee, tickSpacing, hooks } = l.args;
+    if (lc(hooks) !== ZERO || Number(fee) > MAX_FEE) continue;
+    const key = { currency0, currency1, fee: Number(fee), tickSpacing: Number(tickSpacing), hooks };
+    if (poolIdOf(key) !== l.args.id) {
+      console.warn(`pool id mismatch ${l.args.id.slice(0, 10)}, skipped`);
+      continue;
+    }
+    keys.push({ key, id: l.args.id, createdBlock: Number(l.blockNumber) });
   }
-  const [liquidity, slot0] = await Promise.all([
-    client.readContract({ address: STATE_VIEW, abi: stateView, functionName: "getLiquidity", args: [id] }),
-    client.readContract({ address: STATE_VIEW, abi: stateView, functionName: "getSlot0", args: [id] }),
-  ]);
-  if (liquidity === 0n) continue;
-  const usdgIs0 = lc(currency0) === lc(USDG);
-  let quoteOk = false;
-  try {
-    const { result } = await client.simulateContract({
+  const state = await multicall(
+    keys.flatMap((k) => [
+      { address: STATE_VIEW, abi: stateView, functionName: "getLiquidity", args: [k.id] },
+      { address: STATE_VIEW, abi: stateView, functionName: "getSlot0", args: [k.id] },
+    ])
+  );
+  const live = keys
+    .map((k, i) => ({ ...k, liquidity: state[2 * i].result, slot0: state[2 * i + 1].result }))
+    .filter((k) => k.liquidity && k.liquidity > 0n && k.slot0);
+  const quotes = await multicall(
+    live.map((k) => ({
       address: QUOTER,
       abi: quoterAbi,
       functionName: "quoteExactInputSingle",
-      args: [{ poolKey: key, zeroForOne: usdgIs0, exactAmount: parseUnits("10", usdgDecimals), hookData: "0x" }],
+      args: [{ poolKey: k.key, zeroForOne: lc(k.key.currency0) === lc(tokenIn), exactAmount: probe, hookData: "0x" }],
+    }))
+  );
+  const out = [];
+  live.forEach((k, i) => {
+    const q = quotes[i];
+    if (q.status !== "success" || q.result[0] === 0n) {
+      console.warn(`  pool ${k.id.slice(0, 10)} (fee ${k.key.fee}) does not quote, skipped`);
+      return;
+    }
+    out.push({
+      id: k.id,
+      ...k.key,
+      lpFee: Number(k.slot0[3]),
+      liquidity: k.liquidity.toString(),
+      createdBlock: k.createdBlock,
+      quoted: q.result[0],
     });
-    quoteOk = result[0] > 0n;
-  } catch (e) {
-    quoteOk = false;
-  }
-  if (!quoteOk) {
-    console.warn(`${token.symbol} pool ${id.slice(0, 10)} (fee ${fee}, hooks ${hooks}) does not quote, skipped`);
-    continue;
-  }
-  token.pools.push({
-    id,
-    currency0,
-    currency1,
-    fee: key.fee,
-    tickSpacing: key.tickSpacing,
-    hooks,
-    lpFee: Number(slot0[3]),
-    liquidity: liquidity.toString(),
-    createdBlock: Number(l.blockNumber),
   });
-  await sleep(150);
+  return out;
 }
+// Keep pools that quote within `keepWithin` of the best one, at most `max`, best first.
+function nearBest(pools, { keepWithin, max }) {
+  const sorted = [...pools].sort((a, b) => (b.quoted > a.quoted ? 1 : b.quoted < a.quoted ? -1 : 0));
+  if (!sorted.length) return [];
+  const floor = Number(sorted[0].quoted) * keepWithin;
+  return sorted.filter((p) => Number(p.quoted) >= floor).slice(0, max);
+}
+const strip = ({ quoted, ...p }) => p;
+const byLiquidity = (a, b) => (BigInt(b.liquidity) > BigInt(a.liquidity) ? 1 : -1);
+
+// 4. Stock token / USDG pools (all clean ones), then stock token / ETH pools (the best few).
+for (const t of tokens) {
+  const logs = await initLogs(USDG, t.address);
+  t.pools = (await cleanPools(logs, USDG, parseUnits("10", usdgDecimals))).map(strip).sort(byLiquidity);
+  console.log(`${t.symbol}/USDG: ${logs.length} pool(s) initialised, ${t.pools.length} kept`);
+}
+for (const t of tokens) {
+  const logs = await initLogs(ETH, t.address);
+  t.ethPools = nearBest(await cleanPools(logs, ETH, ETH_DIRECT.probe), ETH_DIRECT).map(strip);
+  console.log(`${t.symbol}/ETH: ${logs.length} pool(s) initialised, ${t.ethPools.length} kept`);
+}
+
+// 5. USDG / ETH pools for the two-step route.
+const hubLogs = await initLogs(ETH, USDG);
+const ethUsdgPools = nearBest(await cleanPools(hubLogs, ETH, ETH_HUB.probe), ETH_HUB).map(strip);
+console.log(`USDG/ETH: ${hubLogs.length} pool(s) initialised, ${ethUsdgPools.length} kept`);
+if (!ethUsdgPools.length) console.warn("no USDG/ETH pool: the ETH → USDG → stock route is off");
 
 const out = {
   generatedAt: new Date().toISOString(),
@@ -154,9 +188,12 @@ const out = {
   quoter: QUOTER,
   stateView: STATE_VIEW,
   usdg: { symbol: "USDG", address: USDG, decimals: usdgDecimals },
-  tokens: tokens.filter((t) => t.pools.length).map((t) => ({ ...t, pools: t.pools.sort((a, b) => (BigInt(b.liquidity) > BigInt(a.liquidity) ? 1 : -1)) })),
+  eth: { symbol: "ETH", address: ETH, decimals: 18 },
+  ethUsdgPools,
+  tokens: tokens.filter((t) => t.pools.length),
 };
 writeFileSync(new URL("../app/pools.json", import.meta.url), JSON.stringify(out, null, 2) + "\n");
 console.log(
-  out.tokens.map((t) => `${t.symbol}: ${t.pools.length} pool(s)`).join("\n") + `\nwrote app/pools.json (${out.tokens.length} tokens)`
+  out.tokens.map((t) => `${t.symbol}: ${t.pools.length} USDG pool(s), ${t.ethPools.length} ETH pool(s)`).join("\n") +
+    `\nUSDG/ETH: ${ethUsdgPools.length} pool(s)\nwrote app/pools.json (${out.tokens.length} tokens)`
 );

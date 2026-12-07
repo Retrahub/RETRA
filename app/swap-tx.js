@@ -1,27 +1,36 @@
 /*
  * RETRA Swap: transaction builder for Uniswap v4 exact-input swaps on Robinhood Chain, through one
- * pool or split across several pools in one transaction.
+ * pool, split across several pools, or in two steps through USDG (ETH → USDG → stock token and back),
+ * always in one transaction.
  *
  * Flow (all contracts are Uniswap's own, from developers.uniswap.org deployments for chain 4663):
  *   1. tokenIn.approve(Permit2, amountIn)                 only if the ERC-20 allowance is too low
  *   2. Permit2.approve(tokenIn, UniversalRouter, amountIn, now + 30 min)   only if needed
  *   3. UniversalRouter.execute(V4_SWAP, [SWAP_EXACT_IN_SINGLE, SETTLE_ALL, TAKE_ALL], deadline)
  * Approvals are for the exact amount, the output goes to the caller (TAKE_ALL) and the swap reverts
- * if it would pay less than amountOutMinimum. The Robinhood Chain router's ExactInputSingleParams has
+ * if it would pay less than amountOutMinimum. Native ETH (address 0) needs no approval: it is sent as
+ * the transaction's value (routeValue) and SETTLE_ALL pays the pool from it; ETH out goes straight to
+ * the caller. The Robinhood Chain router's ExactInputSingleParams has
  * an extra `minHopPriceX36` field (checked against its verified source); 0 turns that extra check off.
  */
 import { encodeAbiParameters, encodeFunctionData, parseAbi } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 
 export const UNIVERSAL_ROUTER = "0x204FAca1764B154221e35c0d20aBb3c525710498"; // Universal Router 2.1.2
 export const PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
+export const NATIVE = "0x0000000000000000000000000000000000000000"; // ETH in Uniswap v4
+export const isNative = (address) => address.toLowerCase() === NATIVE;
 
 const V4_SWAP = "0x10";
 // Actions: SWAP_EXACT_IN_SINGLE = 0x06 (once per leg), SETTLE_ALL = 0x0c, TAKE_ALL = 0x0f
+// A leg with amountIn 0 (ActionConstants.OPEN_DELTA) swaps everything the previous leg produced.
+const OPEN_DELTA = 0n;
 
 export const routerAbi = parseAbi([
   "function execute(bytes commands, bytes[] inputs, uint256 deadline) payable",
   "error V4TooLittleReceived(uint256 minAmountOutReceived, uint256 amountReceived)",
   "error V4TooLittleReceivedPerHopSingle(uint256 minHopPriceX36, uint256 priceX36)",
+  "error V4TooMuchRequested(uint256 maxAmountInRequested, uint256 amountRequested)",
+  "error DeltaNotPositive(address currency)",
   "error TransactionDeadlinePassed()",
   "error ExecutionFailed(uint256 commandIndex, bytes message)",
   "error AllowanceExpired(uint256 deadline)",
@@ -85,16 +94,31 @@ function encodeExactInSingle(pool, tokenIn, amountIn, amountOutMinimum) {
   );
 }
 
+// What the caller pays in: the legs that spend tokenIn (a two-step route's second leg spends the
+// first leg's output instead).
+const paidIn = (legs, tokenIn) =>
+  legs.filter((l) => (l.tokenIn || tokenIn).toLowerCase() === tokenIn.toLowerCase()).reduce((s, l) => s + l.amountIn, 0n);
+
+/** ETH to send with the transaction: the input amount when paying in native ETH, otherwise 0. */
+export const routeValue = ({ legs, tokenIn }) => (isNative(tokenIn) ? paidIn(legs, tokenIn) : 0n);
+
 /**
- * Calldata for UniversalRouter.execute: swap tokenIn for tokenOut across one or more v4 pools
- * (a split route), all in one transaction. Each leg is SWAP_EXACT_IN_SINGLE; one SETTLE_ALL pays the
- * total input and one TAKE_ALL sends the total output to the caller, reverting below amountOutMinimum.
- * With several legs the per-leg minimum is 0 and the total minimum in TAKE_ALL protects the trade.
+ * Calldata for UniversalRouter.execute: swap tokenIn for tokenOut in one transaction, as a list of
+ * SWAP_EXACT_IN_SINGLE legs:
+ *   one pool      [{ pool, amountIn }]
+ *   split route   [{ pool: A, amountIn: a }, { pool: B, amountIn: total - a }]
+ *   two steps     [{ pool: ETH/USDG, amountIn }, { pool: USDG/stock, tokenIn: USDG, amountIn: 0n }]
+ * (leg.tokenIn defaults to tokenIn; amountIn 0 = swap all of the previous leg's output). One SETTLE_ALL
+ * pays the input and one TAKE_ALL sends the total output to the caller, reverting below
+ * amountOutMinimum. With several legs the per-leg minimum is 0 and the total minimum protects the trade.
  */
 export function buildRouteCalldata({ legs, tokenIn, tokenOut, amountOutMinimum, deadline }) {
   if (!legs.length) throw new Error("no legs");
-  const total = legs.reduce((s, l) => s + l.amountIn, 0n);
-  const swaps = legs.map((l) => encodeExactInSingle(l.pool, tokenIn, l.amountIn, legs.length === 1 ? amountOutMinimum : 0n));
+  const total = paidIn(legs, tokenIn);
+  if (total === 0n) throw new Error("nothing paid in");
+  const swaps = legs.map((l) =>
+    encodeExactInSingle(l.pool, l.tokenIn || tokenIn, l.amountIn ?? OPEN_DELTA, legs.length === 1 ? amountOutMinimum : 0n)
+  );
   const actions = "0x" + "06".repeat(legs.length) + "0c0f"; // SWAP_EXACT_IN_SINGLE × n, SETTLE_ALL, TAKE_ALL
   const settleAll = encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [tokenIn, total]);
   const takeAll = encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [tokenOut, amountOutMinimum]);

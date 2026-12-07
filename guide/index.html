@@ -109,7 +109,7 @@
           <p>You need two things on Robinhood Chain:</p>
           <ul>
             <li><strong>ETH for gas.</strong> Every transaction pays a small network fee, called gas, in ETH. Without ETH nothing moves, even if you have plenty of USDG. A small amount lasts for many swaps.</li>
-            <li><strong>USDG to buy with.</strong> USDG is a dollar stablecoin: 1 USDG is meant to be worth 1 US dollar. Stock tokens on RETRA are priced in USDG.</li>
+            <li><strong>USDG or ETH to buy with.</strong> USDG is a dollar stablecoin: 1 USDG is meant to be worth 1 US dollar, and most stock-token pools are priced in it. You can also pay with ETH: RETRA then compares the direct ETH pools with the route ETH → USDG → token.</li>
           </ul>
           <h3>Moving funds in from another network (bridging)</h3>
           <p>A <strong>bridge</strong> moves your ETH or USDG from another network, such as Ethereum, to Robinhood Chain. Robinhood's documentation lists these routes:</p>
@@ -127,7 +127,7 @@
           </div>
           <p>The full, current list is on <a href="https://docs.robinhood.com/chain/bridging/" target="_blank" rel="noopener">Robinhood Chain's bridging page</a>. Start there and follow its links, so you never land on a fake bridge site.</p>
           <div class="doc-box">
-            <p><strong>Already have ETH on Robinhood Chain but no USDG?</strong> Swap a little ETH to USDG in the Uniswap app first, and keep some ETH for gas.</p>
+            <p><strong>Already have ETH on Robinhood Chain but no USDG?</strong> No need to swap first: choose <strong>ETH</strong> in the Swap tab and pay with it directly. Keep a little ETH for gas.</p>
           </div>
         </section>
 
@@ -135,11 +135,11 @@
           <h2><span class="step-num">4</span>Swap in RETRA</h2>
           <ol>
             <li>Open <a href="../app/#swap">the Swap tab</a> and press <strong>Connect wallet</strong>. If the wallet asks to switch to Robinhood Chain, approve it.</li>
-            <li>Choose <strong>Buy</strong> (USDG → stock token) or <strong>Sell</strong> (stock token → USDG).</li>
+            <li>Choose <strong>Buy</strong> or <strong>Sell</strong>, and whether you pay with (or receive) <strong>USDG</strong> or <strong>ETH</strong>.</li>
             <li>Pick the token, for example AAPL, and type the amount. <strong>Start small</strong> for your first try.</li>
             <li>RETRA lists a live quote from every clean pool. The top row, marked <strong>Best</strong>, gives you the most for your money, after fees and price impact.</li>
             <li>Pick a <strong>max slippage</strong> (0.5% is a good default). The panel shows the <strong>minimum you will receive</strong>. If the price moves past it, the swap cancels itself and nothing is spent but a little gas.</li>
-            <li>Press the button and sign in your wallet. The first swap of a token takes up to three signatures:
+            <li>Press the button and sign in your wallet. Paying with ETH takes one signature, the swap itself. Paying with a token, the first swap takes up to three:
               <ul>
                 <li><strong>Approve</strong>: lets Permit2, Uniswap's shared approval contract, move exactly this amount of your token.</li>
                 <li><strong>Allow</strong>: lets Uniswap's router use that amount for 30 minutes.</li>

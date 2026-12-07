@@ -22,8 +22,8 @@ Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur k
 
 🔵 **App:** https://retrahub.netlify.app/app/#swap
 
-- Harga **live** untuk 13 token saham (AAPL, NVDA, TSLA, SPY, QQQ, MSFT, GOOGL, AMZN, META, PLTR, AMD, COIN, NFLX) ↔ USDG, diambil dari **Uniswap v4 Quoter resmi** (`0x8dc1…8f94`) untuk setiap pool. Pool terbaik ditandai, dan selisih pool lain ditampilkan.
-- Bisa **Beli** (USDG → saham) atau **Jual** (saham → USDG). Harga diperbarui otomatis setiap 15 detik.
+- Harga **live** untuk 13 token saham (AAPL, NVDA, TSLA, SPY, QQQ, MSFT, GOOGL, AMZN, META, PLTR, AMD, COIN, NFLX) ↔ USDG atau ETH, diambil dari **Uniswap v4 Quoter resmi** (`0x8dc1…8f94`) untuk setiap pool. Pool terbaik ditandai, dan selisih pool lain ditampilkan.
+- Bisa **Beli** atau **Jual**, dengan USDG atau ETH. Harga diperbarui otomatis setiap 15 detik.
 - **Swap langsung di RETRA (beta)**, lewat kontrak resmi Uniswap (`app/swap-tx.js`):
   1. `token.approve(Permit2, jumlah pas)`, hanya kalau izinnya belum cukup.
   2. `Permit2.approve(token, Universal Router, jumlah pas, 30 menit)`, hanya kalau belum ada.
@@ -31,11 +31,12 @@ Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur k
 
   Sebelum minta tanda tangan, setiap swap **disimulasikan di chain** dari alamat pengguna, dan tidak dikirim kalau simulasinya gagal. Universal Router di Robinhood Chain (`0x204F…0498`, versi 2.1.2) punya field tambahan `minHopPriceX36` di `ExactInputSingleParams` (dicek dari source yang terverifikasi). RETRA mengisinya 0, sedangkan `amountOutMinimum` tetap berlaku. Encoding sudah diuji dengan `eth_simulateV1` pada saldo asli di chain, untuk beli dan jual: token keluar dari pemanggil dan hasilnya masuk kembali ke pemanggil, persis sesuai quote.
 - **Split route:** RETRA juga mencoba membagi transaksi ke dua pool terbaik (10%–90%). Kalau hasilnya minimal 0,02% lebih banyak daripada pool tunggal terbaik, baris "Split route" muncul paling atas dan tombol swap memakainya: satu transaksi dengan `SWAP_EXACT_IN_SINGLE` dua kali, lalu satu `SETTLE_ALL` dan satu `TAKE_ALL` (batas minimum berlaku untuk total). Diuji dengan `eth_simulateV1` (beli SPY 5.000 USDG dibagi 70/30: hasil persis sama dengan quote; minimum terlalu tinggi → `V4TooLittleReceived`).
-- **Your recent swaps:** riwayat swap USDG ↔ token saham dari wallet yang tersambung, dibaca dari Blockscout. Hanya token asli dari daftar RETRA yang dihitung, karena ada token palsu yang menyamar sebagai "USDG".
+- **ETH:** tombol **USDG / ETH** di atas form memilih alat bayar (beli) atau hasil (jual). Dengan ETH, RETRA membandingkan pool token/ETH langsung dengan rute dua langkah **ETH → USDG → token** (dan sebaliknya saat jual), lalu memilih yang paling untung. Rute dua langkah tetap satu transaksi: `SWAP_EXACT_IN_SINGLE` dua kali, langkah kedua dengan `amountIn` 0 (memakai semua USDG hasil langkah pertama). Bayar dengan ETH tidak perlu approve: ETH ikut dikirim bersama transaksi, dan RETRA menyisakan 0,0001 ETH untuk gas. Diuji dengan `eth_simulateV1` (NVDA: beli langsung, beli lewat USDG, jual langsung, jual lewat USDG, dan minimum terlalu tinggi → `V4TooLittleReceived`).
+- **Your recent swaps:** riwayat swap USDG/ETH ↔ token saham dari wallet yang tersambung, dibaca dari Blockscout. Hanya token asli dari daftar RETRA yang dihitung, karena ada token palsu yang menyamar sebagai "USDG". Sisi ETH dibaca dari nilai transaksi (ETH keluar) dan internal transaction (ETH masuk).
 - **HP:** kalau browser tidak punya wallet, app menampilkan tombol "Open in OKX Wallet / MetaMask" (`assets/wallet-links.js`) yang membuka RETRA di browser bawaan aplikasi wallet.
 - Tombol **Swap on Uniswap** tetap ada sebagai alternatif: aplikasi Uniswap terbuka dengan token dan jumlah yang sudah terisi.
 - **Filter keamanan:** hanya pool **tanpa hook khusus** dan dengan **fee maksimal 1%** yang ditampilkan. Banyak pool di Robinhood Chain memasang fee 50–99% (jebakan) atau menjalankan kode hook yang belum diperiksa.
-- Daftar pool ada di `app/pools.json` dan dibuat oleh `node tools/discover-pools.mjs`, yang mencari event `Initialize` di PoolManager untuk setiap pasangan token/USDG, mengecek likuiditas, lalu mencoba quote. GitHub Actions menjalankannya otomatis **setiap Senin** (`.github/workflows/refresh-pools.yml`) dan hanya commit kalau ada pool yang bertambah atau hilang (`tools/pools-changed.mjs`), supaya kredit Netlify tidak terbuang. Bisa juga dijalankan manual dari tab Actions, atau di komputer (butuh `npm install` di `api/` dulu; sekitar 10–15 menit).
+- Daftar pool ada di `app/pools.json` dan dibuat oleh `node tools/discover-pools.mjs`, yang mencari event `Initialize` di PoolManager untuk setiap pasangan token/USDG, token/ETH, dan USDG/ETH, mengecek likuiditas, lalu mencoba quote. Pool ETH jumlahnya banyak dan sebagian besar hampir kosong, jadi hanya yang quote-nya mendekati pool terbaik yang disimpan (token/ETH: maks. 5 pool, minimal 50% dari yang terbaik; USDG/ETH: maks. 4 pool, minimal 95%). GitHub Actions menjalankannya otomatis **setiap Senin** (`.github/workflows/refresh-pools.yml`) dan hanya commit kalau ada pool yang bertambah atau hilang (`tools/pools-changed.mjs`), supaya kredit Netlify tidak terbuang. Bisa juga dijalankan manual dari tab Actions, atau di komputer (butuh `npm install` di `api/` dulu; sekitar 10–15 menit).
 
 ## Aplikasi MVP (Callouts Lite)
 
@@ -160,7 +161,7 @@ styles.css       semua style (dark theme, responsif)
 config.js        PENGATURAN: contract address, link tombol, link komunitas, token statistik
 script.js        interaksi: jam sesi New York, contoh quote, callout terbaru, link dari config.js
 serve.js         server statis kecil untuk preview lokal
-guide/           panduan pemula (wallet, jaringan, ETH/USDG, cara swap, tambah token)
+guide/           panduan pemula (wallet, jaringan, ETH/USDG, cara swap dengan USDG atau ETH, tambah token)
 terms/           syarat penggunaan, risiko, dan privasi
 assets/logo.svg  logo dan favicon
 assets/og.png    gambar preview saat link dibagikan (sumbernya tools/og.html)

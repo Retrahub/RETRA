@@ -145,6 +145,8 @@
 .swap__form { display: grid; gap: 16px; min-width: 0; }
 .swap__form .input { flex: 1 1 0; width: 100%; min-width: 0; }
 .swap__dir { justify-self: start; }
+.swap__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.swap__base { display: flex; align-items: center; gap: 10px; }
 .swap__field { display: grid; gap: 8px; }
 .swap__row { display: flex; align-items: center; gap: 10px; }
 .swap__row .input { flex: 1 1 auto; font-size: 1.25rem; height: 52px; }

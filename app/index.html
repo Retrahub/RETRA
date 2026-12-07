@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=7" />
-  <link rel="stylesheet" href="app.css?v=8" />
+  <link rel="stylesheet" href="app.css?v=9" />
 </head>
 <body>
   <header class="nav">
@@ -92,16 +92,26 @@
       <header class="positions__head">
         <div>
           <h2 data-i18n="swapTitle">Best price for stock tokens</h2>
-          <p class="muted feed__sub" data-i18n="swapSub">Live quotes from every Uniswap v4 pool that pairs the token with USDG on Robinhood Chain. Compare them, then swap in the Uniswap app. RETRA never touches your funds.</p>
+          <p class="muted feed__sub" data-i18n="swapSub">Live quotes from every clean Uniswap v4 pool that pairs the token with USDG or ETH on Robinhood Chain. RETRA finds the best route and you swap from your own wallet. RETRA never holds your funds.</p>
         </div>
         <span class="tag tag--swap" data-i18n="swapBeta">Beta · quotes only</span>
       </header>
 
       <div class="swap">
         <form class="panel swap__form" id="swapForm" novalidate>
-          <div class="seg-toggle swap__dir" id="swapDir" role="group" aria-label="Direction">
-            <button type="button" data-dir="buy" class="is-active" aria-pressed="true" data-i18n="swapBuy">Buy</button>
-            <button type="button" data-dir="sell" aria-pressed="false" data-i18n="swapSell">Sell</button>
+          <div class="swap__top">
+            <div class="seg-toggle swap__dir" id="swapDir" role="group" aria-label="Direction">
+              <button type="button" data-dir="buy" class="is-active" aria-pressed="true" data-i18n="swapBuy">Buy</button>
+              <button type="button" data-dir="sell" aria-pressed="false" data-i18n="swapSell">Sell</button>
+            </div>
+            <!-- Trade the stock token against USDG or native ETH (direct ETH pools, or ETH → USDG → token) -->
+            <div class="swap__base">
+              <span class="mono muted" id="swapBaseLabel">Pay with</span>
+              <div class="seg-toggle" id="swapBase" role="group" aria-label="Pay with or receive in">
+                <button type="button" data-base="USDG" class="is-active" aria-pressed="true">USDG</button>
+                <button type="button" data-base="ETH" aria-pressed="false">ETH</button>
+              </div>
+            </div>
           </div>
           <label class="swap__field" for="swapAmount">
             <span class="mono muted" id="swapPayLabel">You pay</span>
@@ -114,7 +124,7 @@
             <span class="mono muted" data-i18n="swapToken">Stock token</span>
             <select id="swapToken" class="input"></select>
           </label>
-          <p class="swap__filter mono muted" data-i18n="swapFilter">Only pools with a fee of 1% or less and no custom hooks are shown, plus RETRA's own pools (market-hours fee). Many pools on the chain charge 50–99% or run unreviewed code.</p>
+          <p class="swap__filter mono muted" data-i18n="swapFilter">Only pools with a fee of 1% or less and no custom hooks are shown, plus RETRA's own pools (market-hours fee). With ETH, RETRA also checks the two-step route ETH → USDG → token. Many pools on the chain charge 50–99% or run unreviewed code.</p>
         </form>
 
         <div class="swap__quotes">
@@ -148,7 +158,7 @@
               <button type="button" class="btn btn--ghost btn--sm" id="swapHistoryRefresh" data-i18n="refresh">Refresh</button>
             </div>
             <ol class="swap__histlist" id="swapHistoryList"></ol>
-            <p class="fine" data-i18n="histFine">From the block explorer, newest first. Shows swaps between USDG and the stock tokens listed here, made in RETRA or in any other app.</p>
+            <p class="fine" data-i18n="histFine">From the block explorer, newest first. Shows swaps between USDG or ETH and the stock tokens listed here, made in RETRA or in any other app.</p>
           </div>
 
           <div class="swap__go">
@@ -298,7 +308,7 @@
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
   <script src="../assets/wallet-links.js?v=1"></script>
   <script type="module" src="app.js?v=7"></script>
-  <script type="module" src="swap.js?v=10"></script>
+  <script type="module" src="swap.js?v=11"></script>
   <script type="module" src="pools.js?v=2"></script>
 </body>
 </html>
