@@ -17,11 +17,13 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://retrahub.netlify.app/assets/og.png" />
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/icon-180.png" />
+  <link rel="manifest" href="../assets/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=7" />
-  <link rel="stylesheet" href="app.css?v=9" />
+  <link rel="stylesheet" href="app.css?v=10" />
 </head>
 <body>
   <header class="nav">
@@ -83,6 +85,7 @@
 
     <nav class="tabs" role="tablist" aria-label="Views">
       <a href="#swap" role="tab" class="tab" id="tabSwap" data-view="swap" data-i18n="tabSwap">Swap</a>
+      <a href="#portfolio" role="tab" class="tab" id="tabPortfolio" data-view="portfolio">Portfolio</a>
       <a href="#pools" role="tab" class="tab" id="tabPools" data-view="pools" data-i18n="tabPools">Pools</a>
       <a href="#feed" role="tab" class="tab" id="tabFeed" data-view="feed" data-i18n="tabFeed">Feed</a>
       <a href="#positions" role="tab" class="tab" id="tabPositions" data-view="positions" data-i18n="tabPositions">My positions</a>
@@ -114,13 +117,20 @@
               </div>
             </div>
           </div>
-          <label class="swap__field" for="swapAmount">
-            <span class="mono muted" id="swapPayLabel">You pay</span>
+          <div class="swap__field">
+            <div class="swap__fieldhead">
+              <label class="mono muted" for="swapAmount" id="swapPayLabel">You pay</label>
+              <!-- Exact input ("I pay 100 USDG") or exact output ("I want exactly 1 AAPL") -->
+              <div class="seg-toggle seg-toggle--sm" id="swapMode" role="group" aria-label="The amount is">
+                <button type="button" data-mode="in" class="is-active" aria-pressed="true" title="Type the amount you pay">Pay</button>
+                <button type="button" data-mode="out" aria-pressed="false" title="Type the exact amount you want to receive">Get exactly</button>
+              </div>
+            </div>
             <span class="swap__row">
               <input id="swapAmount" class="input mono" type="text" inputmode="decimal" value="100" autocomplete="off" />
               <span class="swap__unit mono" id="swapPayUnit">USDG</span>
             </span>
-          </label>
+          </div>
           <label class="swap__field" for="swapToken">
             <span class="mono muted" data-i18n="swapToken">Stock token</span>
             <select id="swapToken" class="input"></select>
@@ -131,6 +141,8 @@
         <div class="swap__quotes">
           <p class="mono muted swap__status" id="swapUpdated" role="status" aria-live="polite"></p>
           <ol class="quote__rows" id="swapRows"></ol>
+          <!-- The chosen route vs Chainlink's price for the stock token (prices.js) -->
+          <p class="swap__fair" id="swapFair" data-tone="muted" role="status" aria-live="polite" hidden></p>
           <!-- Swap inside RETRA: approve exact amount → allow Uniswap's router via Permit2 → simulate → swap -->
           <div class="panel swap__exec" id="swapExec">
             <div class="swap__exec-head">
@@ -169,6 +181,9 @@
         </div>
       </div>
     </section>
+
+    <!-- PORTFOLIO: a wallet's ETH, USDG and stock tokens in dollars (read-only). Filled by portfolio.js. -->
+    <section class="view" id="viewPortfolio" role="tabpanel" aria-labelledby="tabPortfolio" hidden></section>
 
     <!-- POOLS (beta): stock/USDG pools whose fee and limits follow the New York session. Text comes from pools.js. -->
     <section class="view" id="viewPools" role="tabpanel" aria-labelledby="tabPools" hidden>
@@ -301,6 +316,7 @@
   <footer class="app-footer">
     <div class="wrap app-footer__inner">
       <a href="../" data-i18n="back">← Back to the RETRA home page</a>
+      <a href="../security/">Contracts &amp; security: every address RETRA uses, and how to check it</a>
       <p data-i18n="footer">Data is read live from Robinhood Chain (public RPC), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.</p>
     </div>
   </footer>
@@ -308,8 +324,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
   <script src="../assets/wallet-links.js?v=1"></script>
-  <script type="module" src="app.js?v=7"></script>
-  <script type="module" src="swap.js?v=11"></script>
+  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="swap.js?v=12"></script>
+  <script type="module" src="portfolio.js?v=1"></script>
   <script type="module" src="pools.js?v=2"></script>
 </body>
 </html>

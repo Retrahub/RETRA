@@ -148,6 +148,8 @@
 .swap__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .swap__base { display: flex; align-items: center; gap: 10px; }
 .swap__field { display: grid; gap: 8px; }
+.swap__fieldhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg-toggle--sm button { padding: 4px 9px; font-size: 0.75rem; white-space: nowrap; }
 .swap__row { display: flex; align-items: center; gap: 10px; }
 .swap__row .input { flex: 1 1 auto; font-size: 1.25rem; height: 52px; }
 .swap__unit { color: var(--text); min-width: 52px; }
@@ -178,6 +180,15 @@ select.input { height: 46px; padding: 0 12px; appearance: auto; }
 .swap__msg[data-tone="warn"] { color: var(--warn); }
 .swap__msg[data-tone="error"] { color: var(--fail); }
 .swap__msg a { color: var(--swap); }
+.swap__fair { margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg-2); font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
+.swap__fair[hidden] { display: none; }
+.swap__fair strong { color: var(--text); font-weight: 600; margin-right: 4px; }
+.swap__fair[data-tone="ok"] { border-color: rgba(68,224,160,.3); }
+.swap__fair[data-tone="ok"] strong { color: var(--proof); }
+.swap__fair[data-tone="warn"] { color: var(--warn); border-color: rgba(255,181,71,.4); background: rgba(255,181,71,.06); }
+.swap__fair[data-tone="warn"] strong { color: var(--warn); }
+.swap__fair[data-tone="error"] { color: var(--fail); border-color: rgba(255,93,115,.45); background: rgba(255,93,115,.07); }
+.swap__fair[data-tone="error"] strong { color: var(--fail); }
 .swap__go { display: grid; gap: 10px; justify-items: start; padding-top: 4px; }
 .swap__go .fine { margin-top: 0; max-width: 60ch; }
 
@@ -221,6 +232,24 @@ select.input { height: 46px; padding: 0 12px; appearance: auto; }
   .pools__top { grid-template-columns: minmax(0, 1fr); }
   .pools__session { font-size: 1.6rem; }
 }
+
+/* ---------- Portfolio ---------- */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { white-space: nowrap; }
+@media (max-width: 600px) { .tab { padding: 12px 10px; } }
+.pf__totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.pf__totals[hidden], .pf__panel[hidden] { display: none; }
+.pf__totals .panel { padding: 16px 18px; }
+.pf__totals dt { font-family: var(--mono); font-size: 0.6875rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.pf__totals dd { margin: 4px 0 0; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pf__panel { padding: 8px 10px; }
+.pf__name { font-size: 0.8125rem; }
+.pf__src { display: block; font-family: var(--font); font-size: 0.6875rem; margin-top: 2px; }
+.pf__actions { text-align: right; }
+.pf__actions .btn { margin-left: 4px; }
+.swap__status a { color: var(--swap); }
+@media (max-width: 600px) { .pf__totals { grid-template-columns: 1fr; } .pf__totals dd { font-size: 1.25rem; } }
 
 /* No wallet in this browser: open RETRA inside a wallet app (phones) */
 .wallet-help { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; border-color: rgba(108,155,255,.35); background: var(--swap-soft); }

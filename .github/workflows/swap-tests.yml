@@ -1,0 +1,44 @@
+# Weekly (and on every change to the swap code or pool list): simulate RETRA's swaps on Robinhood Chain
+# mainnet state with tools/swap-sim.mjs. No wallet, no key and no money: a made-up address gets test ETH
+# only inside the simulation. If a swap would fail, this run fails and GitHub emails the repo owner.
+# Can also be started by hand from the repo's Actions tab.
+name: Swap tests
+
+on:
+  schedule:
+    - cron: "41 4 * * 1" # every Monday 04:41 UTC, after the pool list refresh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - app/swap-tx.js
+      - app/pools.json
+      - tools/swap-sim.mjs
+      - .github/workflows/swap-tests.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swap-tests
+  cancel-in-progress: true
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Install viem (from api/)
+        working-directory: api
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Simulate swaps (reads public chain data only)
+        run: node tools/swap-sim.mjs AAPL NVDA TSLA SPY

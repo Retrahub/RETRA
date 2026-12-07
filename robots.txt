@@ -1,0 +1,5 @@
+# RETRA: every public page may be indexed. (/stats/ carries its own noindex tag.)
+User-agent: *
+Allow: /
+
+Sitemap: https://retrahub.netlify.app/sitemap.xml

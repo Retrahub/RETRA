@@ -25,16 +25,20 @@ import { BLOCKSCOUT_API, CHAIN, CONTRACTS } from "./chain.js?v=6";
 import {
   PERMIT2,
   UNIVERSAL_ROUTER,
+  buildExactOutCalldata,
   buildRouteCalldata,
   erc20Abi,
   erc20ApproveCalldata,
+  exactOutValue,
   isNative,
+  maxIn,
   minOut,
   permit2Abi,
   permit2ApproveCalldata,
   routeValue,
   routerAbi,
-} from "./swap-tx.js?v=9";
+} from "./swap-tx.js?v=10";
+import { DANGER, WARN, ago, chainlinkPrices, ethUsd, usd } from "./prices.js?v=1";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -44,6 +48,16 @@ const STR = {
   en: {
     pay: "You pay",
     get: "You get",
+    getExact: "You get exactly",
+    payFor: (amt, sym) => `Pay ${amt} ${sym}`,
+    costMore: (p) => `${p} more than best`,
+    exGetExact: "You get exactly",
+    exPayAbout: "You pay about",
+    exPayMax: "Most you pay",
+    exWhyUnfilled: "the pool can't deliver that exact amount right now",
+    exWhyCost: "the price moved: it would cost more than the maximum",
+    exDoneOut: (amt, sym, paid, psym) => `Swapped. You received ${amt} ${sym} for about ${paid} ${psym}.`,
+    noneOut: "No pool on Robinhood Chain can deliver exactly this amount right now. Try a smaller amount.",
     loading: "Getting live quotes…",
     updated: (t, n, kind) => `Live from ${n} ${kind}${n === 1 ? "" : "s"} · updated ${t}`,
     payWith: "Pay with",
@@ -102,6 +116,24 @@ const STR = {
     histErr: "Couldn't load your swaps from the explorer right now.",
     histBuy: (got, sym, paid, base) => `Bought ${got} ${sym} for ${paid} ${base}`,
     histSell: (sold, sym, got, base) => `Sold ${sold} ${sym} for ${got} ${base}`,
+    // Real-price check against Chainlink
+    fairHead: "Real price check",
+    fairCl: (sym, px, when) => `Chainlink says 1 ${sym} = ${px} (${when}).`,
+    fairClOld: (sym, px, when) => `Chainlink's last price for ${sym} is ${px}, from ${when}. The US market is closed, so it isn't updating.`,
+    fairRoute: (buy, px, sym, pct, side) => `This route ${buy ? "pays" : "gets"} ${px} per ${sym}, ${pct} ${side} it.`,
+    fairOk: "Normal: that's the pool fee and price impact.",
+    fairGood: "Better than the real price.",
+    fairWarn: "More than 3% worse than the real price. Try a smaller amount or check again later.",
+    fairDanger: "More than 10% worse than the real price. The pool is thin or off-price: a much smaller amount is strongly advised.",
+    fairOld: "Prices can move while the market is closed, so a gap is normal now.",
+    fairEth: (px) => `ETH counted at ${px}, from the USDG/ETH pool.`,
+    fairNone: (sym) => `No Chainlink price for ${sym} on Robinhood Chain, so RETRA can't compare this route with the real price. Check a trusted quote before you swap.`,
+    fairNoEth: "Couldn't value ETH in dollars right now, so the route can't be compared with the real price.",
+    fairLoading: "Checking the real price on Chainlink…",
+    exFair: "vs real price",
+    exFairVal: (pct, side) => `${pct} ${side} Chainlink`,
+    fairConfirm: (pct) => `This swap pays ${pct} worse than Chainlink's real price. The pool is thin or off-price.\n\nSwap anyway?`,
+    fairCancelled: "Cancelled. Nothing was sent.",
   },
 };
 const t = (k, ...a) => {
@@ -132,11 +164,13 @@ const client = createPublicClient({
 });
 const quoterAbi = parseAbi([
   "function quoteExactInputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)",
+  "function quoteExactOutputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountIn, uint256 gasEstimate)",
 ]);
 
 /* ---------- state ---------- */
 let data = null;
-const state = { dir: "buy", base: "USDG", amount: "100", symbol: "AAPL", quotes: null, split: null, error: null, loading: false, updatedAt: null };
+// mode "in": the amount is what you pay (exact input); "out": what you get, exactly (exact output).
+const state = { dir: "buy", base: "USDG", mode: "in", amount: "100", symbol: "AAPL", quotes: null, split: null, error: null, loading: false, updatedAt: null, ref: null };
 let seq = 0;
 let timer = null;
 
@@ -169,6 +203,58 @@ const legsOf = (r) =>
       : [{ pool: r.pool, amountIn: r.amountIn }];
 const GAS_RESERVE = 100_000_000_000_000n; // 0.0001 ETH kept back for the network fee when paying in ETH
 
+/* ---------- real-price check (Chainlink) ---------- */
+// What one quote pays and gets, as plain numbers in token units.
+const amounts = (q) => (q.exactOut ? { pay: q.inp, get: Number(state.amount) } : { pay: Number(state.amount), get: q.out });
+// What the user must hold and approve for a route: the exact input, or for an exact output the most it can cost.
+const payMax = (r) => (r.exactOut ? maxIn(r.inRaw, ex.bps) : r.amountIn);
+const payQuoted = (r) => (r.exactOut ? r.inRaw : r.amountIn);
+// Chainlink prices for the stock tokens and, with ETH, ETH's dollar value from the USDG/ETH pool.
+async function loadRef() {
+  const [cl, eth] = await Promise.all([
+    chainlinkPrices(client).catch(() => null),
+    state.base === "ETH" ? ethUsd(client, data.quoter, data.ethUsdgPools, data.usdg.decimals).catch(() => null) : null,
+  ]);
+  return { base: state.base, cl, ethUsd: eth };
+}
+// Compare one route with Chainlink's price for the stock token. level: ok | good | warn | danger | old | none.
+function fairCheck(q) {
+  const ref = state.ref;
+  if (!q || !ref || ref.base !== state.base) return { level: "loading" };
+  const sym = state.symbol;
+  const cl = ref.cl && ref.cl.get(sym);
+  if (!cl) return { level: "none", sym };
+  const perUsd = state.base === "ETH" ? ref.ethUsd : 1; // USDG counts as $1
+  if (!perUsd) return { level: "noeth", sym };
+  const { pay, get } = amounts(q);
+  if (!(pay > 0) || !(get > 0)) return { level: "loading" };
+  const buy = state.dir === "buy";
+  const px = (buy ? pay / get : get / pay) * perUsd; // dollars per stock token on this route
+  const worse = buy ? px / cl.usd - 1 : 1 - px / cl.usd; // > 0: worse than the real price
+  const level = !cl.fresh ? "old" : worse >= DANGER ? "danger" : worse >= WARN ? "warn" : worse < 0 ? "good" : "ok";
+  return { level, sym, cl, px, worse, buy, side: px >= cl.usd ? "above" : "below", pct: `${Math.abs((px / cl.usd - 1) * 100).toFixed(2)}%`, ethUsd: state.base === "ETH" ? perUsd : null };
+}
+function renderFair(q) {
+  const el = $("#swapFair");
+  if (!el) return;
+  const f = fairCheck(q);
+  if (f.level === "loading") {
+    el.dataset.tone = "muted";
+    el.innerHTML = `<strong>${esc(t("fairHead"))}</strong> ${esc(t("fairLoading"))}`;
+    return;
+  }
+  let text;
+  if (f.level === "none") text = t("fairNone", f.sym);
+  else if (f.level === "noeth") text = t("fairNoEth");
+  else {
+    const head = f.cl.fresh ? t("fairCl", f.sym, usd(f.cl.usd), ago(f.cl.updatedAt)) : t("fairClOld", f.sym, usd(f.cl.usd), ago(f.cl.updatedAt));
+    const verdict = { ok: t("fairOk"), good: t("fairGood"), warn: t("fairWarn"), danger: t("fairDanger"), old: f.worse >= DANGER ? t("fairDanger") : t("fairOld") }[f.level];
+    text = `${head} ${t("fairRoute", f.buy, usd(f.px), f.sym, f.pct, f.side)} ${verdict}${f.ethUsd ? ` ${t("fairEth", usd(f.ethUsd))}` : ""}`;
+  }
+  el.dataset.tone = { ok: "ok", good: "ok", warn: "warn", danger: "error", old: f.worse >= DANGER ? "warn" : "muted" }[f.level] || "muted";
+  el.innerHTML = `<strong>${esc(t("fairHead"))}</strong> ${esc(text)}`;
+}
+
 const feeText = (p) => (p.retra ? t("retraFee") : (p.fee & 0x800000) !== 0 ? `${t("dynamic")} ${fmtFee(p.lpFee)}` : fmtFee(p.fee));
 const poolName = (p) => `${p.retra ? "RETRA Pools" : "Uniswap v4"} · ${feeText(p)}`;
 const routeName = (r) =>
@@ -191,6 +277,57 @@ const quoteCall = (p, inp, amount) => ({
     },
   ],
 });
+
+// Exact output: how much of the other currency the pool needs to deliver `amount` of `out`.
+const quoteOutCall = (p, out, amount) => ({
+  address: data.quoter,
+  abi: quoterAbi,
+  functionName: "quoteExactOutputSingle",
+  args: [
+    {
+      poolKey: { currency0: p.currency0, currency1: p.currency1, fee: p.fee, tickSpacing: p.tickSpacing, hooks: p.hooks },
+      zeroForOne: p.currency1.toLowerCase() === out.address.toLowerCase(),
+      exactAmount: amount,
+      hookData: "0x",
+    },
+  ],
+});
+
+// Exact-output quotes: every direct pool, and with ETH the two-step route, worked out from the output
+// side (the pool that delivers the token first, then the pool that delivers the USDG it needs).
+// Sorted by the least you pay. A quote keeps the route in path order (hops[0] takes your input).
+async function quoteOut(inp, out, exact, mySeq) {
+  const direct = directPools();
+  const hops = hopPools();
+  const lastPools = hops ? hops[1] : [];
+  const res = await client.multicall({
+    allowFailure: true,
+    batchSize: 32768,
+    contracts: [...direct, ...lastPools].map((p) => quoteOutCall(p, out, exact)),
+  });
+  if (mySeq !== seq) return null;
+  const ok = (r) => r && r.status === "success" && r.result[0] > 0n;
+  const mk = (extra, inRaw) => ({ ...extra, exactOut: true, inRaw, inp: Number(formatUnits(inRaw, inp.decimals)), out: Number(state.amount), raw: exact, amountOut: exact });
+  const singles = direct.map((p, i) => (ok(res[i]) ? mk({ pool: p }, res[i].result[0]) : null)).filter(Boolean);
+  let twoStep = [];
+  const lasts = lastPools.map((p, i) => (ok(res[direct.length + i]) ? { pool: p, mid: res[direct.length + i].result[0] } : null)).filter(Boolean);
+  if (hops && lasts.length) {
+    const res2 = await client.multicall({
+      allowFailure: true,
+      batchSize: 32768,
+      contracts: lasts.flatMap((l) => hops[0].map((p) => quoteOutCall(p, data.usdg, l.mid))),
+    });
+    if (mySeq !== seq) return null;
+    lasts.forEach((l, i) =>
+      hops[0].forEach((p, j) => {
+        const r = res2[i * hops[0].length + j];
+        if (ok(r)) twoStep.push(mk({ hops: [p, l.pool], mid: l.mid }, r.result[0]));
+      })
+    );
+    twoStep = twoStep.sort((a, b) => a.inp - b.inp).slice(0, 3);
+  }
+  return [...singles, ...twoStep].sort((a, b) => a.inp - b.inp);
+}
 
 // Try 10%…90% of the trade in the best pool and the rest in the second best. A split is offered only
 // when it beats the best single pool by at least SPLIT_MIN_GAIN (0.02%).
@@ -241,14 +378,36 @@ async function quote() {
   state.loading = true;
   state.error = null;
   render();
+  const refP = loadRef().catch(() => null); // Chainlink check runs alongside the quotes
   const { inp, out } = sides();
   let exact;
   try {
-    exact = parseUnits(String(state.amount), inp.decimals);
+    exact = parseUnits(String(state.amount), state.mode === "out" ? out.decimals : inp.decimals);
   } catch (e) {
     state.loading = false;
     state.error = "bad";
     return render();
+  }
+  if (state.mode === "out") {
+    try {
+      const quotes = await quoteOut(inp, out, exact, mySeq);
+      const ref = await refP;
+      if (!quotes || mySeq !== seq) return;
+      state.quotes = quotes;
+      state.split = null;
+      if (ref) state.ref = ref;
+      state.updatedAt = new Date();
+    } catch (e) {
+      if (mySeq !== seq) return;
+      console.error("RETRA swap: exact-output quote failed", e);
+      state.error = "err";
+    } finally {
+      if (mySeq === seq) {
+        state.loading = false;
+        render();
+      }
+    }
+    return;
   }
   try {
     const direct = directPools();
@@ -289,9 +448,11 @@ async function quote() {
     } catch (e) {
       split = null; // the single best pool still works
     }
+    const ref = await refP;
     if (mySeq !== seq) return;
     state.quotes = quotes;
     state.split = split;
+    if (ref) state.ref = ref;
     state.updatedAt = new Date();
   } catch (e) {
     if (mySeq !== seq) return;
@@ -308,8 +469,9 @@ async function quote() {
 function render() {
   if (!data) return;
   const { inp, out } = sides();
-  $("#swapPayLabel").textContent = t("pay");
-  $("#swapPayUnit").textContent = inp.symbol;
+  const exactOut = state.mode === "out";
+  $("#swapPayLabel").textContent = exactOut ? t("getExact") : t("pay");
+  $("#swapPayUnit").textContent = exactOut ? out.symbol : inp.symbol;
   $("#swapBaseLabel").textContent = state.dir === "buy" ? t("payWith") : t("getIn");
   const rows = $("#swapRows");
   const status = $("#swapUpdated");
@@ -322,11 +484,13 @@ function render() {
   url.searchParams.set("outputCurrency", isNative(out.address) ? "ETH" : out.address);
   if (Number(state.amount) > 0) {
     url.searchParams.set("value", String(state.amount));
-    url.searchParams.set("field", "input");
+    url.searchParams.set("field", exactOut ? "output" : "input");
   }
   go.href = url.toString();
   go.textContent = t("go", inp.symbol, out.symbol);
   queueMicrotask(renderExec); // keep the "Swap in RETRA" panel in step with the quote state
+  const fair = $("#swapFair");
+  if (fair) fair.hidden = !(state.quotes && state.quotes.length) || state.error === "bad";
 
   if (state.error === "bad") {
     rows.innerHTML = "";
@@ -346,19 +510,27 @@ function render() {
   }
   if (!state.quotes.length) {
     rows.innerHTML = "";
-    status.textContent = t("none");
+    status.textContent = exactOut ? t("noneOut") : t("none");
     return;
   }
 
   const items = state.split ? [state.split, ...state.quotes] : state.quotes;
   const best = items[0].out;
+  const bestIn = items[0].inp; // exact output: the least you pay
   const stock = state.dir === "buy" ? out : inp;
   const base = baseTok();
   rows.innerHTML = items
     .map((q, i) => {
       // Price of one stock token in the base (USDG or ETH) for this quote.
-      const px = state.dir === "buy" ? Number(state.amount) / q.out : q.out / Number(state.amount);
-      const diff = i === 0 ? "" : `<span class="qrow__diff mono">${esc(t("vsBest", `${(((q.out - best) / best) * 100).toFixed(2)}%`))}</span>`;
+      const { pay, get } = amounts(q);
+      const px = state.dir === "buy" ? pay / get : get / pay;
+      const diff =
+        i === 0
+          ? ""
+          : `<span class="qrow__diff mono">${esc(
+              q.exactOut ? t("costMore", `${(((q.inp - bestIn) / bestIn) * 100).toFixed(2)}%`) : t("vsBest", `${(((q.out - best) / best) * 100).toFixed(2)}%`)
+            )}</span>`;
+      const inUsd = base !== data.usdg && state.ref && state.ref.base === state.base && state.ref.ethUsd ? ` ≈ ${usd(px * state.ref.ethUsd)}` : "";
       let name;
       if (q.split) {
         const gain = `${(((q.out - state.quotes[0].out) / state.quotes[0].out) * 100).toFixed(2)}%`;
@@ -378,15 +550,16 @@ function render() {
       }
       return `<li class="qrow${i === 0 ? " qrow--best" : ""}">
         <span class="qrow__name">${name}</span>
-        <span class="qrow__out">${fmtNum(q.out)} ${esc(out.symbol)}</span>
-        <span class="qrow__meta mono muted">${esc(t("price", stock.symbol, base.symbol, fmtNum(px, base === data.usdg ? 4 : 6)))}${diff}</span>
-        <span class="qrow__bar"><span style="width:${((q.out / best) * 100).toFixed(1)}%"></span></span>
+        <span class="qrow__out">${q.exactOut ? esc(t("payFor", fmtNum(q.inp), inp.symbol)) : `${fmtNum(q.out)} ${esc(out.symbol)}`}</span>
+        <span class="qrow__meta mono muted">${esc(t("price", stock.symbol, base.symbol, fmtNum(px, base === data.usdg ? 4 : 6)) + inUsd)}${diff}</span>
+        <span class="qrow__bar"><span style="width:${((q.exactOut ? bestIn / q.inp : q.out / best) * 100).toFixed(1)}%"></span></span>
       </li>`;
     })
     .join("");
   const time = state.updatedAt ? state.updatedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
   const kind = state.quotes.some((q) => q.hops) ? "route" : "pool";
   status.textContent = state.error === "err" ? t("err") : t("updated", time, state.quotes.length, kind);
+  renderFair(route());
   refreshExec();
 }
 
@@ -449,8 +622,37 @@ async function start() {
       x.classList.toggle("is-active", on);
       x.setAttribute("aria-pressed", String(on));
     });
-  // A sensible default size for each direction and base.
-  const defaultAmount = () => (state.dir === "sell" ? "1" : state.base === "ETH" ? "0.01" : "100");
+  // A sensible default size for the token the amount is in (what you pay, or with "Get exactly" what you get).
+  const defaultAmount = () => {
+    const { inp, out } = sides();
+    const x = state.mode === "out" ? out : inp;
+    return x === data.usdg ? "100" : isNative(x.address) ? "0.01" : "1";
+  };
+  $$("#swapMode button").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (state.mode === b.dataset.mode) return;
+      press("#swapMode", b);
+      state.mode = b.dataset.mode;
+      state.amount = defaultAmount();
+      $("#swapAmount").value = state.amount;
+      requote();
+    })
+  );
+  // Other tabs (Portfolio) open the Swap tab on a token: { symbol, dir: "buy" | "sell", base: "USDG" | "ETH" }.
+  window.addEventListener("retra:swap", (e) => {
+    const d = e.detail || {};
+    if (d.symbol && data.tokens.some((x) => x.symbol === d.symbol)) state.symbol = d.symbol;
+    if (d.dir === "buy" || d.dir === "sell") state.dir = d.dir;
+    if ((d.base === "USDG" || (d.base === "ETH" && data.eth)) && d.base !== state.base) state.base = d.base;
+    state.mode = "in";
+    press("#swapDir", $(`#swapDir button[data-dir="${state.dir}"]`));
+    press("#swapBase", $(`#swapBase button[data-base="${state.base}"]`));
+    press("#swapMode", $('#swapMode button[data-mode="in"]'));
+    state.amount = d.amount ? String(d.amount) : defaultAmount();
+    $("#swapAmount").value = state.amount;
+    fillTokens();
+    requote();
+  });
 
   sel.addEventListener("change", () => {
     state.symbol = sel.value;
@@ -554,8 +756,8 @@ async function refreshExec() {
     const now = BigInt(Math.floor(Date.now() / 1000));
     ex.info = {
       balance: bal,
-      needApprove: alw < best.amountIn,
-      needPermit: p2[0] < best.amountIn || BigInt(p2[1]) <= now + 120n,
+      needApprove: alw < payMax(best),
+      needPermit: p2[0] < payMax(best) || BigInt(p2[1]) <= now + 120n,
     };
   } catch (e) {
     console.error("RETRA swap: allowance check failed", e);
@@ -569,7 +771,10 @@ function nextStep() {
   if (!ex.account) return { key: "connect" };
   if (ex.chainOk === false) return { key: "switch" };
   if (!best || !ex.info) return { key: "wait" };
-  if (ex.info.balance < best.amountIn + (ex.info.native ? GAS_RESERVE : 0n)) return { key: "low" };
+  // ETH is sent with the swap (for an exact output: the maximum, the unused part comes back); a token only
+  // needs what the swap is quoted to take.
+  const need = ex.info.native ? payMax(best) + GAS_RESERVE : payQuoted(best);
+  if (ex.info.balance < need) return { key: "low" };
   if (ex.info.needApprove) return { key: "approve" };
   if (ex.info.needPermit) return { key: "permit" };
   return { key: "swap" };
@@ -586,8 +791,16 @@ function renderExec() {
   const rows = [];
   if (best) {
     rows.push([best.split || best.hops ? t("exRoute") : t("exPool"), routeName(best)]);
-    rows.push([t("exExpect"), `${fmtNum(best.out)} ${out.symbol}`]);
-    rows.push([t("exMin"), `${fmtNum(Number(formatUnits(minOut(best.raw, ex.bps), out.decimals)))} ${out.symbol}`]);
+    if (best.exactOut) {
+      rows.push([t("exGetExact"), `${fmtNum(best.out)} ${out.symbol}`]);
+      rows.push([t("exPayAbout"), `${fmtNum(best.inp)} ${inp.symbol}`]);
+      rows.push([t("exPayMax"), `${fmtNum(Number(formatUnits(payMax(best), inp.decimals)))} ${inp.symbol}`]);
+    } else {
+      rows.push([t("exExpect"), `${fmtNum(best.out)} ${out.symbol}`]);
+      rows.push([t("exMin"), `${fmtNum(Number(formatUnits(minOut(best.raw, ex.bps), out.decimals)))} ${out.symbol}`]);
+    }
+    const f = fairCheck(best);
+    if (f.pct) rows.push([t("exFair"), t("exFairVal", f.pct, f.side)]);
   }
   if (ex.info) rows.push([t("exBal"), `${fmtNum(Number(formatUnits(ex.info.balance, inp.decimals)))} ${inp.symbol}`]);
   $("#swapSummary").innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="mono">${esc(v)}</dd></div>`).join("");
@@ -635,8 +848,11 @@ function whyFailed(e) {
   let data;
   for (let x = e; x; x = x.cause) if (typeof x.data === "string" && x.data.startsWith("0x")) data = x.data;
   try {
-    const name = decodeErrorResult({ abi: routerAbi, data }).errorName;
+    const dec = decodeErrorResult({ abi: routerAbi, data });
+    const name = dec.errorName === "Error" && dec.args && dec.args[0] ? String(dec.args[0]) : dec.errorName;
     if (/TooLittleReceived/.test(name)) return t("exWhyPrice");
+    if (/TooMuchRequested/.test(name)) return t("exWhyCost");
+    if (/ExactOutputUnfilled|NotEnoughLiquidity/.test(name)) return t("exWhyUnfilled");
     if (/Allowance/.test(name)) return t("exWhyAllow");
     if (/Deadline/.test(name)) return t("exWhyDeadline");
     return name;
@@ -664,6 +880,54 @@ async function freshQuote(r, inp) {
   }
   const fresh = await client.multicall({ allowFailure: false, contracts: legsOf(r).map((l) => quoteCall(l.pool, inp, l.amountIn)) });
   return fresh.reduce((sum, x) => sum + x[0], 0n);
+}
+
+// Fresh exact-output quote: what the route costs now (and, for two steps, the USDG in the middle).
+async function freshQuoteOut(r, out) {
+  if (r.hops) {
+    const [[mid]] = await client.multicall({ allowFailure: false, contracts: [quoteOutCall(r.hops[1], out, r.amountOut)] });
+    const [[inRaw]] = await client.multicall({ allowFailure: false, contracts: [quoteOutCall(r.hops[0], data.usdg, mid)] });
+    return { inRaw, mid };
+  }
+  const [[inRaw]] = await client.multicall({ allowFailure: false, contracts: [quoteOutCall(r.pool, out, r.amountOut)] });
+  return { inRaw, mid: null };
+}
+
+// "Get exactly": fresh quote, maximum after slippage, simulation, then the swap. The legs run from the
+// output side back to the input (swap-tx.js buildExactOutCalldata); paying in ETH sends the maximum and
+// the router returns what wasn't used in the same transaction.
+async function swapExactOut(best, inp, out) {
+  exMessage("exSim");
+  const fresh = await freshQuoteOut(best, out);
+  const inMax = maxIn(fresh.inRaw, ex.bps);
+  const legs = best.hops
+    ? [
+        { pool: best.hops[1], tokenIn: data.usdg.address, amountInMaximum: maxIn(fresh.mid, ex.bps) },
+        { pool: best.hops[0], tokenIn: inp.address },
+      ]
+    : [{ pool: best.pool, tokenIn: inp.address }];
+  const calldata = buildExactOutCalldata({
+    legs,
+    tokenIn: inp.address,
+    tokenOut: out.address,
+    amountOut: best.amountOut,
+    amountInMaximum: inMax,
+    deadline: BigInt(Math.floor(Date.now() / 1000) + 1200),
+  });
+  const value = exactOutValue({ tokenIn: inp.address, amountInMaximum: inMax });
+  try {
+    await client.call({ account: ex.account, to: UNIVERSAL_ROUTER, data: calldata, value });
+  } catch (e) {
+    ex.busy = false;
+    return exMessage("exSimFail", "error", null, null, [whyFailed(e)]);
+  }
+  const receipt = await sendTx(UNIVERSAL_ROUTER, calldata, value);
+  const received = receivedFrom(receipt, legs, out);
+  const got = fmtNum(Number(formatUnits(received ?? best.amountOut, out.decimals)));
+  const paid = fmtNum(Number(formatUnits(fresh.inRaw, inp.decimals)));
+  const addable = out.symbol === "USDG" || isNative(out.address) ? null : out;
+  exMessage("exDoneOut", "ok", receipt.transactionHash, addable, [got, out.symbol, paid, inp.symbol]);
+  setTimeout(loadHistory, 6000);
 }
 
 // Amount the user received. ERC-20: its Transfer log to the user. ETH has no Transfer log, so it is read
@@ -734,13 +998,17 @@ async function onSwapClick() {
       const best = route();
       const { inp, out } = sides();
       if (step.key === "approve") {
-        await sendTx(inp.address, erc20ApproveCalldata(best.amountIn));
+        await sendTx(inp.address, erc20ApproveCalldata(payMax(best)));
         exMessage("exStepDone", "ok");
       } else if (step.key === "permit") {
         const expiration = Math.floor(Date.now() / 1000) + 1800;
-        await sendTx(PERMIT2, permit2ApproveCalldata(inp.address, best.amountIn, expiration));
+        await sendTx(PERMIT2, permit2ApproveCalldata(inp.address, payMax(best), expiration));
         exMessage("exStepDone", "ok");
       } else if (step.key === "swap") {
+        // Far worse than Chainlink's live price: ask before going on.
+        const f = fairCheck(best);
+        if (f.level === "danger" && !window.confirm(t("fairConfirm", f.pct))) return exMessage("fairCancelled", "warn");
+        if (best.exactOut) return await swapExactOut(best, inp, out);
         // Fresh quote for every leg of the chosen route, minimum after slippage, then an on-chain simulation.
         exMessage("exSim");
         const legs = legsOf(best).map((l) => ({ pool: l.pool, amountIn: l.amountIn, tokenIn: l.tokenIn }));
@@ -895,7 +1163,7 @@ async function startExec() {
         x.setAttribute("aria-pressed", String(on));
       });
       ex.bps = Number(b.dataset.bps);
-      renderExec();
+      refreshExec();
     })
   );
   if (wallet()) {

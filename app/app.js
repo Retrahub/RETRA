@@ -1081,9 +1081,9 @@ async function submitCallout(e) {
 }
 
 /* =========================================================
-   Views (#feed / #positions)
+   Views (#swap / #portfolio / #pools / #feed / #positions)
    ========================================================= */
-const VIEWS = ["swap", "pools", "feed", "positions"];
+const VIEWS = ["swap", "portfolio", "pools", "feed", "positions"];
 const viewFromHash = () => {
   const h = location.hash.slice(1);
   return VIEWS.includes(h) ? h : null;
@@ -1096,6 +1096,7 @@ function go(view) {
 function showView(view) {
   state.view = view;
   $("#viewSwap").hidden = view !== "swap";
+  $("#viewPortfolio").hidden = view !== "portfolio"; // portfolio.js fills it
   $("#viewPools").hidden = view !== "pools";
   $("#viewFeed").hidden = view !== "feed";
   $("#viewPositions").hidden = view !== "positions";

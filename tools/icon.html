@@ -1,0 +1,29 @@
+<!doctype html>
+<!--
+  Source of the app icons (assets/icon-192.png, icon-512.png, icon-180.png): the RETRA logo, full-bleed so
+  phones can round or mask the corners themselves; the bars sit inside the "maskable" safe zone.
+  Rebuild after editing (Windows, from D:\RETRA): render 512 × 512 with Edge,
+  "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=512,512 --screenshot=D:\RETRA\assets\icon-512.png file:///D:/RETRA/tools/icon.html
+  then scale that file down to 192 × 192 (icon-192.png) and 180 × 180 (icon-180.png, for iPhone) with any
+  image tool (headless Edge can't make windows that small).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; background: #0f0f12; }
+  svg { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#0F0F12"/>
+  <g transform="translate(32 32) scale(0.82) translate(-32 -31)">
+    <!-- Swap (blue) · Pools (coral) · Callouts (violet) -->
+    <rect x="14" y="30" width="9" height="20" rx="2" fill="#6C9BFF"/>
+    <rect x="27.5" y="20" width="9" height="30" rx="2" fill="#FF6B57"/>
+    <rect x="41" y="12" width="9" height="38" rx="2" fill="#A594FF"/>
+  </g>
+</svg>
+</body>
+</html>

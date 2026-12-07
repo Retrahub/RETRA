@@ -1,7 +1,8 @@
 /*
- * RETRA Swap: transaction builder for Uniswap v4 exact-input swaps on Robinhood Chain, through one
- * pool, split across several pools, or in two steps through USDG (ETH → USDG → stock token and back),
- * always in one transaction.
+ * RETRA Swap: transaction builder for Uniswap v4 swaps on Robinhood Chain, through one pool, split
+ * across several pools, or in two steps through USDG (ETH → USDG → stock token and back), always in one
+ * transaction. Exact input ("I pay 100 USDG") or exact output ("I want exactly 1 AAPL",
+ * buildExactOutCalldata below).
  *
  * Flow (all contracts are Uniswap's own, from developers.uniswap.org deployments for chain 4663):
  *   1. tokenIn.approve(Permit2, amountIn)                 only if the ERC-20 allowance is too low
@@ -30,7 +31,10 @@ export const routerAbi = parseAbi([
   "error V4TooLittleReceived(uint256 minAmountOutReceived, uint256 amountReceived)",
   "error V4TooLittleReceivedPerHopSingle(uint256 minHopPriceX36, uint256 priceX36)",
   "error V4TooMuchRequested(uint256 maxAmountInRequested, uint256 amountRequested)",
+  "error V4TooMuchRequestedPerHopSingle(uint256 minHopPriceX36, uint256 priceX36)",
+  "error V4ExactOutputUnfilled(uint256 amountOutRequested, uint256 amountOutReceived)",
   "error DeltaNotPositive(address currency)",
+  "error DeltaNotNegative(address currency)",
   "error TransactionDeadlinePassed()",
   "error ExecutionFailed(uint256 commandIndex, bytes message)",
   "error AllowanceExpired(uint256 deadline)",
@@ -124,6 +128,70 @@ export function buildRouteCalldata({ legs, tokenIn, tokenOut, amountOutMinimum, 
   const takeAll = encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [tokenOut, amountOutMinimum]);
   const v4Input = encodeAbiParameters([{ type: "bytes" }, { type: "bytes[]" }], [actions, [...swaps, settleAll, takeAll]]);
   return encodeFunctionData({ abi: routerAbi, functionName: "execute", args: [V4_SWAP, [v4Input], deadline] });
+}
+
+/* ---------- exact output: "I want exactly 1 AAPL" ---------- */
+const EXACT_OUTPUT_SINGLE = {
+  type: "tuple",
+  components: [
+    POOL_KEY,
+    { name: "zeroForOne", type: "bool" },
+    { name: "amountOut", type: "uint128" },
+    { name: "amountInMaximum", type: "uint128" },
+    { name: "minHopPriceX36", type: "uint256" },
+    { name: "hookData", type: "bytes" },
+  ],
+};
+const SWEEP = "04"; // Universal Router command: send the router's leftover balance of a token (ETH: address 0)
+const MSG_SENDER = "0x0000000000000000000000000000000000000001"; // ActionConstants.MSG_SENDER
+
+/** Maximum input after slippage, rounded up. slippageBps: 50 = 0.5%. */
+export const maxIn = (quoted, slippageBps) => (quoted * BigInt(10000 + slippageBps) + 9999n) / 10000n;
+
+function encodeExactOutSingle(pool, tokenIn, amountOut, amountInMaximum) {
+  return encodeAbiParameters(
+    [EXACT_OUTPUT_SINGLE],
+    [
+      {
+        poolKey: { currency0: pool.currency0, currency1: pool.currency1, fee: pool.fee, tickSpacing: pool.tickSpacing, hooks: pool.hooks },
+        zeroForOne: pool.currency0.toLowerCase() === tokenIn.toLowerCase(),
+        amountOut,
+        amountInMaximum,
+        minHopPriceX36: 0n,
+        hookData: "0x",
+      },
+    ]
+  );
+}
+
+/** ETH to send with an exact-output swap: the maximum input when paying in ETH (the rest comes back). */
+export const exactOutValue = ({ tokenIn, amountInMaximum }) => (isNative(tokenIn) ? amountInMaximum : 0n);
+
+/**
+ * Calldata for UniversalRouter.execute: receive exactly amountOut of tokenOut, paying at most
+ * amountInMaximum of tokenIn, with SWAP_EXACT_OUT_SINGLE (0x08) legs in the order they run, from the
+ * output side back to the input:
+ *   one pool    [{ pool, tokenIn }]
+ *   two steps   [{ pool: USDG/stock, tokenIn: USDG, amountInMaximum: usdgMax }, { pool: ETH/USDG, tokenIn: ETH }]
+ * The first leg asks for amountOut; each later leg produces exactly the debt the previous leg left
+ * (amountOut 0 = OPEN_DELTA). The router reverts if a pool can't deliver the full amount
+ * (V4ExactOutputUnfilled) or if a leg or the whole trade costs more than its maximum (V4TooMuchRequested).
+ * SETTLE_ALL pays the input, TAKE_ALL sends the output to the caller. Paying in ETH sends
+ * amountInMaximum as value, so a SWEEP after the swap returns the unused ETH to the caller.
+ */
+export function buildExactOutCalldata({ legs, tokenIn, tokenOut, amountOut, amountInMaximum, deadline }) {
+  if (!legs.length) throw new Error("no legs");
+  if (!(amountOut > 0n) || !(amountInMaximum > 0n)) throw new Error("bad amounts");
+  const swaps = legs.map((l, i) =>
+    encodeExactOutSingle(l.pool, l.tokenIn || tokenIn, i === 0 ? amountOut : OPEN_DELTA, i === legs.length - 1 ? amountInMaximum : l.amountInMaximum)
+  );
+  const actions = "0x" + "08".repeat(legs.length) + "0c0f"; // SWAP_EXACT_OUT_SINGLE × n, SETTLE_ALL, TAKE_ALL
+  const settleAll = encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [tokenIn, amountInMaximum]);
+  const takeAll = encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [tokenOut, amountOut]);
+  const v4Input = encodeAbiParameters([{ type: "bytes" }, { type: "bytes[]" }], [actions, [...swaps, settleAll, takeAll]]);
+  if (!isNative(tokenIn)) return encodeFunctionData({ abi: routerAbi, functionName: "execute", args: [V4_SWAP, [v4Input], deadline] });
+  const sweep = encodeAbiParameters([{ type: "address" }, { type: "address" }, { type: "uint160" }], [NATIVE, MSG_SENDER, 0n]);
+  return encodeFunctionData({ abi: routerAbi, functionName: "execute", args: [V4_SWAP + SWEEP, [v4Input, sweep], deadline] });
 }
 
 /** Calldata for UniversalRouter.execute: swap amountIn of tokenIn for tokenOut in one v4 pool. */

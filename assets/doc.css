@@ -1,4 +1,4 @@
-/* RETRA text pages (guide/, terms/): builds on styles.css */
+/* RETRA text pages (guide/, terms/, security/): builds on styles.css */
 .doc-nav .nav__links a.is-here { color: var(--text); }
 .doc-hero { padding: 72px 0 40px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse 60% 60% at 90% 0%, rgba(108,155,255,0.10), transparent 70%); }
 .doc-hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -0.035em; line-height: 1.05; max-width: 18ch; }
@@ -62,3 +62,18 @@
   .doc-toc { position: static; display: flex; flex-wrap: wrap; gap: 6px 16px; }
   .doc-toc strong { width: 100%; margin-bottom: 0; }
 }
+
+/* security/: contracts, owners and live values */
+.sec-table td:first-child { white-space: normal; min-width: 130px; }
+.sec-table td { font-size: 0.875rem; }
+.sec-addr { font-size: 0.8125rem; white-space: nowrap; }
+.sec-ok { display: inline-block; font-family: var(--mono); font-size: 0.6875rem; color: var(--proof); border: 1px solid rgba(68,224,160,.3); background: var(--proof-soft); border-radius: 999px; padding: 1px 8px; margin-left: 4px; white-space: nowrap; }
+.sec-warn { color: var(--warn); }
+.sec-age { display: block; font-family: var(--font); font-size: 0.75rem; }
+.sec-note { margin-top: 12px; font-size: 0.875rem; }
+.sec-kv { display: grid; gap: 0; margin: 16px 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.sec-kv div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sec-kv div:last-child { border-bottom: 0; }
+.sec-kv dt { font-family: var(--mono); font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; }
+.sec-kv dd { margin: 0; color: var(--text); font-size: 0.9rem; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .sec-kv div { grid-template-columns: 1fr; gap: 4px; } }

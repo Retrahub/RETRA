@@ -17,6 +17,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://retrahub.netlify.app/assets/og.png" />
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/icon-180.png" />
+  <link rel="manifest" href="../assets/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -137,8 +139,9 @@
           <ol>
             <li>Open <a href="../app/#swap">the Swap tab</a> and press <strong>Connect wallet</strong>. If the wallet asks to switch to Robinhood Chain, approve it.</li>
             <li>Choose <strong>Buy</strong> or <strong>Sell</strong>, and whether you pay with (or receive) <strong>USDG</strong> or <strong>ETH</strong>.</li>
-            <li>Pick the token, for example AAPL, and type the amount. <strong>Start small</strong> for your first try.</li>
+            <li>Pick the token, for example AAPL, and type the amount. <strong>Start small</strong> for your first try. Want an exact number of tokens, say exactly 1 AAPL? Switch <strong>Pay</strong> to <strong>Get exactly</strong> and type what you want to receive; RETRA works out what it costs.</li>
             <li>RETRA lists a live quote from every clean pool. The top row, marked <strong>Best</strong>, gives you the most for your money, after fees and price impact.</li>
+            <li>Read the <strong>Real price check</strong> under the quotes. It compares the route with Chainlink's price for the stock. Green is normal; yellow or red means you'd pay clearly more (or get clearly less) than the real price, usually because the amount is too big for the pool. Try a smaller amount.</li>
             <li>Pick a <strong>max slippage</strong> (0.5% is a good default). The panel shows the <strong>minimum you will receive</strong>. If the price moves past it, the swap cancels itself and nothing is spent but a little gas.</li>
             <li>Press the button and sign in your wallet. Paying with ETH takes one signature, the swap itself. Paying with a token, the first swap takes up to three:
               <ul>
@@ -147,7 +150,7 @@
                 <li><strong>Swap</strong>: the trade itself. RETRA simulates it first, so a swap that would fail is caught before you sign.</li>
               </ul>
             </li>
-            <li>Done. RETRA shows what you received and a link to the transaction on the block explorer.</li>
+            <li>Done. RETRA shows what you received and a link to the transaction on the block explorer. The <a href="../app/#portfolio">Portfolio tab</a> shows everything your wallet holds, in dollars.</li>
           </ol>
           <div class="doc-actions">
             <a href="../app/#swap" class="btn btn--swap">Open Swap</a>
@@ -170,6 +173,7 @@
             <div><dt>Pool</dt><dd>A pot of two tokens, such as AAPL and USDG, that anyone can trade against. One token can have several pools, each with its own price, size and fee.</dd></div>
             <div><dt>Fee tier (0.3%, 0.05%, 0.01%)</dt><dd>What a pool charges per swap. It is paid to the people who put money in that pool. A cheap pool is not always the best one: a small pool can give a worse price.</dd></div>
             <div><dt>Price impact</dt><dd>How much your own trade moves the price. Big trades in small pools move it a lot, so you get less per token.</dd></div>
+            <div><dt>Real price</dt><dd>Chainlink's price for the stock, read from the chain. It stops updating while the US market is closed, so a gap at night or on weekends is normal.</dd></div>
             <div><dt>Slippage</dt><dd>How far the price may move between your quote and your swap. Your max slippage sets the minimum you accept; below it, the swap cancels.</dd></div>
             <div><dt>Approval (Permit2)</dt><dd>Permission for a contract to move a set amount of one of your tokens. RETRA asks for the exact amount of each swap, never unlimited.</dd></div>
             <div><dt>LP (liquidity provider)</dt><dd>Someone who puts tokens in a pool to earn the fees. Their stake is a position, and it can lose value.</dd></div>
@@ -194,6 +198,7 @@
           <div class="faq">
             <details><summary>Why does my first swap need three signatures?</summary><p>Approve and Allow are permissions for exactly this amount, so no contract can ever take more than the swap needs. The third signature is the swap itself. Because the permissions are used up by the swap, the next swap asks for them again.</p></details>
             <details><summary>My wallet shows "insufficient funds for gas".</summary><p>You need a little ETH on Robinhood Chain to pay gas. Bridge some in (step 3) and try again.</p></details>
+            <details><summary>Can I put RETRA on my phone's home screen?</summary><p>Yes. Open retrahub.netlify.app in your phone's browser and choose "Add to Home screen" (Chrome: menu ⋮; Safari: Share button). It opens like an app, straight on Swap. To sign swaps on a phone, open RETRA inside your wallet app's browser.</p></details>
             <details><summary>My swap was cancelled. Did I lose money?</summary><p>Only the gas for that attempt. A swap cancels when the price moves past your max slippage, so you never receive less than the minimum shown. Refresh the quote and try again, or raise the max slippage a little.</p></details>
             <details><summary>I swapped, but the token doesn't show in my wallet.</summary><p>The token is there; your wallet just doesn't list it yet. Add it with the buttons in step 5, or paste its address as a custom token.</p></details>
             <details><summary>Can I trade at night or on weekends?</summary><p>Yes. Robinhood Chain runs around the clock. Outside US market hours, pool prices can drift further from the stock market, so check the quote carefully.</p></details>
@@ -206,7 +211,7 @@
 
   <footer class="footer">
     <div class="wrap footer__bottom mono">
-      <span>© 2026 RETRA · <a href="../">Home</a> · <a href="../app/#swap">Swap</a> · <a href="../terms/">Terms &amp; risks</a></span>
+      <span>© 2026 RETRA · <a href="../">Home</a> · <a href="../app/#swap">Swap</a> · <a href="../security/">Security</a> · <a href="../terms/">Terms &amp; risks</a></span>
       <span>Nothing here is financial advice.</span>
     </div>
   </footer>

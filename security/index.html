@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contracts &amp; security · RETRA</title>
+  <meta name="description" content="Every contract RETRA uses on Robinhood Chain, what each one can do, who controls RETRA's own contracts, and how to check it all yourself." />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="canonical" href="https://retrahub.netlify.app/security/" />
+  <script src="../assets/canonical.js?v=1"></script>
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="RETRA" />
+  <meta property="og:url" content="https://retrahub.netlify.app/security/" />
+  <meta property="og:title" content="Contracts &amp; security · RETRA" />
+  <meta property="og:description" content="Every contract RETRA uses, what each one can do, and how to check it yourself." />
+  <meta property="og:image" content="https://retrahub.netlify.app/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/icon-180.png" />
+  <link rel="manifest" href="../assets/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=7" />
+  <link rel="stylesheet" href="../assets/doc.css?v=2" />
+</head>
+<body>
+  <header class="nav doc-nav">
+    <div class="wrap nav__inner">
+      <a href="../" class="brand" aria-label="RETRA home">
+        <img src="../assets/logo.svg" alt="" width="28" height="28" />
+        <span>RETRA</span>
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../app/#swap"><i class="dot dot--swap"></i>Swap</a>
+        <a href="../app/#feed"><i class="dot dot--callouts"></i>Callouts</a>
+        <a href="../guide/">Guide</a>
+        <a href="./" class="is-here" aria-current="page">Security</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="../app/#swap" class="btn btn--primary btn--sm">Open Swap</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="wrap">
+        <p class="eyebrow">Contracts · Security · Transparency</p>
+        <h1>Nothing hidden, <em>everything checkable.</em></h1>
+        <p class="lead">Every contract RETRA uses on Robinhood Chain, what each one can do, who controls RETRA's own contracts, and how to check all of it yourself. The live values on this page are read from the chain when you open it.</p>
+      </div>
+    </section>
+
+    <div class="wrap doc-layout">
+      <nav class="doc-toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#short">The short version</a>
+        <a href="#swap">Swap contracts</a>
+        <a href="#retra">RETRA's contracts</a>
+        <a href="#tokens">Tokens and prices</a>
+        <a href="#protect">How a swap protects you</a>
+        <a href="#check">Check it yourself</a>
+        <a href="#report">Report a problem</a>
+      </nav>
+
+      <article class="doc">
+        <section id="short">
+          <h2>The short version</h2>
+          <ul>
+            <li><strong>RETRA never holds your money or your keys.</strong> A swap goes from your wallet to Uniswap's own contracts and straight back to your wallet, in one transaction you sign yourself.</li>
+            <li><strong>RETRA's website has no admin power over your funds.</strong> It only builds transactions; your wallet shows every one before you sign.</li>
+            <li><strong>RETRA's own contracts can't take funds.</strong> The RETRA Pools hook holds no tokens, and its owner can't move or lock liquidity (details below).</li>
+            <li><strong>It is new, unaudited beta code.</strong> No third party has audited it yet. Start with small amounts.</li>
+          </ul>
+          <div class="doc-box doc-box--warn">
+            <p><strong>The only real RETRA site is <code>retrahub.netlify.app</code></strong> (the old address <code>retrahub.github.io/RETRA</code> forwards there). RETRA will never message you first and never asks for your recovery phrase.</p>
+          </div>
+        </section>
+
+        <section id="swap">
+          <h2>Contracts your swap goes through</h2>
+          <p>All of these are <strong>Uniswap's own contracts</strong>, the same ones the Uniswap app uses on Robinhood Chain. RETRA did not write them and cannot change them.</p>
+          <div class="doc-scroll">
+            <table class="doc-table sec-table" id="secCore">
+              <thead><tr><th>Contract</th><th>What it does</th><th>Address</th></tr></thead>
+              <tbody>
+                <tr data-addr="0x204FAca1764B154221e35c0d20aBb3c525710498"><td>Universal Router 2.1.2</td><td>Runs your swap: takes what you pay, routes it through the pools and sends you the result. Reverts if you would get less than your minimum.</td><td></td></tr>
+                <tr data-addr="0x000000000022D473030F116dDEE9F6B43aC78BA3"><td>Permit2</td><td>Holds the time-limited permission you give the router to spend a token (RETRA asks for the exact amount, for 30 minutes).</td><td></td></tr>
+                <tr data-addr="0x8366a39CC670B4001A1121B8F6A443A643e40951"><td>Uniswap v4 PoolManager</td><td>Keeps every v4 pool's balances and does the actual swap maths.</td><td></td></tr>
+                <tr data-addr="0x8dc178efb8111bb0973dd9d722ebeff267c98f94"><td>V4 Quoter</td><td>Read-only: tells RETRA what a swap would pay right now. Never moves funds.</td><td></td></tr>
+                <tr data-addr="0xf3334192d15450cdd385c8b70e03f9a6bd9e673b"><td>V4 StateView</td><td>Read-only: pool prices and liquidity for the Pools tab.</td><td></td></tr>
+                <tr data-addr="0x58daec3116aae6d93017baaea7749052e8a04fa7"><td>V4 PositionManager</td><td>Liquidity positions (NFTs) when you add liquidity in the Pools tab.</td><td></td></tr>
+                <tr data-addr="0xcA11bde05977b3631167028862bE2a173976CA11"><td>Multicall3</td><td>Read-only: reads many values in one request.</td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sec-note muted" id="secCoreNote">Checking each contract's source code on Blockscout…</p>
+        </section>
+
+        <section id="retra">
+          <h2>RETRA's own contracts</h2>
+          <h3>RETRA Pools hook</h3>
+          <p>A Uniswap v4 hook for RETRA's 12 stock/USDG pools: it sets the fee by New York market session, limits the size of swaps and keeps the pool price near Chainlink's price. <strong>It holds no tokens</strong> and has no say over adding or removing liquidity, so liquidity can always be withdrawn.</p>
+          <dl class="sec-kv" id="secHook">
+            <div><dt>Address</dt><dd data-addr="0x5EAA678171BC8852A8b7F70999224E36e63A20c0"></dd></div>
+            <div><dt>Owner</dt><dd data-live="hookOwner">reading…</dd></div>
+            <div><dt>Pending new owner</dt><dd data-live="hookPending">reading…</dd></div>
+            <div><dt>Swaps paused</dt><dd data-live="hookPaused">reading…</dd></div>
+            <div><dt>Max Chainlink price age</dt><dd data-live="hookFeedAge">reading…</dd></div>
+          </dl>
+          <p><strong>What the owner can do:</strong> create pools for new tokens, pause swaps, switch a pool's swaps off, change a pool's Chainlink feed, change each session's fee (at most 3%), price band (at most 50%) and size limits, change the maximum price age (1 hour to 7 days), and edit the holiday calendar.</p>
+          <p><strong>What the owner can't do:</strong> move, take or lock anyone's liquidity or tokens. The worst a careless or malicious owner could do is set unfair fees or limits, or block swaps; liquidity providers can still withdraw.</p>
+          <p>The owner is a single wallet for now. The contract supports a two-step handover (<code>Ownable2Step</code>) so ownership can move to a multi-signature wallet; the "Pending new owner" line above would show it.</p>
+
+          <h3>RetraProof</h3>
+          <p>A small USDG escrow for research bounties (not used by Swap). The owner can't move escrowed funds; a funder can always take their money back after the deadline if no match happened.</p>
+          <dl class="sec-kv" id="secProof">
+            <div><dt>Address</dt><dd data-addr="0x6020EEF028AaF3CC0BFc54249B2327319c1Cb87F"></dd></div>
+            <div><dt>Owner</dt><dd data-live="proofOwner">reading…</dd></div>
+          </dl>
+          <p>Full design, invariants and known limitations: <a href="https://github.com/Retrahub/RETRA/blob/main/contracts/AUDIT.md" target="_blank" rel="noopener">contracts/AUDIT.md</a>.</p>
+        </section>
+
+        <section id="tokens">
+          <h2>Tokens and price feeds</h2>
+          <p>The tokens RETRA lists, with the Chainlink price feed RETRA compares each one with. RETRA does not issue any of them: the stock tokens come from Robinhood Chain's stock-token factory and USDG is a dollar stablecoin. Prices below are read live from Chainlink.</p>
+          <div class="doc-scroll">
+            <table class="doc-table sec-table" id="secTokens">
+              <thead><tr><th>Token</th><th>Token address</th><th>Chainlink feed</th><th>Last price</th></tr></thead>
+              <tbody><tr><td colspan="4" class="muted">Loading the token list…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="sec-note muted">Chainlink stock prices update at least once a day while the US market trades and stop while it is closed, so an older time at night or on weekends is normal. NFLX has no Chainlink feed on Robinhood Chain.</p>
+        </section>
+
+        <section id="protect">
+          <h2>How a swap in RETRA protects you</h2>
+          <ul>
+            <li><strong>Exact approvals.</strong> RETRA asks your wallet to approve only the amount of this swap (or, for "Get exactly", the most it can cost), and the router's permission ends after 30 minutes. Paying with ETH needs no approval at all.</li>
+            <li><strong>Simulated first.</strong> Every swap is run on-chain as a test from your address before your wallet opens. If it would fail, nothing is sent.</li>
+            <li><strong>A minimum (or maximum) you can see.</strong> The swap cancels itself if you would get less than the minimum shown, or, for "Get exactly", pay more than the maximum shown.</li>
+            <li><strong>Real-price check.</strong> RETRA compares the route's price with Chainlink's and warns you when it is more than 3% worse; above 10% it asks you to confirm.</li>
+            <li><strong>Clean pools only.</strong> Pools with a fee above 1% or unreviewed hook code are left out of Swap (many pools on the chain charge 50–99%).</li>
+            <li><strong>Tested every week.</strong> A <a href="https://github.com/Retrahub/RETRA/actions/workflows/swap-tests.yml" target="_blank" rel="noopener">GitHub job</a> builds RETRA's swaps with the site's own code and simulates them on live chain data, with test money that exists only in the simulation. If one would fail, the owner gets an email.</li>
+          </ul>
+        </section>
+
+        <section id="check">
+          <h2>Check it yourself</h2>
+          <ul>
+            <li>All of RETRA's code is public: <a href="https://github.com/Retrahub/RETRA" target="_blank" rel="noopener">github.com/Retrahub/RETRA</a>. The code that builds swaps is <a href="https://github.com/Retrahub/RETRA/blob/main/app/swap-tx.js" target="_blank" rel="noopener">app/swap-tx.js</a>.</li>
+            <li>Every address on this page links to <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">Blockscout</a>, Robinhood Chain's block explorer, where you can read the contract's source code and every transaction.</li>
+            <li>Before you sign, your wallet shows which contract you're calling and how much you send. For a swap it should be the Universal Router above; for an approval, the token and Permit2.</li>
+          </ul>
+        </section>
+
+        <section id="report">
+          <h2>Found a problem?</h2>
+          <p>Please report security problems <strong>privately</strong> through GitHub: <a href="https://github.com/Retrahub/RETRA/security/advisories/new" target="_blank" rel="noopener">Report a vulnerability</a>. What's in scope and how to report is in the <a href="https://github.com/Retrahub/RETRA/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a>. There is no bug bounty: reported problems are simply fixed. Please don't post a vulnerability publicly before it is fixed.</p>
+          <p>Everything else: open an issue on <a href="https://github.com/Retrahub/RETRA/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__bottom mono">
+      <span>© 2026 RETRA · <a href="../">Home</a> · <a href="../guide/">Guide</a> · <a href="../terms/">Terms</a> · <a href="../app/#swap">Swap</a></span>
+      <span>Nothing here is financial advice.</span>
+    </div>
+  </footer>
+  <script type="module" src="security.js?v=1"></script>
+</body>
+</html>

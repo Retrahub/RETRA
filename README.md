@@ -10,11 +10,14 @@ RETRA adalah pasar token saham di Robinhood Chain (AAPL, NVDA, TSLA, dll.) denga
 
 | Alat | Isi | Status |
 |---|---|---|
-| **Swap** | Membandingkan harga di semua pool dan memilih rute terbaik, dipecah ke dua pool kalau lebih untung | **Beta** |
+| **Swap** | Membandingkan harga di semua pool dan memilih rute terbaik, dipecah ke dua pool kalau lebih untung; cek harga wajar vs Chainlink; bisa "bayar sekian" atau "dapat tepat sekian" | **Beta** |
+| **Portfolio** | Saldo ETH, USDG dan semua token saham sebuah wallet, dalam dolar (hanya baca) | **Live** |
 | **Pools** | 12 pool token saham yang fee dan batas swap-nya mengikuti sesi bursa New York | **Beta** (mainnet, belum diaudit) |
 | **Callouts** | Posisi LP dijadikan postingan yang dicek di chain, dengan cek kejujuran dan tombol Tail | **Live** |
 
-Website **hanya berbahasa Inggris** (pilihan owner, 7 Desember 2026). Halaman lain: panduan pemula `guide/` dan syarat, risiko & privasi `terms/`.
+Website **hanya berbahasa Inggris** (pilihan owner, 7 Desember 2026). Halaman lain: panduan pemula `guide/`, kontrak & keamanan `security/`, dan syarat, risiko & privasi `terms/`.
+
+Bisa **dipasang di HP** seperti aplikasi ("Add to Home screen"): `assets/manifest.webmanifest` + ikon `assets/icon-*.png` (sumbernya `tools/icon.html`). Mesin pencari membaca `sitemap.xml` dan `robots.txt`.
 
 Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur ke sesi berikutnya), contoh kutipan rute yang interaktif (ilustrasi, bukan harga live), dan callout terbaru yang diambil dari server.
 
@@ -32,10 +35,13 @@ Landing page punya jam pasar New York yang live (ring 24 jam dan hitung mundur k
   Sebelum minta tanda tangan, setiap swap **disimulasikan di chain** dari alamat pengguna, dan tidak dikirim kalau simulasinya gagal. Universal Router di Robinhood Chain (`0x204F…0498`, versi 2.1.2) punya field tambahan `minHopPriceX36` di `ExactInputSingleParams` (dicek dari source yang terverifikasi). RETRA mengisinya 0, sedangkan `amountOutMinimum` tetap berlaku. Encoding sudah diuji dengan `eth_simulateV1` pada saldo asli di chain, untuk beli dan jual: token keluar dari pemanggil dan hasilnya masuk kembali ke pemanggil, persis sesuai quote.
 - **Split route:** RETRA juga mencoba membagi transaksi ke dua pool terbaik (10%–90%). Kalau hasilnya minimal 0,02% lebih banyak daripada pool tunggal terbaik, baris "Split route" muncul paling atas dan tombol swap memakainya: satu transaksi dengan `SWAP_EXACT_IN_SINGLE` dua kali, lalu satu `SETTLE_ALL` dan satu `TAKE_ALL` (batas minimum berlaku untuk total). Diuji dengan `eth_simulateV1` (beli SPY 5.000 USDG dibagi 70/30: hasil persis sama dengan quote; minimum terlalu tinggi → `V4TooLittleReceived`).
 - **ETH:** tombol **USDG / ETH** di atas form memilih alat bayar (beli) atau hasil (jual). Dengan ETH, RETRA membandingkan pool token/ETH langsung dengan rute dua langkah **ETH → USDG → token** (dan sebaliknya saat jual), lalu memilih yang paling untung. Rute dua langkah tetap satu transaksi: `SWAP_EXACT_IN_SINGLE` dua kali, langkah kedua dengan `amountIn` 0 (memakai semua USDG hasil langkah pertama). Bayar dengan ETH tidak perlu approve: ETH ikut dikirim bersama transaksi, dan RETRA menyisakan 0,0001 ETH untuk gas. Diuji dengan `eth_simulateV1` (NVDA: beli langsung, beli lewat USDG, jual langsung, jual lewat USDG, dan minimum terlalu tinggi → `V4TooLittleReceived`).
+- **Cek harga wajar (Chainlink):** di bawah daftar rute, RETRA membandingkan harga rute terbaik dengan harga Chainlink untuk token itu (dibaca langsung dari feed di chain, `app/prices.js`). Hijau kalau normal, kuning kalau lebih buruk dari 3%, merah kalau lebih buruk dari 10% (dan tombol swap minta konfirmasi dulu). Kalau bursa AS tutup, harga Chainlink tidak bergerak, jadi pesannya hanya informasi. NFLX belum punya feed Chainlink di Robinhood Chain. Dengan ETH, nilai ETH diambil dari pool USDG/ETH terbaik.
+- **Jumlah pasti ("Get exactly"):** tombol **Pay / Get exactly** di atas kolom jumlah. "Get exactly" berarti pengguna menulis jumlah yang ingin **diterima** (misalnya tepat 1 AAPL), dan RETRA menghitung berapa yang harus dibayar (`quoteExactOutputSingle`). Transaksinya `SWAP_EXACT_OUT_SINGLE` (dua kali untuk rute lewat USDG, dari sisi hasil ke sisi bayar; langkah kedua dengan `amountOut` 0 = menutup semua utang USDG) → `SETTLE_ALL` (maksimum bayar) → `TAKE_ALL`. Router membatalkan swap kalau biayanya melewati maksimum atau pool tidak sanggup memberi jumlah pas. Bayar dengan ETH mengirim jumlah maksimum, lalu perintah `SWEEP` mengembalikan sisa ETH dalam transaksi yang sama. Approve token untuk jumlah maksimum itu.
 - **Your recent swaps:** riwayat swap USDG/ETH ↔ token saham dari wallet yang tersambung, dibaca dari Blockscout. Hanya token asli dari daftar RETRA yang dihitung, karena ada token palsu yang menyamar sebagai "USDG". Sisi ETH dibaca dari nilai transaksi (ETH keluar) dan internal transaction (ETH masuk).
 - **HP:** kalau browser tidak punya wallet, app menampilkan tombol "Open in OKX Wallet / MetaMask" (`assets/wallet-links.js`) yang membuka RETRA di browser bawaan aplikasi wallet.
 - Tombol **Swap on Uniswap** tetap ada sebagai alternatif: aplikasi Uniswap terbuka dengan token dan jumlah yang sudah terisi.
 - **Filter keamanan:** hanya pool **tanpa hook khusus** dan dengan **fee maksimal 1%** yang ditampilkan. Banyak pool di Robinhood Chain memasang fee 50–99% (jebakan) atau menjalankan kode hook yang belum diperiksa.
+- **Tes swap otomatis:** `node tools/swap-sim.mjs AAPL NVDA` membangun swap dengan kode yang sama seperti app (`app/swap-tx.js`) dan menjalankannya dengan `eth_simulateV1` di data chain asli, memakai alamat buatan yang diberi 2 ETH hanya di dalam simulasi (tidak ada uang sungguhan, tidak ada kunci). Setiap tes berjalan di blok simulasi sendiri: ETH → USDG, USDG → saham (biasa dan split), ETH → saham (langsung dan lewat USDG), saham → ETH/USDG, semua versi "Get exactly", plus dua tes yang harus gagal (minimum terlalu tinggi, maksimum terlalu rendah). GitHub Actions menjalankannya **setiap Senin** dan setiap kali kode swap atau daftar pool berubah (`.github/workflows/swap-tests.yml`); kalau ada yang gagal, GitHub mengirim email ke pemilik repo.
 - Daftar pool ada di `app/pools.json` dan dibuat oleh `node tools/discover-pools.mjs`, yang mencari event `Initialize` di PoolManager untuk setiap pasangan token/USDG, token/ETH, dan USDG/ETH, mengecek likuiditas, lalu mencoba quote. Pool ETH jumlahnya banyak dan sebagian besar hampir kosong, jadi hanya yang quote-nya mendekati pool terbaik yang disimpan (token/ETH: maks. 5 pool, minimal 50% dari yang terbaik; USDG/ETH: maks. 4 pool, minimal 95%). GitHub Actions menjalankannya otomatis **setiap Senin** (`.github/workflows/refresh-pools.yml`) dan hanya commit kalau ada pool yang bertambah atau hilang (`tools/pools-changed.mjs`), supaya kredit Netlify tidak terbuang. Bisa juga dijalankan manual dari tab Actions, atau di komputer (butuh `npm install` di `api/` dulu; sekitar 10–15 menit).
 
 ## Aplikasi MVP (Callouts Lite)
@@ -163,16 +169,24 @@ script.js        interaksi: jam sesi New York, contoh quote, callout terbaru, li
 serve.js         server statis kecil untuk preview lokal
 guide/           panduan pemula (wallet, jaringan, ETH/USDG, cara swap dengan USDG atau ETH, tambah token)
 terms/           syarat penggunaan, risiko, dan privasi
+security/        semua alamat kontrak, kekuasaan owner (dibaca live dari chain), cara mengecek sendiri
+robots.txt, sitemap.xml  untuk mesin pencari
 assets/logo.svg  logo dan favicon
 assets/og.png    gambar preview saat link dibagikan (sumbernya tools/og.html)
-assets/doc.css   style halaman guide/ dan terms/
+assets/doc.css   style halaman guide/, terms/ dan security/
+assets/manifest.webmanifest, icon-*.png  supaya bisa dipasang di HP
 assets/wallet-links.js  tombol "Open in OKX Wallet / MetaMask" untuk HP
-tools/           discover-pools.mjs (daftar pool), pools-changed.mjs, og.html
+tools/           discover-pools.mjs (daftar pool), pools-changed.mjs, swap-sim.mjs (tes swap), og.html, icon.html
 .github/workflows/refresh-pools.yml  update daftar pool otomatis setiap Senin
+.github/workflows/swap-tests.yml     tes swap otomatis setiap Senin dan setiap kode swap berubah
 app/index.html   aplikasi MVP: login wallet + posisi LP
 app/app.js       logika app (viem dari CDN, tanpa build step)
 app/app.css      style khusus app
 app/chain.js     Robinhood Chain + alamat kontrak Uniswap v4
+app/swap.js      tab Swap: quote, rute, cek harga wajar, swap, riwayat
+app/swap-tx.js   pembuat transaksi swap (exact input dan exact output)
+app/prices.js    harga Chainlink + nilai ETH (dipakai Swap, Portfolio, security/)
+app/portfolio.js tab Portfolio
 contracts/       smart contract (Hardhat): RetraProof.sol, pools/RetraSessionHook.sol, tes, skrip kunci dan deploy, AUDIT.md
 app/pools.js     tab Pools: sesi, aturan, harga, tambah/tarik modal, statistik LP
 app/lp-tx.js     matematika likuiditas + calldata PositionManager (diuji di fork mainnet)
