@@ -200,8 +200,13 @@ Link X dan Telegram yang kosong disembunyikan dari footer; link lain yang kosong
 
 ### Statistik pengunjung (gratis, tanpa cookie)
 
-1. Masuk ke dashboard Cloudflare → **Analytics & Logs → Web Analytics → Add a site**, isi `retrahub.netlify.app`, pilih cara pasang **manual (JS snippet)**.
-2. Salin nilai `token` dari snippet (32 karakter), tempel ke `analyticsToken` di `config.js`, lalu push.
+**Aktif sejak 7 Desember 2026**, lewat penghitung milik RETRA sendiri. Lihat hasilnya di **https://retrahub.netlify.app/stats/** (atau JSON: `GET https://retra-api.retra-api.workers.dev/stats?days=30`).
+
+- `assets/canonical.js` (dimuat di setiap halaman) mengirim satu `POST /hit` berisi path halaman, hanya di `retrahub.netlify.app`, dan dilewati kalau browser mengirim Do Not Track / Global Privacy Control.
+- Server (`api/`) mencatat jumlah kunjungan per hari per halaman. Pengunjung dihitung sekali sehari lewat SHA-256 dari (garam acak harian, IP, browser); garamnya dihapus saat harinya berakhir dan hash-nya setelah dua hari. Tidak ada cookie dan tidak ada IP yang disimpan. Bot, localhost, dan situs lain diabaikan.
+- Tabel D1: `page_views`, `daily_visitors`, `visitor_days`, `daily_salts` (lihat `api/schema.sql`).
+
+Alternatif (tidak dipakai): Cloudflare Web Analytics, dengan mengisi `analyticsToken` di `config.js` dengan token dari dashboard Cloudflare → **Web Analytics → Add a site**. Token itu tidak bisa dibuat lewat login `wrangler`, jadi harus lewat dashboard.
 
 ## Bahasa
 

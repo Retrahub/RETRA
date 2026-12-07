@@ -8,6 +8,12 @@
  *   GET  /me              (Bearer) → { address }
  *   GET  /callouts        ?limit=20&before=<id>&address=<0x…> → { items, next }
  *   POST /callouts        (Bearer) { tokenId, text } → callout
+ *   POST /hit             { p: "/app/" } page view from the website (navigator.sendBeacon) → 204
+ *   GET  /stats           ?days=30 → { days: [{ day, views, visitors }], pages: [{ path, views }], totals }
+ *
+ * Visitor counts keep no cookies and no IP addresses: a page view adds 1 to (day, page), and a visitor is counted
+ * once a day through a SHA-256 of (that day's random salt, IP, browser). Each salt is deleted when its day ends, so
+ * the hashes can't be linked to anyone or across days; hashes are deleted after two days.
  *
  * The server never holds funds or keys. It checks every callout against the chain:
  * the signed-in wallet must own the Uniswap v4 position and it must still hold liquidity.
@@ -357,6 +363,79 @@ async function postCallout(req, env, url) {
   return format(row);
 }
 
+/* ---------- visitor counts (cookie-free) ---------- */
+const PAGES = new Set(["/", "/app/", "/guide/", "/terms/", "/stats/"]);
+const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|node-fetch/i;
+const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+async function recordHit(req, env) {
+  const origin = req.headers.get("origin") || "";
+  const ua = req.headers.get("user-agent") || "";
+  // Only the live site counts (not localhost previews, other sites or bots).
+  if (!allowedOrigins(env).includes(origin) || /localhost|127\.0\.0\.1/.test(origin) || BOTS.test(ua)) return;
+  let body = {};
+  try {
+    body = JSON.parse(await req.text());
+  } catch {
+    return;
+  }
+  let path = String(body.p || "/").split(/[?#]/)[0].toLowerCase().replace(/^\/retra(?=\/|$)/, "") || "/";
+  if (!path.endsWith("/") && !path.includes(".")) path += "/";
+  if (path === "/index.html") path = "/";
+  if (!PAGES.has(path)) path = "/other/";
+
+  const t = now();
+  const day = utcDay(t);
+  const old = utcDay(t - 2 * 86400000);
+  // Today's salt (made once per day, deleted the day after).
+  let saltRow = await env.DB.prepare("SELECT salt FROM daily_salts WHERE day = ?").bind(day).first();
+  if (!saltRow) {
+    await env.DB.prepare("INSERT OR IGNORE INTO daily_salts (day, salt) VALUES (?, ?)").bind(day, randomHex(32)).run();
+    saltRow = await env.DB.prepare("SELECT salt FROM daily_salts WHERE day = ?").bind(day).first();
+  }
+  const ip = req.headers.get("cf-connecting-ip") || "";
+  const hash = await sha256(`${saltRow.salt}|${ip}|${ua}`);
+
+  const [, newVisitor] = await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO page_views (day, path, views) VALUES (?, ?, 1) ON CONFLICT(day, path) DO UPDATE SET views = views + 1"
+    ).bind(day, path),
+    env.DB.prepare("INSERT OR IGNORE INTO visitor_days (day, hash) VALUES (?, ?)").bind(day, hash),
+  ]);
+  const cleanup = [
+    env.DB.prepare("DELETE FROM daily_salts WHERE day < ?").bind(day),
+    env.DB.prepare("DELETE FROM visitor_days WHERE day < ?").bind(old),
+  ];
+  if (newVisitor.meta && newVisitor.meta.changes === 1) {
+    cleanup.push(
+      env.DB.prepare(
+        "INSERT INTO daily_visitors (day, visitors) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET visitors = visitors + 1"
+      ).bind(day)
+    );
+  }
+  await env.DB.batch(cleanup);
+}
+
+async function getStats(env, url) {
+  const days = Math.min(Math.max(parseInt(url.searchParams.get("days") || "30", 10) || 30, 1), 365);
+  const from = utcDay(now() - (days - 1) * 86400000);
+  const [views, visitors, pages] = await env.DB.batch([
+    env.DB.prepare("SELECT day, SUM(views) AS views FROM page_views WHERE day >= ? GROUP BY day").bind(from),
+    env.DB.prepare("SELECT day, visitors FROM daily_visitors WHERE day >= ?").bind(from),
+    env.DB.prepare("SELECT path, SUM(views) AS views FROM page_views WHERE day >= ? GROUP BY path ORDER BY views DESC").bind(from),
+  ]);
+  const byDay = new Map();
+  for (const r of views.results) byDay.set(r.day, { day: r.day, views: r.views, visitors: 0 });
+  for (const r of visitors.results) byDay.set(r.day, { ...(byDay.get(r.day) || { day: r.day, views: 0 }), visitors: r.visitors });
+  const list = [...byDay.values()].sort((a, b) => (a.day < b.day ? 1 : -1));
+  return {
+    since: from,
+    days: list,
+    pages: pages.results.map((r) => ({ path: r.path, views: r.views })),
+    totals: { views: list.reduce((s, d) => s + d.views, 0), visitorDays: list.reduce((s, d) => s + d.visitors, 0) },
+  };
+}
+
 /* ---------- router ---------- */
 export default {
   async fetch(req, env) {
@@ -374,6 +453,14 @@ export default {
       else if (route === "GET /me") out = { address: (await requireSession(req, env)).address };
       else if (route === "GET /callouts") out = await listCallouts(env, url);
       else if (route === "POST /callouts") out = await postCallout(req, env, url);
+      else if (route === "POST /hit") {
+        try {
+          await recordHit(req, env);
+        } catch (e) {
+          console.error("hit not recorded", e); // a lost page view must never show the visitor an error
+        }
+        return new Response(null, { status: 204, headers: cors });
+      } else if (route === "GET /stats") out = await getStats(env, url);
       else throw new HttpError(404, "not_found", "Not found.");
       return json(out, 200, cors);
     } catch (e) {

@@ -38,3 +38,26 @@ CREATE TABLE IF NOT EXISTS callouts (
   created_at        INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS callouts_address_time ON callouts (address, created_at);
+
+-- Visitor counts, cookie-free (POST /hit, GET /stats). No IP addresses are stored.
+CREATE TABLE IF NOT EXISTS page_views (
+  day   TEXT    NOT NULL,          -- YYYY-MM-DD (UTC)
+  path  TEXT    NOT NULL,          -- "/", "/app/", "/guide/", "/terms/", "/stats/" or "/other/"
+  views INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, path)
+);
+CREATE TABLE IF NOT EXISTS daily_visitors (
+  day      TEXT    PRIMARY KEY,
+  visitors INTEGER NOT NULL DEFAULT 0
+);
+-- One row per visitor per day: SHA-256 of (the day's random salt, IP, browser). Deleted after two days.
+CREATE TABLE IF NOT EXISTS visitor_days (
+  day  TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  PRIMARY KEY (day, hash)
+);
+-- Today's random salt only; older salts are deleted, so old hashes can't be recomputed.
+CREATE TABLE IF NOT EXISTS daily_salts (
+  day  TEXT PRIMARY KEY,
+  salt TEXT NOT NULL
+);

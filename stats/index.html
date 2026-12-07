@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Visitor stats · RETRA</title>
+  <meta name="description" content="How many people visit RETRA, counted without cookies or IP addresses." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="canonical" href="https://retrahub.netlify.app/stats/" />
+  <script src="../assets/canonical.js?v=2"></script>
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=7" />
+  <link rel="stylesheet" href="../assets/doc.css?v=1" />
+  <style>
+    .stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 8px 0 24px; }
+    .stat-tile { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .stat-tile strong { display: block; font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; }
+    .stat-tile span { color: var(--muted); font-size: 0.9rem; }
+    .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--swap); vertical-align: middle; min-width: 2px; }
+    @media (max-width: 640px) { .stat-tiles { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="nav doc-nav">
+    <div class="wrap nav__inner">
+      <a href="../" class="brand" aria-label="RETRA home">
+        <img src="../assets/logo.svg" alt="" width="28" height="28" />
+        <span>RETRA</span>
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../app/#swap"><i class="dot dot--swap"></i>Swap</a>
+        <a href="../guide/">Guide</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="../app/#swap" class="btn btn--primary btn--sm">Open Swap</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="wrap">
+        <p class="eyebrow">Stats</p>
+        <h1>Who visits RETRA, <em>counted fairly.</em></h1>
+        <p class="lead">Page views and daily visitors, counted by RETRA's own server without cookies or IP addresses (<a href="../terms/#privacy">how</a>). Counting started on 7 December 2026.</p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="seg-toggle" id="range" role="group" aria-label="Period">
+        <button type="button" data-days="7" aria-pressed="false">7 days</button>
+        <button type="button" data-days="30" class="is-active" aria-pressed="true">30 days</button>
+        <button type="button" data-days="90" aria-pressed="false">90 days</button>
+      </div>
+      <p class="mono muted" id="status" role="status" aria-live="polite">Loading…</p>
+      <div class="stat-tiles">
+        <div class="stat-tile"><strong id="tViews">—</strong><span>page views</span></div>
+        <div class="stat-tile"><strong id="tVisitors">—</strong><span>visitors (counted once a day)</span></div>
+        <div class="stat-tile"><strong id="tToday">—</strong><span>visitors today (UTC)</span></div>
+      </div>
+
+      <h2>Per day</h2>
+      <div class="doc-scroll"><table class="doc-table" id="perDay"></table></div>
+      <h2>Per page</h2>
+      <div class="doc-scroll"><table class="doc-table" id="perPage"></table></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__bottom mono">
+      <span>© 2026 RETRA · <a href="../">Home</a> · <a href="../guide/">Guide</a> · <a href="../terms/">Terms</a></span>
+      <span>Nothing here is financial advice.</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var API = "https://retra-api.retra-api.workers.dev";
+      var NAMES = { "/": "Home", "/app/": "App", "/guide/": "Guide", "/terms/": "Terms", "/stats/": "Stats", "/other/": "Other" };
+      var $ = function (s) { return document.querySelector(s); };
+      var fmt = function (n) { return Number(n || 0).toLocaleString("en-US"); };
+      function load(days) {
+        $("#status").textContent = "Loading…";
+        fetch(API + "/stats?days=" + days, { cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (s) {
+            var today = new Date().toISOString().slice(0, 10);
+            var t = s.days.filter(function (d) { return d.day === today; })[0];
+            $("#tViews").textContent = fmt(s.totals.views);
+            $("#tVisitors").textContent = fmt(s.totals.visitorDays);
+            $("#tToday").textContent = fmt(t ? t.visitors : 0);
+            var max = Math.max.apply(null, s.days.map(function (d) { return d.views; }).concat([1]));
+            $("#perDay").innerHTML = "<thead><tr><th>Day (UTC)</th><th>Views</th><th>Visitors</th><th></th></tr></thead><tbody>" +
+              (s.days.length ? s.days.map(function (d) {
+                return "<tr><td class='mono'>" + d.day + "</td><td class='mono'>" + fmt(d.views) + "</td><td class='mono'>" + fmt(d.visitors) +
+                  "</td><td><span class='bar' style='width:" + Math.round((d.views / max) * 160) + "px'></span></td></tr>";
+              }).join("") : "<tr><td colspan='4' class='muted'>No visits counted yet.</td></tr>") + "</tbody>";
+            $("#perPage").innerHTML = "<thead><tr><th>Page</th><th>Views</th></tr></thead><tbody>" +
+              (s.pages.length ? s.pages.map(function (p) {
+                return "<tr><td>" + (NAMES[p.path] || "Other") + " <span class='muted mono'>" + p.path.replace(/[<>&"']/g, "") + "</span></td><td class='mono'>" + fmt(p.views) + "</td></tr>";
+              }).join("") : "<tr><td colspan='2' class='muted'>No visits counted yet.</td></tr>") + "</tbody>";
+            $("#status").textContent = "Since " + s.since + " · updated " + new Date().toLocaleTimeString("en-US");
+          })
+          .catch(function () { $("#status").textContent = "The stats can't be loaded right now. Try again in a minute."; });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("#range button"), function (b) {
+        b.addEventListener("click", function () {
+          Array.prototype.forEach.call(document.querySelectorAll("#range button"), function (x) {
+            x.classList.toggle("is-active", x === b);
+            x.setAttribute("aria-pressed", String(x === b));
+          });
+          load(Number(b.dataset.days));
+        });
+      });
+      load(30);
+    })();
+  </script>
+</body>
+</html>
