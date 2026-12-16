@@ -289,7 +289,7 @@ describe("RetraProof", function () {
     assert.equal(await escrow(), 0n);
   });
 
-  // Known limitation from the December 2026 self-review (AUDIT.md): there is no commit-reveal step.
+  // Known limitation from the December 2026 self-review (NOTES.md): there is no commit-reveal step.
   it("known limitation: a second node can copy the first run from its event and still gets paid", async function () {
     const { id } = await create({ amount: USDG(100), claims: 3 });
     const rc = await (await proof.connect(nodeA).submitRun(id, RESULT, v(1, 1, 2))).wait();

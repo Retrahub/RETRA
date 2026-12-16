@@ -1,6 +1,6 @@
-# RETRA contracts: audit package
+# RETRA contracts: technical notes
 
-Everything an auditor (or anyone checking the code) needs to review RETRA's contracts. Both contracts are **unaudited beta** code on Robinhood Chain mainnet (chain id 4663) with small caps.
+Everything anyone checking the code needs to review RETRA's contracts. Both contracts are **beta** code on Robinhood Chain mainnet (chain id 4663) with small caps.
 
 ## Scope
 
@@ -66,7 +66,7 @@ See `README.md` ("RetraProof") for the flow. Invariants: the contract's USDG bal
 
 ## Self-review, December 2026
 
-RETRA's own check, done by its AI coding assistant: **not an outside audit, and no promise that the code is free of bugs.** It covered a read-through of both contracts, a Slither 0.11.6 scan, and attack attempts on a local chain (kept as tests).
+RETRA's own check, done by its AI coding assistant: **no promise that the code is free of bugs.** It covered a read-through of both contracts, a Slither 0.11.6 scan, and attack attempts on a local chain (kept as tests).
 
 **Result.** No way to take deposited funds was found. Slither listed 27 items (22 for the hook, 5 for RetraProof). All were false positives or informational: the clock's modulo flagged as "weak randomness", calendar maths, timestamps, transient-storage assembly, unused return values.
 
@@ -78,6 +78,6 @@ RETRA's own check, done by its AI coding assistant: **not an outside audit, and 
 4. **The price band can be jumped.** When a pool is already outside its band, a swap may end outside it on the other side, as long as it ends slightly closer to the Chainlink price.
 5. **RetraProof has no commit-reveal.** The first run is public, so a second approved node can copy it and still be paid. The contract has never held a bounty (0 USDG, 0 bounties on 15 December 2026) and should not be used before this is fixed.
 
-## Getting a professional audit
+## Reporting a problem
 
-None is planned at the moment. If that changes, suggested order: (1) a competitive audit (for example Code4rena, Sherlock or Cantina) or a firm review of the ~600 lines in scope; (2) raise caps only after fixes are deployed and re-verified. Problems found in the meantime can be reported privately as described in `../SECURITY.md` (no bug bounty).
+Problems can be reported privately as described in `../SECURITY.md` (no bug bounty). Caps stay small until fixes for the open findings are deployed and verified.

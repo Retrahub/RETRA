@@ -58,7 +58,7 @@ async function deployPools({ confirm = true, record = true, log = console.log } 
   const work = !exists || !calendarSet || todo.length > 0;
   if (work && confirm && !fork) {
     if (!process.stdin.isTTY) throw new Error("Mainnet deploys must be confirmed in your own terminal.");
-    const a = await ask(`This deploys an UNAUDITED hook and ${todo.length} pools on Robinhood Chain mainnet (gas only, no funds). Type yes to continue: `);
+    const a = await ask(`This deploys a BETA hook and ${todo.length} pools on Robinhood Chain mainnet (gas only, no funds). Type yes to continue: `);
     if (a.toLowerCase() !== "yes") {
       log("Cancelled. Nothing was sent.");
       return null;

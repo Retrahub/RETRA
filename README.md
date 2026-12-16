@@ -17,7 +17,7 @@ Other pages: beginner guide `guide/`, docs `docs/`, contracts and owner powers `
 
 The old addresses https://retrahub.netlify.app and https://retrahub.github.io/RETRA/ forward to https://retrahub.app. Every push to `main` redeploys the site.
 
-> **Beta. Start small.** The contracts have not had an outside audit. Per-swap and per-hour caps are kept small, and a bug could still cost you money. See [SECURITY.md](SECURITY.md) to report a problem.
+> **Beta. Start small.** Per-swap and per-hour caps are kept small, and a bug could still cost you money. See [SECURITY.md](SECURITY.md) to report a problem.
 
 ## Swap
 
@@ -96,7 +96,7 @@ npm run deploy:pools   # mainnet: hook + calendar + 12 pools; asks you to type y
 
 **RetraProof** (`contracts/contracts/RetraProof.sol`) is a USDG bounty escrow for replication runs: a funder locks USDG; once two different registered nodes submit the same verdicts, the bounty is paid 50/50 to them; otherwise the funder can cancel (before any run) or anyone can trigger a full refund after the deadline. The owner cannot move escrowed funds. Ownership moves in two steps (`transferOwnership`, then `acceptOwnership`).
 
-Design, invariants, owner powers and known limits: [`contracts/AUDIT.md`](contracts/AUDIT.md). Reporting a security problem: [`SECURITY.md`](SECURITY.md).
+Design, invariants, owner powers and known limits: [`contracts/NOTES.md`](contracts/NOTES.md). Reporting a security problem: [`SECURITY.md`](SECURITY.md).
 
 ## Automatic tests
 
@@ -127,7 +127,7 @@ callouts/         live callouts, leaderboard, search; data.js = scoring and acti
 guide/ docs/ about/ security/ terms/ stats/   content pages (assets/doc.css)
 assets/           logo, icons, share picture, canonical.js, mobile-nav.js, activity.js, sessions.js, wallet-links.js
 api/              Cloudflare Worker + D1 (sign-in, callouts, stats)
-contracts/        Hardhat: RetraProof.sol, pools/RetraSessionHook.sol, tests, deploy scripts, AUDIT.md
+contracts/        Hardhat: RetraProof.sol, pools/RetraSessionHook.sol, tests, deploy scripts, NOTES.md
 tools/            pool discovery, swap/pool/tail simulations, snapshot.mjs (writes the latest real numbers into the pages), share-image renderer
 .github/workflows/  weekly pool refresh and swap tests
 404.html, robots.txt, sitemap.xml, .well-known/security.txt

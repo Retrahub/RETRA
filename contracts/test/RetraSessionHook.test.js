@@ -433,7 +433,7 @@ describe("RetraSessionHook (RETRA Pools)", function () {
     });
   });
 
-  // Known limitations from the December 2026 self-review (AUDIT.md). These tests show what can happen today.
+  // Known limitations from the December 2026 self-review (NOTES.md). These tests show what can happen today.
   describe("known limitations (self-review)", function () {
     const sqrt = (x) => {
       let a = x;

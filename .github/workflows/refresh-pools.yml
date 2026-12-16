@@ -30,7 +30,7 @@ jobs:
 
       - name: Install viem (from api/)
         working-directory: api
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-fund
 
       - name: Find pools (reads public chain data only)
         run: node tools/discover-pools.mjs
