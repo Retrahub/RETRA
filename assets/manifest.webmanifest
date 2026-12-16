@@ -1,0 +1,21 @@
+{
+  "name": "RETRA · stock tokens on Robinhood Chain",
+  "short_name": "RETRA",
+  "description": "Swap stock tokens at the best live price, see your portfolio, and add liquidity to pools that keep market hours, on Robinhood Chain.",
+  "start_url": "../app/#swap",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f4f7f2",
+  "theme_color": "#d3e4d9",
+  "icons": [
+    { "src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Swap", "url": "../app/#swap", "icons": [{ "src": "icon-192.png?v=2", "sizes": "192x192" }] },
+    { "name": "Portfolio", "url": "../app/#portfolio", "icons": [{ "src": "icon-192.png?v=2", "sizes": "192x192" }] },
+    { "name": "Pools", "url": "../app/#pools", "icons": [{ "src": "icon-192.png?v=2", "sizes": "192x192" }] }
+  ]
+}

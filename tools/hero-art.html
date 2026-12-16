@@ -1,0 +1,297 @@
+<!doctype html>
+<!--
+  Source of assets/hero/*.webp: the clock and the three charms in the hero of the home page, modelled in three.js.
+  Build: node tools/hero-art.mjs (see there). 1 unit = 1 px of the 320 x 350 picture; it is rendered 4 times larger.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700&display=block" rel="stylesheet" />
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<style>body { margin: 0; background: #d9e8de; font: 600 20px "Hanken Grotesk"; } canvas, img { position: absolute; left: 0; top: 0; width: 640px; }</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+
+const W = 320, H = 350, SCALE = 4;
+const CLOCK = { x: 160, y: 92 };
+await document.fonts.load('600 20px "Hanken Grotesk"');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W * SCALE * 2, H * SCALE * 2, false); // twice the final size, scaled down for clean edges
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+// y points down in the picture and up in three.js
+const camera = new THREE.OrthographicCamera(0, W, 0, -H, -500, 500);
+camera.position.z = 100;
+
+/* ---------- a photo studio: light room, big softboxes, dark flags that give metal its contrast ---------- */
+function studio() {
+  const s = new THREE.Scene();
+  // the room: light above, dark below, so polished metal gets a clear top and bottom
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 64, 64), new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: "varying vec3 d; void main() { d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "varying vec3 d; void main() { float h = normalize(d).y; float v = mix(.07, .46, smoothstep(-.75, .12, h)); v = mix(v, .95, smoothstep(.1, .8, h)); gl_FragColor = vec4(v * .985, v, v * .985, 1.); }",
+  })));
+  const panel = (w, h, x, y, z, v) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    s.add(m);
+  };
+  panel(8, 4.5, -6.5, 6, 4, 7); // key softbox, top left
+  panel(4.5, 3, -3.6, 5.4, 9, 4); // front softbox: the soft window that shows in the enamel
+  panel(1.6, 10, 9.5, 0, 3, 5); // strip, right
+  panel(7, 1.2, 1, -8, 5, 2.2); // low strip, so the bottom edge is not lost
+  panel(2, 11, -8.5, -4, 3, 0.015); // dark flags
+  panel(8, 2, 6, 8, 1.5, 0.02);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  return pmrem.fromScene(s, 0.015).texture;
+}
+const env = studio();
+
+/* ---------- materials ---------- */
+const noise = (() => {
+  // concentric hairlines for the brushed ring (u runs around it, v across)
+  const c = document.createElement("canvas");
+  c.width = 8; c.height = 512;
+  const g = c.getContext("2d");
+  let r = 7;
+  for (let y = 0; y < 512; y++) {
+    r = (r * 16807) % 2147483647;
+    const v = 118 + (r % 60);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(0, y, 8, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+})();
+const steel = new THREE.MeshPhysicalMaterial({ color: "#dfe4e1", metalness: 1, roughness: 0.09 });
+const steelSoft = new THREE.MeshPhysicalMaterial({ color: "#c3cac6", metalness: 1, roughness: 0.3, bumpMap: noise, bumpScale: 0.35 });
+const enamel = (color, roughness = 0.34) => new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.9 });
+const WHITE = enamel("#fbfcf9", 0.5);
+const GREEN = enamel("#006b35");
+const BLACK = enamel("#0c120e");
+
+/* ---------- small modelling helpers ---------- */
+const mesh = (geo, mat) => {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+};
+// Rings turned on a lathe: each part is a list of [radius, height] points, so edges between parts stay sharp.
+function turned(parts) {
+  const g = new THREE.Group();
+  for (const [mat, pts, seg = 256] of parts) {
+    const m = mesh(new THREE.LatheGeometry(pts.map(([r, z]) => new THREE.Vector2(r, z)), seg), mat);
+    m.material = mat.clone();
+    m.material.side = THREE.DoubleSide;
+    m.rotation.x = Math.PI / 2;
+    g.add(m);
+  }
+  return g;
+}
+const arc = (cx, cz, r, from, to, n = 14) => Array.from({ length: n + 1 }, (_, i) => {
+  const a = from + ((to - from) * i) / n;
+  return [cx + r * Math.cos(a), cz + r * Math.sin(a)];
+});
+const solid = (shape, depth, bevel, mat, curve = 48) =>
+  mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelOffset: -bevel, bevelSegments: 5, curveSegments: curve }), mat);
+function rounded(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+  s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+  s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  return s;
+}
+// An oval chain link. turn 0 = seen from the front, PI/2 = from the side.
+function link(x, y, turn, tilt = 0, w = 5.2, h = 8.4, t = 1.35) {
+  class Oval extends THREE.Curve {
+    getPoint(u, v = new THREE.Vector3()) {
+      const a = u * Math.PI * 2, k = h - w;
+      return v.set(Math.cos(a) * w, Math.sin(a) * w + Math.sign(Math.sin(a)) * k * Math.min(1, Math.abs(Math.sin(a)) * 4), 0);
+    }
+  }
+  const m = mesh(new THREE.TubeGeometry(new Oval(), 120, t, 18, true), steel);
+  m.rotation.set(0, turn, 0);
+  const g = new THREE.Group();
+  g.add(m);
+  g.position.set(x, -y, 0);
+  g.rotation.z = tilt;
+  return g;
+}
+
+/* ---------- the clock ---------- */
+function dialTexture() {
+  const c = document.createElement("canvas"), S = 2400;
+  c.width = c.height = S;
+  const g = c.getContext("2d"), u = S / 2 / 66; // the dial has radius 66
+  g.fillStyle = "#f5f6f2"; g.fillRect(0, 0, S, S);
+  g.translate(S / 2, S / 2);
+  g.strokeStyle = g.fillStyle = "#141a16";
+  for (let i = 0; i < 60; i++) {
+    g.save(); g.rotate((i * Math.PI) / 30);
+    const five = i % 5 === 0, quarter = i % 15 === 0;
+    const w = quarter ? 4.4 : five ? 3 : 0.75, len = quarter ? 14 : five ? 11 : 4;
+    g.fillRect((-w / 2) * u, -61.5 * u, w * u, len * u);
+    g.restore();
+  }
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#5d6a62"; g.font = `600 ${5.4 * u}px "Hanken Grotesk"`;
+  g.letterSpacing = `${0.9 * u}px`;
+  g.fillText("NEW YORK", 0.45 * u, 25 * u);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 16;
+  return t;
+}
+function clock() {
+  const g = new THREE.Group();
+  const dial = mesh(new THREE.CircleGeometry(66.5, 200), new THREE.MeshPhysicalMaterial({ map: dialTexture(), roughness: 0.65, envMapIntensity: 0.55 }));
+  g.add(dial);
+  g.add(turned([
+    [steelSoft, [[66, 0], [67.8, 6.4]]],
+    [steel, arc(68.5, 6.4, 0.75, Math.PI, 0.2)],
+    [steel, arc(75, 1.2, 6.6, Math.PI * 0.86, -0.12, 40)],
+    [steel, arc(79.4, -0.6, 1.9, 1.3, -Math.PI / 2)],
+  ]));
+  g.position.set(CLOCK.x, -CLOCK.y, 20);
+  // three eyes on the case that carry the charms
+  const out = new THREE.Group();
+  for (const a of [-66, 0, 66]) {
+    const r = (a * Math.PI) / 180;
+    const eye = mesh(new THREE.TorusGeometry(4.2, 1.5, 20, 60), steel);
+    eye.position.set(CLOCK.x + Math.sin(r) * 83.2, -(CLOCK.y + Math.cos(r) * 83.2), 10);
+    eye.rotation.y = a === 0 ? 1.25 : a > 0 ? -1.1 : 1.1;
+    out.add(eye);
+  }
+  out.add(g);
+  return out;
+}
+
+/* ---------- the charms ---------- */
+function coinBody(r, face, rimMat = steel) {
+  return turned([
+    [face, Array.from({ length: 25 }, (_, i) => [((r - 4.2) * i) / 24, 3.4 - 2.2 * (i / 24) ** 2])],
+    [rimMat, [[r - 4.2, 1], [r - 3.8, 3.6]]],
+    [rimMat, arc(r - 2.3, 2.6, 2, Math.PI * 0.8, 0)],
+    [rimMat, [[r - 0.3, 2.6], [r - 0.3, -3]]],
+  ]);
+}
+function bail(r) {
+  const b = mesh(new THREE.TorusGeometry(4.4, 1.5, 20, 60), steel);
+  b.position.set(0, r + 3, 0);
+  b.rotation.y = 0.35;
+  return b;
+}
+function logoCoin(svg) {
+  const g = new THREE.Group(), r = 51;
+  g.add(coinBody(r, WHITE), bail(r));
+  const k = 84 / 888;
+  const art = new THREE.Group();
+  for (const p of new SVGLoader().parse(svg).paths)
+    for (const s of SVGLoader.createShapes(p)) {
+      const geo = new THREE.ExtrudeGeometry(s, { depth: 12, bevelEnabled: true, bevelSize: 2.6, bevelThickness: 5, bevelOffset: -2.2, bevelSegments: 6, curveSegments: 64 });
+      geo.translate(-474, -271, 0);
+      const m = mesh(geo, GREEN.clone());
+      m.material.side = THREE.DoubleSide;
+      art.add(m);
+    }
+  art.scale.set(k, -k, 0.1);
+  art.position.z = 3;
+  g.add(art);
+  return g;
+}
+function priceTag() {
+  // a pressed steel plate with black enamel and three days of prices
+  const g = new THREE.Group();
+  const edge = solid(rounded(48, 72, 12), 4, 1.7, steel);
+  edge.position.z = -2;
+  const lip = solid(rounded(41.6, 65.6, 9.4), 0.6, 0.3, BLACK);
+  lip.position.z = 3.4;
+  g.add(edge, lip, bail(36));
+  for (const [x, lo, hi, a, b, up] of [[-11.5, -24, 2, -18, -5, 1], [0, -13, 17, -7, 9, 1], [11.5, -1, 25, 7, 18, 0]]) {
+    const wick = solid(rounded(1.5, hi - lo, 0.7), 0.8, 0.35, steel);
+    wick.position.set(x, (lo + hi) / 2 - 0.5, 4);
+    const body = solid(rounded(7, b - a, 0.9), 1.5, 0.5, up ? enamel("#1d9a5b", 0.3) : enamel("#eef2ec", 0.4));
+    body.position.set(x, (a + b) / 2 - 0.5, 4.1);
+    g.add(wick, body);
+  }
+  return g;
+}
+function seal() {
+  // a struck seal: fluted edge, sunk green enamel, the check left standing in steel
+  const g = new THREE.Group(), n = 48, r = 31;
+  const s = new THREE.Shape();
+  for (let i = 0; i < n * 16; i++) {
+    const a = (i / (n * 16)) * Math.PI * 2, q = r + 0.5 * Math.cos(a * n);
+    i ? s.lineTo(Math.cos(a) * q, Math.sin(a) * q) : s.moveTo(q, 0);
+  }
+  s.closePath();
+  const body = solid(s, 5, 0.45, steel);
+  body.position.z = -2.6;
+  g.add(body, bail(r));
+  g.add(turned([
+    [steel, [[27.2, 2.7], [26.2, 4.2]]],
+    [steel, arc(25.2, 3.6, 1.2, 0.5, Math.PI)],
+    [enamel("#0a6a3a"), Array.from({ length: 17 }, (_, i) => [(24 * i) / 16, 4.2 - 1.2 * (i / 16) ** 2])],
+  ]));
+  const c = new THREE.Shape();
+  [[-13, 0.2], [-9.6, 3.6], [-3.6, -2.4], [9.8, 11], [13.2, 7.6], [-3.6, -9.2]].forEach(([x, y], i) => (i ? c.lineTo(x, y - 0.8) : c.moveTo(x, y - 0.8)));
+  const check = solid(c, 0.9, 1.5, steel);
+  check.position.z = 4.2;
+  g.add(check);
+  return g;
+}
+
+function hang(charm, x, y, { turn = 0, pitch = 0, tilt = 0 }, links) {
+  const g = new THREE.Group();
+  charm.position.set(x, -y, 0);
+  charm.rotation.set(pitch, turn, tilt, "ZXY");
+  g.add(charm, ...links.map((l) => link(...l)));
+  return g;
+}
+
+/* ---------- render each layer on its own, so the charms can swing in the page ---------- */
+const svg = await (await fetch("/logo.svg")).text();
+const layers = {
+  clock: clock(),
+  tag: hang(priceTag(), 84, 202, { turn: 0.26, pitch: -0.1, tilt: 0.03 }, [[84, 135.5, 0.3], [84, 148, 1.25], [84, 159.5, 0.25]]),
+  coin: hang(logoCoin(svg), 160, 270, { turn: -0.12, pitch: -0.08 }, [[160, 185, 0.2], [160, 197.5, 1.2], [160, 209.5, 0.25]]),
+  seal: hang(seal(), 236, 196, { turn: -0.26, pitch: -0.1, tilt: -0.03 }, [[236, 135.5, -0.3], [236, 148, -1.25], [236, 158.5, -0.25]]),
+};
+for (const [name, object] of Object.entries(layers)) {
+  const scene = new THREE.Scene();
+  scene.environment = env;
+  const sun = new THREE.DirectionalLight("#fffdf6", 2.1);
+  sun.position.set(W / 2 - 130, -H / 2 + 190, 260);
+  sun.target.position.set(W / 2, -H / 2, 0);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  Object.assign(sun.shadow.camera, { left: -220, right: 220, top: 220, bottom: -220, near: 1, far: 900 });
+  sun.shadow.radius = 5;
+  sun.shadow.normalBias = 0.25;
+  scene.add(sun, sun.target, object);
+  renderer.render(scene, camera);
+  const out = document.createElement("canvas");
+  out.width = W * SCALE; out.height = H * SCALE;
+  const g = out.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(renderer.domElement, 0, 0, out.width, out.height);
+  document.body.append(out);
+  const blob = await new Promise((r) => out.toBlob(r, "image/webp", 0.9));
+  await fetch(`/save/${name}.webp`, { method: "POST", body: blob });
+}
+await fetch("/done", { method: "POST" });
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page not found · RETRA</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#d3e4d9" />
+  <!-- Shown for any address that doesn't exist, at any depth, so every link here starts with "/". -->
+  <script>
+    // GitHub Pages serves a copy under /RETRA/: send its visitors to the same page on the main address.
+    if (location.hostname === "retrahub.github.io") location.replace("https://retrahub.app" + (location.pathname.replace(/^\/RETRA(?=\/|$)/i, "") || "/") + location.search + location.hash);
+  </script>
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=14" />
+  <style>
+    .lost { display: grid; align-content: center; min-height: calc(100vh - 62px - 120px); padding-block: 48px 80px; }
+    .lost h1 { max-width: 14ch; font-size: clamp(2.6rem, 7vw, 5rem); }
+    .lost > p { max-width: 34rem; margin-top: 20px; color: var(--muted); font-size: 1.1875rem; }
+    .lost__go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .lost ul { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 40px 0 0; padding: 24px 0 0; border-top: 1px solid var(--line); list-style: none; }
+    .lost li a { color: var(--swap); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a href="/" class="brand" aria-label="RETRA home"><img src="/assets/logo.svg?v=2" alt="" width="58" height="32" /><span>RETRA</span></a>
+      <div class="nav__cta" style="margin-left:auto"><a href="/app/#swap" class="btn btn--primary btn--sm">Open app</a></div>
+    </div>
+  </header>
+  <main class="wrap lost">
+    <h1>This page is closed. <em>The pools aren't.</em></h1>
+    <p>There is nothing at this address. The link may be old, or it may have a typo. If someone sent it to you, check that the site is really <strong>retrahub.app</strong>.</p>
+    <div class="lost__go"><a class="btn btn--primary" href="/">Go to the home page</a><a class="btn btn--ghost" href="/app/#swap">Open Swap</a></div>
+    <ul>
+      <li><a href="/guide/">Start here</a></li><li><a href="/app/#pools">Pools</a></li><li><a href="/callouts/">Callouts</a></li><li><a href="/callouts/#leaderboard">Leaderboard</a></li><li><a href="/security/">Security</a></li><li><a href="/docs/">Docs</a></li><li><a href="/about/">About &amp; contact</a></li>
+    </ul>
+  </main>
+</body>
+</html>

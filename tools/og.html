@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Source of assets/og-2.jpg, the picture shown when a RETRA link is shared (X, Telegram, WhatsApp).
+  Rebuild after editing: node tools/share-images.mjs, then give the picture a new name (og-3.jpg, …) in every index.html: WhatsApp can fail on image links with a ?.
+  A JPEG, so it stays well under the 300 KB WhatsApp accepts for a preview.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { position: relative; padding: 56px 64px; background: linear-gradient(to bottom, #cfe2d6, #f4f7f2 92%); color: #0d1510; font-family: "Hanken Grotesk", system-ui, sans-serif; }
+  .brand { display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 36px; letter-spacing: 0.02em; }
+  h1 { margin-top: 74px; font-size: 92px; font-weight: 500; line-height: 1.0; letter-spacing: -0.045em; }
+  h1 span { display: block; padding-bottom: .12em; background: linear-gradient(90deg, #0a4527 8%, #17894f 62%, #25a163 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p { margin-top: 14px; max-width: 620px; color: #3f4d44; font-size: 31px; line-height: 1.35; letter-spacing: -0.01em; }
+  .foot { position: absolute; left: 64px; bottom: 50px; display: flex; gap: 12px; align-items: center; font: 500 21px "Geist Mono", monospace; }
+  .foot b { padding: 11px 18px; border-radius: 999px; background: #0d1510; color: #f4f7f2; font-weight: 500; }
+  .foot span { margin-left: 10px; color: #56645b; }
+  .art { position: absolute; right: 30px; top: 46px; width: 470px; height: 514px; filter: drop-shadow(0 18px 18px rgba(10, 50, 28, .22)); }
+  .art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <svg width="112" height="61" viewBox="30 28 888 486" fill="#17894f">
+      <path d="M894 239C904.7 209.5 907.3 197.8 907.3 183.3C907.3 88.5 796.7 37.4 638.1 37.4C353.1 37.4 39.1 205.8 39.1 338.5C39.1 446.6 167.6 504.1 344.2 504.1C540.1 504.1 728.2 416.5 797 350C698 407.9 544.6 473.8 324 473.8C194.3 473.8 82.4 405.3 82.4 340.3C82.4 202.9 369.4 66.2 636.7 66.2C780.9 66.2 867.5 133.7 867.5 188.3C867.5 203 866 216.5 863 229L894 239Z"/>
+      <path d="M204 381L345.9 173.6C362.5 149.4 388 136.9 423.3 136.9L595.8 136.9C669.5 137 703.3 155.1 703.3 186.9C703.3 233.4 649.5 266.6 583 279C629 307.8 631.8 368.2 705 373C668.1 391.6 619.9 400 602.9 400C524.3 400 522.2 352.2 424 287C426.7 271.5 441.3 267.2 461 266.7C531 262.7 569.8 233.4 569.8 209.3C569.8 192.2 550.3 184 519.3 184L467 184L340 381L204 381Z"/>
+      <path d="M812.7 183.7C831.5 246.9 822.9 246.4 894.9 266.5C822.9 286.6 831.5 286.1 812.7 352C793.9 286.1 802.5 286.6 730.5 266.5C802.5 246.4 793.9 246.9 812.7 183.7Z"/>
+    </svg>RETRA
+  </div>
+  <h1>Stock pools on<span>New York time.</span></h1>
+  <p>Trade AAPL, NVDA and TSLA tokens. See callouts with a real position behind them.</p>
+  <div class="foot"><b>retrahub.app</b><span>on Robinhood Chain</span></div>
+  <div class="art">
+    <img src="../assets/hero/tag.webp" alt="" /><img src="../assets/hero/seal.webp" alt="" /><img src="../assets/hero/coin.webp" alt="" /><img src="../assets/hero/clock.webp" alt="" />
+    <svg viewBox="0 0 320 350"><g fill="#141a16"><path transform="rotate(300 160 92)" d="M157 102.5l.6-46h4.8l.6 46z" /><path transform="rotate(60 160 92)" d="M157.9 103.5l.5-67h3.2l.5 67z" /></g><circle cx="160" cy="92" r="3.4" fill="#17894f" /></svg>
+  </div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# Weekly (and on every change to the swap or Pools code or the pool lists): simulate RETRA's swaps (tools/swap-sim.mjs)
+# and the RETRA Pools: add ±10% liquidity, swap through it, withdraw (tools/pools-sim.mjs), and Tail: copy a position (tools/tail-sim.mjs), on Robinhood Chain
+# mainnet state. No wallet, no key and no money: a made-up address gets test ETH
+# only inside the simulation. If a swap or a Pools check would fail, this run fails and GitHub emails the repo owner.
+# Can also be started by hand from the repo's Actions tab.
+name: Swap and Pools tests
+
+on:
+  schedule:
+    - cron: "41 4 * * 1" # every Monday 04:41 UTC, after the pool list refresh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - app/swap-tx.js
+      - app/pools.json
+      - tools/swap-sim.mjs
+      - app/lp-tx.js
+      - app/retra-pools.json
+      - tools/pools-sim.mjs
+      - app/tail-math.js
+      - tools/tail-sim.mjs
+      - .github/workflows/swap-tests.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swap-tests
+  cancel-in-progress: true
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Install viem (from api/)
+        working-directory: api
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Simulate swaps (reads public chain data only)
+        run: node tools/swap-sim.mjs AAPL NVDA TSLA SPY
+
+      # Runs even when a swap check failed, so one email shows both results.
+      - name: Simulate RETRA Pools (reads public chain data only)
+        if: ${{ !cancelled() }}
+        run: node tools/pools-sim.mjs
+
+      - name: Simulate Tail (reads public chain data only)
+        if: ${{ !cancelled() }}
+        run: node tools/tail-sim.mjs

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RETRA · Stock pools on New York time</title>
+  <meta name="description" content="Tokenized stocks on Robinhood Chain: pools whose fee follows New York market hours, and callouts tied to a real on-chain position." />
+  <meta name="theme-color" content="#d3e4d9" />
+  <link rel="canonical" href="https://retrahub.app/" />
+  <script src="assets/canonical.js?v=6"></script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="RETRA" />
+  <meta property="og:url" content="https://retrahub.app/" />
+  <meta property="og:title" content="RETRA · Stock pools on New York time" />
+  <meta property="og:description" content="Pools whose fee follows New York market hours, and callouts tied to a real on-chain position. Swap AAPL, NVDA and TSLA from your own wallet." />
+  <meta property="og:image" content="https://retrahub.app/assets/og-3.jpg" />
+  <meta property="og:image:secure_url" content="https://retrahub.app/assets/og-3.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="RETRA: stock pools on New York time, callouts with a real position" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RETRA · Stock pools on New York time" />
+  <meta name="twitter:description" content="Pools whose fee follows New York market hours, and callouts tied to a real on-chain position." />
+  <meta name="twitter:image" content="https://retrahub.app/assets/og-3.jpg" />
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png?v=2" />
+  <link rel="manifest" href="assets/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"Organization","@id":"https://retrahub.app/#org","name":"RETRA","url":"https://retrahub.app/","logo":"https://retrahub.app/assets/icon-512.png?v=2","sameAs":["https://github.com/Retrahub/RETRA"]},
+    {"@type":"WebSite","@id":"https://retrahub.app/#site","name":"RETRA","url":"https://retrahub.app/","inLanguage":"en","publisher":{"@id":"https://retrahub.app/#org"}},
+    {"@type":"WebApplication","name":"RETRA","url":"https://retrahub.app/app/","applicationCategory":"FinanceApplication","operatingSystem":"Any browser with a crypto wallet","softwareVersion":"0.5 beta","description":"Swap tokenized stocks on Robinhood Chain, add liquidity to pools whose fee follows New York market hours, and post callouts tied to a real on-chain position.","image":"https://retrahub.app/assets/og.png","publisher":{"@id":"https://retrahub.app/#org"}}
+  ]}
+  </script>
+  <!-- The home page has its own stylesheet; the other pages use styles.css. Bump ?v= on every release. -->
+  <link rel="stylesheet" href="assets/home.css?v=5" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- assets/logo.svg; #r is only the letter, for small sizes -->
+    <symbol id="mark" viewBox="30 28 888 486"><path fill="currentColor" d="M894 239C904.7 209.5 907.3 197.8 907.3 183.3C907.3 88.5 796.7 37.4 638.1 37.4C353.1 37.4 39.1 205.8 39.1 338.5C39.1 446.6 167.6 504.1 344.2 504.1C540.1 504.1 728.2 416.5 797 350C698 407.9 544.6 473.8 324 473.8C194.3 473.8 82.4 405.3 82.4 340.3C82.4 202.9 369.4 66.2 636.7 66.2C780.9 66.2 867.5 133.7 867.5 188.3C867.5 203 866 216.5 863 229L894 239Z"/><path fill="currentColor" d="M204 381L345.9 173.6C362.5 149.4 388 136.9 423.3 136.9L595.8 136.9C669.5 137 703.3 155.1 703.3 186.9C703.3 233.4 649.5 266.6 583 279C629 307.8 631.8 368.2 705 373C668.1 391.6 619.9 400 602.9 400C524.3 400 522.2 352.2 424 287C426.7 271.5 441.3 267.2 461 266.7C531 262.7 569.8 233.4 569.8 209.3C569.8 192.2 550.3 184 519.3 184L467 184L340 381L204 381Z"/><path fill="currentColor" d="M812.7 183.7C831.5 246.9 822.9 246.4 894.9 266.5C822.9 286.6 831.5 286.1 812.7 352C793.9 286.1 802.5 286.6 730.5 266.5C802.5 246.4 793.9 246.9 812.7 183.7Z"/></symbol>
+    <symbol id="r" viewBox="184 117 541 303"><path fill="currentColor" d="M204 381L345.9 173.6C362.5 149.4 388 136.9 423.3 136.9L595.8 136.9C669.5 137 703.3 155.1 703.3 186.9C703.3 233.4 649.5 266.6 583 279C629 307.8 631.8 368.2 705 373C668.1 391.6 619.9 400 602.9 400C524.3 400 522.2 352.2 424 287C426.7 271.5 441.3 267.2 461 266.7C531 262.7 569.8 233.4 569.8 209.3C569.8 192.2 550.3 184 519.3 184L467 184L340 381L204 381Z"/></symbol>
+    <symbol id="xlogo" viewBox="0 0 24 24"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></symbol>
+  </svg>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a href="#top" class="brand" aria-label="RETRA home"><svg width="58" height="32" aria-hidden="true"><use href="#mark" /></svg><span>RETRA</span></a>
+      <a class="beta-badge" href="security/#risks" title="RETRA is new software. Start small.">Beta</a>
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="guide/">Start here</a>
+        <a href="app/#pools">Pools</a>
+        <a href="app/#swap">Swap</a>
+        <a href="callouts/">Callouts</a>
+        <a href="callouts/#leaderboard">Leaderboard</a>
+        <a href="security/">Security</a>
+        <a href="docs/">Docs</a>
+        <div class="nav-more">
+          <button type="button" class="nav-more__btn" aria-expanded="false" aria-controls="navMore">More</button>
+          <div class="nav-more__menu" id="navMore">
+            <a href="about/">About &amp; contact</a>
+            <a href="docs/#roadmap">Roadmap</a>
+            <a href="docs/#changelog">Changelog</a>
+          </div>
+        </div>
+        <a href="https://github.com/Retrahub/RETRA" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-x" data-x aria-label="RETRA on X"><svg width="15" height="15" aria-hidden="true"><use href="#xlogo" /></svg><span class="nav-x__label">X (Twitter)</span><span class="nav-x__soon">soon</span></a>
+      </nav>
+      <a href="app/#swap" data-link="swap" class="btn btn--dark btn--sm">Open app</a>
+      <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="wrap">
+        <!-- A clock on New York time, carrying a price plate, the RETRA coin and a seal. Rendered from tools/hero-art.html; the hands are live -->
+        <div class="charm" aria-hidden="true">
+          <i class="charm__shadow"></i>
+          <div class="charm__body">
+            <img class="swing swing--a" src="assets/hero/tag.webp?v=1" width="1280" height="1400" alt="" />
+            <img class="swing swing--c" src="assets/hero/seal.webp?v=1" width="1280" height="1400" alt="" />
+            <img class="swing swing--b" src="assets/hero/coin.webp?v=1" width="1280" height="1400" alt="" />
+            <img src="assets/hero/clock.webp?v=1" width="1280" height="1400" alt="" />
+            <svg viewBox="0 0 320 350">
+              <text id="charmTime" x="160" y="131" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#0e7040" letter-spacing=".3">9:30 AM</text>
+              <g id="charmHour" fill="#141a16" transform="rotate(285 160 92)"><path d="M157 102.5l.6-46h4.8l.6 46z" /></g>
+              <g id="charmMin" fill="#141a16" transform="rotate(180 160 92)"><path d="M157.9 103.5l.5-67h3.2l.5 67z" /></g>
+              <g class="charm__sec" id="charmSec" fill="#17894f"><path d="M159.5 108l.15-73h.7l.15 73z" /><circle cx="160" cy="92" r="3.4" /></g>
+              <circle cx="160" cy="92" r="1.1" fill="#e6ebe7" />
+            </svg>
+          </div>
+        </div>
+        <h1>Stock pools on <span class="grad">New York time.</span></h1>
+        <p class="hero__lead">Trade tokenized stocks like AAPL and NVDA. Pools charge 0.05% while the exchange is open and up to 1% while it is closed.</p>
+        <div class="actions">
+          <a href="app/#swap" data-link="swap" class="btn btn--dark btn--glow">Swap now</a>
+          <a href="#hours" class="btn btn--line">See how it works</a>
+        </div>
+        <div class="cabar" data-ca>
+          <span class="cabar__k">$RETRA contract</span>
+          <span class="cabar__v mono" data-ca-value>Not launched. No sale, no presale.</span>
+        </div>
+        <p class="hero__note">Beta. <a href="security/#risks">Start small</a>.</p>
+        <!-- Real numbers. The ones in the page come from tools/snapshot.mjs; assets/activity.js replaces them with live ones -->
+        <div class="facts" id="facts">
+          <dl>
+            <div id="factPools"><dt>Pools live</dt><dd>12</dd></div>
+            <div id="factVolume" hidden><dt>Swapped in RETRA pools</dt><dd data-snap="volume">0 USDG</dd></div>
+            <div><dt>Open positions</dt><dd data-snap="positions">3</dd></div>
+            <div><dt>Callouts</dt><dd data-snap="callouts">1</dd></div>
+            <div><dt>Callers</dt><dd data-snap="callers">1</dd></div>
+          </dl>
+          <p class="mono"><span id="factsNote">Checked on <span data-snap="date">15 December 2026</span></span> · <a href="callouts/">See the proof</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOURS: the hook, live ============ -->
+    <section class="hours" id="hours">
+      <div class="wrap">
+        <h2 class="big">A stock market,<br />hour by hour.</h2>
+        <p class="lead">The New York exchange opens and closes. RETRA pools never do. Instead, their fee, limits and price band change with the time of day.</p>
+        <p class="hours__hint">Drag across the day</p>
+        <section class="win hookcard" aria-labelledby="hkWhen">
+          <header class="win__bar mono"><i></i><i></i><i></i><span id="hkWhen">What the pools charge, hour by hour</span><span class="win__right" id="hkClock">New York time</span></header>
+          <div class="win__body">
+            <div class="win__tree mono" aria-label="The 12 RETRA pools">
+              <b>12 pools</b>
+              <ul><li>AAPL</li><li>NVDA</li><li>TSLA</li><li>SPY</li><li>QQQ</li><li>MSFT</li><li>GOOGL</li><li>AMZN</li><li>META</li><li>PLTR</li><li>AMD</li><li>COIN</li></ul>
+              <span>each with USDG</span>
+            </div>
+            <div class="win__main">
+              <div id="hkTimeline">
+                <!-- Shown until assets/sessions.js draws the timeline, and when JavaScript is off -->
+                <ul class="daylist">
+                  <li><b>0.50%</b> Overnight, 20:00–04:00</li>
+                  <li><b>0.30%</b> Pre-market, 04:00–09:30</li>
+                  <li><b>0.05%</b> Regular hours, 09:30–16:00</li>
+                  <li><b>0.30%</b> After-hours, 16:00–20:00</li>
+                  <li><b>1.00%</b> Weekends and holidays</li>
+                </ul>
+              </div>
+            </div>
+            <div class="win__side">
+              <div aria-live="polite">
+                <strong id="hkSession">The fee follows the exchange</strong>
+                <p id="hkText">Lowest while New York is open, highest on weekends and holidays.</p>
+              </div>
+              <dl class="mono">
+                <div><dt>Pool fee</dt><dd class="g" id="hkFee">0.05–1%</dd></div>
+                <div><dt>Largest swap</dt><dd id="hkCap">10–50 USDG</dd></div>
+                <div><dt>Price band</dt><dd id="hkBand">±2–5%</dd></div>
+              </dl>
+            </div>
+          </div>
+          <footer class="win__foot mono">
+            <span id="hkSource">The beta rules. The owner can change them within limits.</span>
+            <button type="button" id="hkBack" hidden>Back to now</button>
+          </footer>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ STEP 1: POOLS ============ -->
+    <section class="step" id="pools">
+      <div class="wrap split">
+        <div>
+          <p class="step__n">Step 1: Check the hour</p>
+          <h2>The pool knows what time it is in New York.</h2>
+          <p class="lead lead--sm">Twelve stock pools on Uniswap v4. Thin hours cost more, so the people who provide the liquidity are paid for the extra risk.</p>
+          <a class="btn btn--line" href="app/#pools">Open Pools</a>
+        </div>
+        <div class="card reveal">
+          <p class="card__k mono">Before every swap, the contract asks</p>
+          <ol class="asks">
+            <li><strong>What time is it?</strong><span>It holds the exchange calendar, holidays included.</span></li>
+            <li><strong>What does it cost?</strong><span>From 0.05% in regular hours to 1% when closed.</span></li>
+            <li><strong>Is it too big?</strong><span>Each swap and each hour has a limit.</span></li>
+            <li><strong>Is the price fair?</strong><span>Too far from Chainlink, and the swap is refused.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 2: SWAP ============ -->
+    <section class="step alt" id="swap">
+      <div class="wrap split">
+        <div>
+          <p class="step__n">Step 2: Swap</p>
+          <h2>From quote to best pool.</h2>
+          <p class="lead lead--sm">Many stock-token pools on this chain are traps that charge 50–99%. RETRA hides them and compares the rest live.</p>
+          <a class="btn btn--line" href="app/#swap" data-link="swap">Open Swap</a>
+        </div>
+        <div>
+          <p class="say">“Swap 20 USDG to AAPL.”</p>
+          <div class="card reveal">
+            <p class="card__k mono">What RETRA does with it</p>
+            <ul class="ticks mono">
+              <li>Hide pools with trap fees</li>
+              <li>Compare every remaining pool</li>
+              <li>Check the price against Chainlink</li>
+              <li>Show the least you can receive</li>
+              <li>Wait for your signature</li>
+            </ul>
+            <p class="chips mono"><span>13 stock tokens</span><span>USDG or ETH</span><span>no RETRA fee</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 3: CALLOUTS ============ -->
+    <section class="step" id="callouts">
+      <div class="wrap split">
+        <div>
+          <p class="step__n">Step 3: Call it</p>
+          <h2>A callout only counts with a position.</h2>
+          <p class="lead lead--sm">A callout is a short note pinned to a real liquidity position. RETRA checks who owns it, then keeps reading the chain.</p>
+          <div class="actions actions--left">
+            <a class="btn btn--line" href="callouts/">See live callouts</a>
+            <a class="btn btn--line" href="callouts/#leaderboard">Leaderboard</a>
+          </div>
+          <p class="sofar" id="soFar">Callers are ranked by how their positions did after posting, at Chainlink prices.</p>
+        </div>
+        <div class="card card--grid reveal">
+          <div><p class="card__k mono">Owner</p><b class="tick"></b><strong>Holds the position</strong><span>Checked before it is posted.</span></div>
+          <div><p class="card__k mono">Opened</p><b class="tick"></b><strong>Linked to its transaction</strong><span>Opened minutes before? It says so.</span></div>
+          <div><p class="card__k mono">Still held</p><b class="tick"></b><strong>Watched after posting</strong><span>The card changes if they sell.</span></div>
+          <div><p class="card__k mono">Size</p><b class="tick"></b><strong>Compared with day one</strong><span>Shows how much was cut.</span></div>
+          <a class="latest" id="latest" href="callouts/"><span class="card__k mono" id="latestTag">Live callouts</span><span id="latestText">See every callout next to the transaction that proves it.</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 4: CONTROL ============ -->
+    <section class="step alt" id="control">
+      <div class="wrap split">
+        <div>
+          <p class="step__n">Step 4: Sign</p>
+          <h2>You stay in control of every token.</h2>
+          <p class="lead lead--sm">RETRA never holds your funds. Nothing moves until you sign it in your own wallet.</p>
+          <a class="btn btn--line" href="security/">Contracts &amp; security</a>
+        </div>
+        <div class="card card--diff reveal">
+          <p class="card__bar mono"><span>What the pool owner can do</span><span>in the contract</span></p>
+          <ul class="diff mono">
+            <li>Pause swaps</li>
+            <li>Change fees, up to 3%</li>
+            <li>Change the limits</li>
+            <li class="no">Take deposits</li>
+            <li class="no">Block withdrawals</li>
+          </ul>
+          <p class="card__end"><span class="mono">Read it yourself</span><span class="card__acts"><button type="button" class="btn btn--out btn--sm" data-copy-addr="0x5EAA678171BC8852A8b7F70999224E36e63A20c0">Copy address</button><a class="btn btn--light btn--sm" href="https://robinhoodchain.blockscout.com/address/0x5EAA678171BC8852A8b7F70999224E36e63A20c0" target="_blank" rel="noopener">Open the contract</a></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LEADERBOARD ============ -->
+    <section class="sec sec--light" id="leaderboard">
+      <div class="wrap split">
+        <div>
+          <h2>Ranked by results, not by followers.</h2>
+          <p class="lead lead--sm">Every caller is scored on what their positions did after they posted, at Chainlink prices. Closed positions stay in, so a loss can't be hidden.</p>
+          <div class="actions actions--left actions--gap">
+            <a class="btn btn--dark" href="app/#positions">Post a callout</a>
+            <a class="btn btn--line" href="callouts/#leaderboard">Full leaderboard</a>
+          </div>
+        </div>
+        <div class="card card--rank">
+          <p class="card__bar mono"><span>Caller leaderboard</span><span>average result</span></p>
+          <ol class="ranks" id="ranks" hidden></ol>
+          <p class="card__empty" id="ranksEmpty"><strong>Opens at 3 scored callouts per caller.</strong> So far: <span data-snap="callouts">1</span> callout from <span data-snap="callers">1</span> caller. Yours could be next.</p>
+          <p class="card__end" id="ranksNote">One lucky call shouldn't put anyone on top.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHY ============ -->
+    <section class="sec" id="why">
+      <div class="wrap">
+        <h2>Built for real<br />positions, not screenshots.</h2>
+        <div class="cells reveal">
+          <div><h3>Market-hours fees</h3><p>The usual pool charges the same on Tuesday noon and Sunday night. These follow the session.</p></div>
+          <div><h3>Provable callouts</h3><p>Only the owner of an open position can post. No more guessing from a screenshot.</p></div>
+          <div><h3>Open around the clock</h3><p>You can swap on a Sunday. It costs more, and the largest swap is smaller.</p></div>
+          <div><h3>Checked prices</h3><p>Quotes are compared with Chainlink before you sign.</p></div>
+          <div><h3>Nothing for RETRA</h3><p>All pool fees go to the people who provide the liquidity.</p></div>
+          <div><h3>Public code</h3><p>Website, app, server and contracts are <a href="https://github.com/Retrahub/RETRA" data-link="github" target="_blank" rel="noopener">on GitHub</a>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SHOWCASE ============ -->
+    <section class="sec sec--light" id="app">
+      <div class="wrap">
+        <h2>See RETRA work<br />in the real app.</h2>
+        <div class="tabs mono" role="tablist" aria-label="Screens of the app">
+          <button role="tab" id="tab-demo" aria-controls="pane-demo" aria-selected="true">Video</button>
+          <button role="tab" id="tab-swap" aria-controls="pane-swap" aria-selected="false" tabindex="-1">Swap</button>
+          <button role="tab" id="tab-pools" aria-controls="pane-pools" aria-selected="false" tabindex="-1">Pools</button>
+          <button role="tab" id="tab-callout" aria-controls="pane-callout" aria-selected="false" tabindex="-1">Callout</button>
+        </div>
+        <div class="panes reveal">
+          <figure role="tabpanel" id="pane-demo" aria-labelledby="tab-demo"><video class="demo" controls muted playsinline preload="none" poster="assets/demo.webp?v=5" width="1000" height="640" aria-label="Screen recording of RETRA: the pool fee through the day, a live swap quote with a price check, and a callout with the transaction behind it"><source src="assets/demo.mp4?v=5" type="video/mp4" /><a href="assets/demo.mp4?v=5">Download the video</a></video><figcaption class="mono">25 seconds, recorded from the real site with live data. No sound, no wallet, nothing signed.</figcaption></figure>
+          <figure role="tabpanel" id="pane-swap" aria-labelledby="tab-swap" hidden><img src="assets/shots/swap.webp?v=4" width="1644" height="930" loading="lazy" alt="The Swap tab: 100 USDG to AAPL, two pools compared with the best one marked, a Chainlink price check, and the minimum amount received" /><figcaption class="mono">A live quote in the Swap tab</figcaption></figure>
+          <figure role="tabpanel" id="pane-pools" aria-labelledby="tab-pools" hidden><img src="assets/shots/pools.webp?v=4" width="1644" height="626" loading="lazy" alt="The Pools tab after hours: fee now 0.3%, and a table with the fee, largest swap, hourly limit and price band of each session" /><figcaption class="mono">The Pools tab, with the rules read from the contract</figcaption></figure>
+          <figure role="tabpanel" id="pane-callout" aria-labelledby="tab-callout" class="is-tall" hidden><img src="assets/shots/callout.webp?v=3" width="840" height="802" loading="lazy" alt="A real callout: the author's note, the AAPL/USDG position, its range and price, and the checks: opened 5 minutes before posting, still held by the author, same size as posted" /><figcaption class="mono">The first callout on RETRA, posted by its builder</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COSTS ============ -->
+    <section class="sec sec--sky" id="costs">
+      <div class="wrap">
+        <h2>Pay less when<br />New York is open.</h2>
+        <div class="plans reveal">
+          <div class="plan">
+            <h3>Before and after</h3>
+            <p class="plan__n"><span data-rule="pre.fee">0.30%</span></p>
+            <p class="plan__s">04:00–09:30 and 16:00–20:00 in New York.</p>
+            <ul><li>Up to <span data-rule="pre.cap">25 USDG</span> per swap</li><li><span data-rule="pre.windowCap">250 USDG</span> per hour</li><li>Within <span data-rule="pre.band">±3%</span> of Chainlink</li><li>Overnight costs <span data-rule="overnight.fee">0.50%</span></li></ul>
+            <a class="btn btn--out" href="app/#pools">See the rules</a>
+          </div>
+          <div class="plan plan--top">
+            <h3>Regular hours <span>Lowest fee</span></h3>
+            <p class="plan__n"><span data-rule="regular.fee">0.05%</span></p>
+            <p class="plan__s">09:30–16:00 in New York, on trading days.</p>
+            <ul><li>Up to <span data-rule="regular.cap">50 USDG</span> per swap</li><li><span data-rule="regular.windowCap">500 USDG</span> per hour</li><li>Within <span data-rule="regular.band">±2%</span> of Chainlink</li><li>RETRA takes 0%</li></ul>
+            <a class="btn btn--light" href="app/#swap" data-link="swap">Swap now</a>
+          </div>
+          <div class="plan">
+            <h3>Closed</h3>
+            <p class="plan__n"><span data-rule="closed.fee">1.00%</span></p>
+            <p class="plan__s">Weekends and exchange holidays.</p>
+            <ul><li>Up to <span data-rule="closed.cap">10 USDG</span> per swap</li><li><span data-rule="closed.windowCap">100 USDG</span> per hour</li><li>No price band while closed</li><li>Withdrawing still works</li></ul>
+            <a class="btn btn--out" href="docs/">Read the docs</a>
+          </div>
+        </div>
+        <p class="after">Limits are small on purpose: this is a beta with little liquidity. Network fees in ETH are extra.</p>
+      </div>
+    </section>
+
+    <!-- ============ SAFETY ============ -->
+    <section class="sec" id="safety">
+      <div class="wrap">
+        <h2>Your wallet stays yours.</h2>
+        <p class="warn"><strong>RETRA is a beta.</strong> The contracts have their own tests and public code, but a bug could still cost you money. Only use what you can afford to lose. <a href="security/#risks">What can go wrong</a></p>
+        <div class="cells reveal">
+          <div><h3>No deposits with RETRA</h3><p>Tokens and positions stay in your wallet and on Uniswap.</p></div>
+          <div><h3>Nothing without you</h3><p>Every swap and every position needs your signature.</p></div>
+          <div><h3>Signing in is free</h3><p>It is a text message you sign: no gas, no approval.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ROADMAP ============ -->
+    <section class="sec alt" id="status">
+      <div class="wrap">
+        <h2>Roadmap</h2>
+        <div class="cells reveal">
+          <div><h3>Now: v0.6 beta</h3><p>12 market-hours pools, callouts with on-chain checks, Tail to copy a callout's range, a caller leaderboard, swap with live route comparison, portfolio and guide.</p></div>
+          <div><h3>Next: early 2027</h3><p><strong>February, v0.7:</strong> more stock tokens.<br /><strong>March, v0.8:</strong> a multi-signature wallet as contract owner.</p></div>
+          <div><h3>Later: mid-2027 at the earliest</h3><p>An opening auction. Orders collected before 09:30 in New York all trade at one price, so nobody wins by being a second faster.</p></div>
+        </div>
+        <p class="after">The months are targets, not promises. What has already shipped is in the <a href="docs/#changelog">changelog</a>. RETRA is built by one independent developer under the name Retrahub: <a href="about/">who that is, and how to get in touch</a>.</p>
+      </div>
+    </section>
+
+    <!-- ============ TOKEN ============ -->
+    <section class="sec" id="token">
+      <div class="wrap">
+        <h2>$RETRA</h2>
+        <div data-token-off>
+          <p class="lead lead--sm">The token has not launched, and there is no sale. When it does, its only official address appears on this page.</p>
+          <div class="cells reveal">
+            <div><h3>Not launched yet</h3><p>There is no $RETRA token today. Anyone selling it is not us.</p></div>
+            <div><h3>Fair launch</h3><p>Fixed supply, no presale and no owner functions.</p></div>
+            <div><h3>Never needed</h3><p>Swapping, reading and posting callouts work without a token.</p></div>
+          </div>
+        </div>
+        <div data-token-slot="home"></div>
+$1 ============ -->
+    <section class="sec" id="faq">
+      <div class="wrap split">
+        <div class="faq__side">
+          <h2>Questions,<br />answered.</h2>
+          <div class="ask" id="contact">
+            <h3>Something else?</h3>
+            <p><a href="https://github.com/Retrahub/RETRA/issues/new" target="_blank" rel="noopener">Ask on GitHub</a>, in public.<br /><a href="https://github.com/Retrahub/RETRA/security/advisories/new" target="_blank" rel="noopener">Report a security problem</a>, in private.<br /><a href="about/#contact">All contact options</a></p>
+          </div>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Do the pools stop when New York closes?</summary>
+            <p>No. You can swap at any hour. Outside regular hours the fee goes up and the largest swap gets smaller, because the real stock isn't trading and the price is less certain.</p>
+          </details>
+          <details>
+            <summary>Are stock tokens the same as owning the stock?</summary>
+            <p>No. Stock tokens on Robinhood Chain track a share price, but holding one is not the same as owning the share through a broker. Check the issuer's terms. On-chain prices can also differ from the stock market, especially outside regular hours.</p>
+          </details>
+          <details>
+            <summary>What does a callout prove?</summary>
+            <p>That the author owned an open position when they posted, and whether they still hold it. It doesn't prove they are right. The position is on-chain; the words are stored on RETRA's server.</p>
+          </details>
+          <details>
+            <summary>Does following a callout copy the author's profit?</summary>
+            <p>No. You copy a price range, not a result. You choose the size and sign it yourself, and liquidity positions can lose value.</p>
+          </details>
+          <details>
+            <summary>What is impermanent loss?</summary>
+            <p>When you add liquidity, the pool sells your stock tokens as the price rises and buys more as it falls. So you end up with less than if you had just held both tokens. In a full-range position, a 10% move costs about 0.1% and a 50% rise about 2%. In a ±10% range, a move to the edge costs about 2 to 3%, and beyond it you hold only one of the two tokens and stop earning fees. Fees can make up for it, but with little trading they often won't.</p>
+          </details>
+          <details>
+            <summary>Who gets the swap fees?</summary>
+            <p>In RETRA pools, all of the fee goes to the people who provided the liquidity, in proportion to their share of the active range. RETRA takes 0%, and the Uniswap protocol fee on these pools is currently 0. The session decides how big the fee is, from 0.05% to 1%.</p>
+          </details>
+          <details>
+            <summary>How does RETRA make money?</summary>
+            <p>Right now it doesn't. RETRA takes no cut of swaps, fees or callouts<span data-token-off>, and there is no token sale</span>. The builder pays for the hosting. If that ever changes, it will be in the changelog.</p>
+          </details>
+          <details>
+            <summary>Can I copy a callout's position?</summary>
+            <p>Yes, with <strong>Tail</strong>. Open a callout in the app, press Tail, type your own size and confirm in your wallet. RETRA uses the same pool and price range, and refuses pools with unknown tokens or code. You copy a range, not a result: the position can lose value, also when the caller's did well.</p>
+          </details>
+          <details>
+            <summary>Do I need the $RETRA token to use it?</summary>
+            <p>No. Everything on RETRA works without it.<span data-token-off> It hasn't launched yet, either.</span></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ START ============ -->
+    <section class="sec sec--end" id="start">
+      <div class="wrap split">
+        <div>
+          <h2 class="big">Your first swap takes four steps.</h2>
+          <p class="lead">About ten minutes, starting from nothing.</p>
+          <p class="mono after">Stock tokens and liquidity positions can lose value. Nothing on this site is financial advice. <a href="terms/">Terms &amp; risks</a></p>
+        </div>
+        <div class="card reveal">
+          <ol class="begin">
+            <li><strong>Get a wallet</strong><p>OKX Wallet, MetaMask or Rabby. On a phone, open RETRA inside the wallet app's own browser.</p><a href="guide/#wallet">Set up a wallet</a></li>
+            <li><strong>Add Robinhood Chain</strong><p>A network built on Ethereum, chain ID 4663.</p><button type="button" class="btn btn--out btn--sm" data-add-network="netMsg">Add to my wallet</button><p id="netMsg" role="status" aria-live="polite"></p></li>
+            <li><strong>Bring ETH and USDG</strong><p>Move them over with a bridge. Only have ETH? You can swap with ETH directly.</p><a href="guide/#funds">Compare the bridges</a></li>
+            <li><strong>Make a small first swap</strong><p>Check the quote against the real price, then sign in your own wallet.</p></li>
+          </ol>
+          <a class="btn btn--light btn--full" href="app/#swap" data-link="swap">Open Swap</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <a href="#top" class="brand"><svg width="58" height="32" aria-hidden="true"><use href="#mark" /></svg><span>RETRA</span></a>
+        <nav class="footer__links" aria-label="Footer">
+          <a href="app/#swap" data-link="swap">Swap</a><a href="app/#pools">Pools</a><a href="callouts/">Callouts</a><a href="callouts/#leaderboard">Leaderboard</a><a href="app/#portfolio">Portfolio</a><a href="guide/" data-link="guide">Start here</a><a href="docs/">Docs</a><a href="#status">Roadmap</a><a href="docs/#changelog">Changelog</a><a href="about/">About</a><a href="about/#contact">Contact</a><a href="https://github.com/Retrahub/RETRA" data-link="github">GitHub</a><a href="#" data-link="telegram" data-optional>Telegram</a>
+          <a class="foot-x" data-x aria-label="RETRA on X"><svg width="13" height="13" aria-hidden="true"><use href="#xlogo" /></svg>X (Twitter)<span class="foot-x__soon mono">soon</span></a>
+        </nav>
+      </div>
+      <div class="cabar cabar--foot" data-ca>
+        <span class="cabar__k">$RETRA contract</span>
+        <span class="cabar__v mono" data-ca-value>Not launched. No sale, no presale.</span>
+      </div>
+      <p class="footer__end"><a href="terms/#privacy">Privacy</a><a href="terms/">Terms &amp; risks</a><a href="security/">Contracts &amp; security</a><span>© <span id="year">2026</span> RETRA</span></p>
+    </div>
+  </footer>
+
+  <script src="config.js?v=9"></script>
+  <script src="assets/mobile-nav.js?v=5"></script>
+  <script src="assets/sessions.js?v=1"></script>
+  <script src="assets/add-network.js?v=1"></script>
+  <script src="script.js?v=17"></script>
+  <script type="module" src="assets/activity.js?v=2"></script>
+</body>
+</html>

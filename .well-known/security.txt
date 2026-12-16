@@ -1,0 +1,7 @@
+# Found a security problem in RETRA? Please report it privately, through GitHub.
+# There is no bug bounty and no reward: reported problems are simply fixed.
+Contact: https://github.com/Retrahub/RETRA/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://retrahub.app/.well-known/security.txt
+Policy: https://github.com/Retrahub/RETRA/blob/main/SECURITY.md
