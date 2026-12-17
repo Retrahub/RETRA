@@ -8,16 +8,16 @@ RETRA is a market for stock tokens on Robinhood Chain (AAPL, NVDA, TSLA and more
 
 | Tool | What it does | Status |
 |---|---|---|
-| **Swap** | Compares every clean pool, picks the best route (split across two pools when that pays more), checks the price against Chainlink, and supports "Pay" or "Get exactly" | **Beta** |
+| **Swap** | Compares every clean pool, picks the best route (split across two pools when that pays more), checks the price against Chainlink, and supports "Pay" or "Get exactly" | **Live** |
 | **Portfolio** | ETH, USDG and stock-token balances of any wallet, in dollars (read only) | **Live** |
-| **Pools** | 12 stock/USDG pools whose fees and swap caps follow the New York trading session | **Beta** (mainnet, small caps) |
+| **Pools** | 12 stock/USDG pools whose fees and swap caps follow the New York trading session | **Live** (mainnet, small caps) |
 | **Callouts** | Uniswap v4 LP positions turned into posts that are checked on chain, with honesty checks and a **Tail** button to open the same position | **Live** |
 
 Other pages: beginner guide `guide/`, docs `docs/`, contracts and owner powers `security/`, terms, risks and privacy `terms/`, visitor stats `stats/`. The site is English only and can be installed on a phone ("Add to Home screen").
 
 The old addresses https://retrahub.netlify.app and https://retrahub.github.io/RETRA/ forward to https://retrahub.app. Every push to `main` redeploys the site.
 
-> **Beta. Start small.** Per-swap and per-hour caps are kept small, and a bug could still cost you money. See [SECURITY.md](SECURITY.md) to report a problem.
+> **Start small.** Per-swap and per-hour caps are kept small, and a bug could still cost you money. See [SECURITY.md](SECURITY.md) to report a problem.
 
 ## Swap
 

@@ -33,11 +33,11 @@
   {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":"https://retrahub.app/#org","name":"RETRA","url":"https://retrahub.app/","logo":"https://retrahub.app/assets/icon-512.png?v=2","sameAs":["https://github.com/Retrahub/RETRA"]},
     {"@type":"WebSite","@id":"https://retrahub.app/#site","name":"RETRA","url":"https://retrahub.app/","inLanguage":"en","publisher":{"@id":"https://retrahub.app/#org"}},
-    {"@type":"WebApplication","name":"RETRA","url":"https://retrahub.app/app/","applicationCategory":"FinanceApplication","operatingSystem":"Any browser with a crypto wallet","softwareVersion":"0.5 beta","description":"Swap tokenized stocks on Robinhood Chain, add liquidity to pools whose fee follows New York market hours, and post callouts tied to a real on-chain position.","image":"https://retrahub.app/assets/og.png","publisher":{"@id":"https://retrahub.app/#org"}}
+    {"@type":"WebApplication","name":"RETRA","url":"https://retrahub.app/app/","applicationCategory":"FinanceApplication","operatingSystem":"Any browser with a crypto wallet","softwareVersion":"0.6","description":"Swap tokenized stocks on Robinhood Chain, add liquidity to pools whose fee follows New York market hours, and post callouts tied to a real on-chain position.","image":"https://retrahub.app/assets/og.png","publisher":{"@id":"https://retrahub.app/#org"}}
   ]}
   </script>
   <!-- The home page has its own stylesheet; the other pages use styles.css. Bump ?v= on every release. -->
-  <link rel="stylesheet" href="assets/home.css?v=5" />
+  <link rel="stylesheet" href="assets/home.css?v=6" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -52,7 +52,6 @@
   <header class="nav">
     <div class="wrap nav__inner">
       <a href="#top" class="brand" aria-label="RETRA home"><svg width="58" height="32" aria-hidden="true"><use href="#mark" /></svg><span>RETRA</span></a>
-      <a class="beta-badge" href="security/#risks" title="RETRA is new software. Start small.">Beta</a>
       <nav class="nav__links" id="navLinks" aria-label="Main">
         <a href="guide/">Start here</a>
         <a href="app/#pools">Pools</a>
@@ -108,7 +107,7 @@
           <span class="cabar__k">$RETRA contract</span>
           <span class="cabar__v mono" data-ca-value>Not launched. No sale, no presale.</span>
         </div>
-        <p class="hero__note">Beta. <a href="security/#risks">Start small</a>.</p>
+        <p class="hero__note">New software. <a href="security/#risks">Start small</a>.</p>
         <!-- Real numbers. The ones in the page come from tools/snapshot.mjs; assets/activity.js replaces them with live ones -->
         <div class="facts" id="facts">
           <dl>
@@ -162,7 +161,7 @@
             </div>
           </div>
           <footer class="win__foot mono">
-            <span id="hkSource">The beta rules. The owner can change them within limits.</span>
+            <span id="hkSource">The current rules. The owner can change them within limits.</span>
             <button type="button" id="hkBack" hidden>Back to now</button>
           </footer>
         </section>
@@ -343,7 +342,7 @@
             <a class="btn btn--out" href="docs/">Read the docs</a>
           </div>
         </div>
-        <p class="after">Limits are small on purpose: this is a beta with little liquidity. Network fees in ETH are extra.</p>
+        <p class="after">Limits are small on purpose: the pools are new and hold little liquidity. Network fees in ETH are extra.</p>
       </div>
     </section>
 
@@ -351,7 +350,7 @@
     <section class="sec" id="safety">
       <div class="wrap">
         <h2>Your wallet stays yours.</h2>
-        <p class="warn"><strong>RETRA is a beta.</strong> The contracts have their own tests and public code, but a bug could still cost you money. Only use what you can afford to lose. <a href="security/#risks">What can go wrong</a></p>
+        <p class="warn"><strong>RETRA is new software.</strong> The contracts have their own tests and public code, but a bug could still cost you money. Only use what you can afford to lose. <a href="security/#risks">What can go wrong</a></p>
         <div class="cells reveal">
           <div><h3>No deposits with RETRA</h3><p>Tokens and positions stay in your wallet and on Uniswap.</p></div>
           <div><h3>Nothing without you</h3><p>Every swap and every position needs your signature.</p></div>
@@ -365,7 +364,7 @@
       <div class="wrap">
         <h2>Roadmap</h2>
         <div class="cells reveal">
-          <div><h3>Now: v0.6 beta</h3><p>12 market-hours pools, callouts with on-chain checks, Tail to copy a callout's range, a caller leaderboard, swap with live route comparison, portfolio and guide.</p></div>
+          <div><h3>Now: v0.6</h3><p>12 market-hours pools, callouts with on-chain checks, Tail to copy a callout's range, a caller leaderboard, swap with live route comparison, portfolio and guide.</p></div>
           <div><h3>Next: early 2027</h3><p><strong>February, v0.7:</strong> more stock tokens.<br /><strong>March, v0.8:</strong> a multi-signature wallet as contract owner.</p></div>
           <div><h3>Later: mid-2027 at the earliest</h3><p>An opening auction. Orders collected before 09:30 in New York all trade at one price, so nobody wins by being a second faster.</p></div>
         </div>

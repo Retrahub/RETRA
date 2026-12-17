@@ -157,9 +157,6 @@ h1 em { color: var(--swap); }
 .nav__toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav__toggle[aria-expanded="true"] span:nth-child(3) { top: 21px; transform: rotate(-45deg); }
 
-/* "Beta" next to the name, on every page */
-.beta-badge { margin-left: -14px; padding: 3px 9px; border: 1px solid #b9cdbf; border-radius: 999px; background: rgba(255, 255, 255, .5); color: #0e7040; font-family: var(--mono); font-size: 0.6875rem; line-height: 1.4; white-space: nowrap; }
-.beta-badge:hover { border-color: var(--green); }
 /* "More" opens on a computer; in the phone menu its links are simply part of the list */
 .nav-more { position: relative; }
 .nav-more__btn { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; font-weight: 600; }
@@ -218,7 +215,6 @@ a.foot-x.foot-x.foot-x:not([href]) { color: var(--muted); cursor: default; }
   .nav-more__btn { display: none; }
   .nav-more__menu, .nav-more.is-open .nav-more__menu { position: static; display: block; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .nav-more__menu a, .nav-more__menu a:last-child { display: block; padding: 15px 2px; border-radius: 0; border-bottom: 1px solid var(--line); }
-  .beta-badge { margin-left: -2px; }
 }
 @media (max-width: 960px) {
   :root { --gutter: 28px; }
@@ -231,7 +227,6 @@ a.foot-x.foot-x.foot-x:not([href]) { color: var(--muted); cursor: default; }
   .btn { padding: 0 18px; white-space: normal; text-align: center; line-height: 1.2; }
   .brand { gap: 8px; font-size: 1rem; }
   .brand img { width: 47px; height: 26px; }
-  .beta-badge { margin-left: 0; padding: 2px 6px; font-size: 0.625rem; }
   .nav__inner { gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {

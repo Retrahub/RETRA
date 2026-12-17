@@ -1,5 +1,5 @@
 /*
- * RETRA Swap (beta)
+ * RETRA Swap
  * Live quotes from every clean Uniswap v4 pool in pools.json (plus RETRA's own pools) that pairs a
  * stock token with USDG or native ETH on Robinhood Chain, using the official V4Quoter. With ETH, RETRA
  * also quotes the two-step route ETH → USDG → token (and back) in one transaction. When splitting one

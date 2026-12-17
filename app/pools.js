@@ -1,5 +1,5 @@
 /*
- * RETRA Pools (beta)
+ * RETRA Pools
  * Stock/USDG Uniswap v4 pools whose fee and limits follow the New York exchange session (RetraSessionHook).
  * This page reads everything live from Robinhood Chain: the session clock and rules from the hook, each pool's
  * Chainlink and pool price, depth, and the per-session LP statistics from the hook's SessionSwap events.
@@ -34,7 +34,7 @@ const STR = {
   en: {
     title: "Pools that keep market hours",
     sub: "Stock-token / USDG pools on Uniswap v4. A RETRA hook reads the New York exchange session before every swap: cheapest fee in regular hours, higher when the market is thin or closed, swap caps in USDG, and while the Chainlink price is live, no swap may push the pool far from it. Your liquidity stays in Uniswap's PoolManager and can always be withdrawn.",
-    beta: "Beta · start small",
+    beta: "Start small",
     loading: "Reading the pools from Robinhood Chain…",
     notDeployed: "RETRA Pools are not deployed yet. This page fills in by itself once they are.",
     err: "Couldn't read the pools from the chain. Trying again shortly.",

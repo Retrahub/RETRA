@@ -144,7 +144,7 @@
 .composer__err:empty { display: none; }
 .composer__foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
 
-/* swap (beta) */
+/* swap */
 .swap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
 .swap__form { display: grid; gap: 16px; min-width: 0; }
 .swap__form .input { flex: 1 1 0; width: 100%; min-width: 0; }
@@ -212,7 +212,7 @@ select.input { height: 46px; padding: 0 12px; appearance: auto; }
   .cc { padding: 16px; }
 }
 
-/* ---------- Pools (RETRA Pools beta) ---------- */
+/* ---------- Pools (RETRA Pools) ---------- */
 #viewPools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 #viewPools[hidden] { display: none; }
 #viewPools > .panel, .pools__top > .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }

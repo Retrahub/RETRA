@@ -1,6 +1,6 @@
 # Security policy
 
-RETRA is a **beta**. Its contracts run on Robinhood Chain mainnet with small caps. If you find a problem, please tell us privately so we can fix it. There is no bug bounty and no reward.
+RETRA is new software. Its contracts run on Robinhood Chain mainnet with small caps. If you find a problem, please tell us privately so we can fix it. There is no bug bounty and no reward.
 
 ## How to report
 
@@ -27,7 +27,7 @@ Out of scope:
 
 - Bugs in Uniswap v4, Permit2, Chainlink feeds, Robinhood stock tokens or USDG themselves (report those to their teams).
 - The owner key acting maliciously within its documented powers (see "Trust assumptions" in `contracts/NOTES.md`). A way for the owner to go *beyond* those powers is in scope.
-- Filling a pool's beta caps with many small swaps (known, and it costs the attacker fees).
+- Filling a pool's swap caps with many small swaps (known, and it costs the attacker fees).
 - Price moves, impermanent loss and normal market risk.
 - Spam, social engineering, phishing, physical attacks, and denial of service against the website host or public RPCs.
 

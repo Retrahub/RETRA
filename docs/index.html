@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css?v=14" />
+  <link rel="stylesheet" href="../styles.css?v=15" />
   <link rel="stylesheet" href="../assets/doc.css?v=7" />
 </head>
 <body>
@@ -34,7 +34,6 @@
         <img src="../assets/logo.svg?v=2" alt="" width="58" height="32" />
         <span>RETRA</span>
       </a>
-      <a class="beta-badge" href="../security/#risks" title="RETRA is new software. Start small.">Beta</a>
       <nav class="nav__links" id="navLinks" aria-label="Main">
         <a href="../guide/">Start here</a>
         <a href="../app/#pools"><i class="dot dot--pools"></i>Pools</a>
@@ -107,7 +106,7 @@
               </tbody>
             </table>
           </div>
-          <p class="sec-note muted">Times are New York time. On the exchange&#39;s half days, such as the day after Thanksgiving, regular hours end at 13:00 and after-hours start then. These are the beta settings. The owner can change them within fixed limits; the app always shows the values in force.</p>
+          <p class="sec-note muted">Times are New York time. On the exchange&#39;s half days, such as the day after Thanksgiving, regular hours end at 13:00 and after-hours start then. These are the current settings. The owner can change them within fixed limits; the app always shows the values in force.</p>
           <h3>What happens on a swap</h3>
           <ol>
             <li><strong>Session.</strong> The hook works out New York time, including daylight saving, and looks up the holiday calendar stored in the contract.</li>
@@ -203,7 +202,7 @@
         <section id="risks">
           <h2>Risks</h2>
           <div class="doc-box doc-box--warn">
-            <p><strong>RETRA is a beta.</strong> Bugs can cost money, which is why the caps are small. Only use money you can afford to lose.</p>
+            <p><strong>RETRA is new software.</strong> Bugs can cost money, which is why the caps are small. Only use money you can afford to lose.</p>
           </div>
           <p>What has been done so far: the source is verified on Blockscout, there are 79 automated contract tests, and the deployment was rehearsed on a copy of the live chain. None of that rules out a bug.</p>
           <p>RETRA also checked its own contracts and published the <a href="https://github.com/Retrahub/RETRA/blob/main/contracts/NOTES.md#self-review-december-2026" target="_blank" rel="noopener">weak spots it found</a>. That check was done by its AI coding assistant.</p>
@@ -251,7 +250,7 @@ node serve.js</code></pre>
           <h2>Roadmap</h2>
           <p>Versions ship in this order. The months are targets, not promises: anything that handles your money ships when its tests pass, even if that is later.</p>
           <div class="road">
-            <div class="road__step road__step--live"><h3>Live now: v0.6 beta</h3><ul><li>12 market-hours pools</li><li>Callouts with checks from the chain, and a caller leaderboard</li><li>Tail: copy a callout's range with your own size</li><li>Swap with route comparison</li></ul></div>
+            <div class="road__step road__step--live"><h3>Live now: v0.6</h3><ul><li>12 market-hours pools</li><li>Callouts with checks from the chain, and a caller leaderboard</li><li>Tail: copy a callout's range with your own size</li><li>Swap with route comparison</li></ul></div>
             <div class="road__step"><h3>Next</h3><ul><li><strong>v0.7, February 2027.</strong> More stock tokens</li><li><strong>v0.8, March 2027.</strong> Contract ownership moved to a multi-signature wallet</li></ul></div>
             <div class="road__step"><h3>Later</h3><ul><li><strong>Opening auction, mid-2027 at the earliest.</strong> Orders collected before 09:30 in New York all trade at one price, so nobody wins by being a second faster.</li><li>First a written design you can comment on, then a test version without real money.</li></ul></div>
           </div>

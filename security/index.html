@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css?v=14" />
+  <link rel="stylesheet" href="../styles.css?v=15" />
   <link rel="stylesheet" href="../assets/doc.css?v=7" />
 </head>
 <body>
@@ -34,7 +34,6 @@
         <img src="../assets/logo.svg?v=2" alt="" width="58" height="32" />
         <span>RETRA</span>
       </a>
-      <a class="beta-badge" href="#risks" title="RETRA is new software. Start small.">Beta</a>
       <nav class="nav__links" id="navLinks" aria-label="Main">
         <a href="../guide/">Start here</a>
         <a href="../app/#pools"><i class="dot dot--pools"></i>Pools</a>
@@ -92,7 +91,7 @@
             <li><strong>RETRA never holds your money or your keys.</strong> A swap goes from your wallet to Uniswap's own contracts and straight back to your wallet, in one transaction you sign yourself.</li>
             <li><strong>RETRA's website has no admin power over your funds.</strong> It only builds transactions; your wallet shows every one before you sign.</li>
             <li><strong>RETRA's own contracts can't take funds.</strong> The RETRA Pools hook holds no tokens, and its owner can't move or lock liquidity (details below).</li>
-            <li><strong>It is a beta.</strong> Bugs can cost money. Read <a href="#risks">what can go wrong</a> and start with small amounts.</li>
+            <li><strong>It is new software.</strong> Bugs can cost money. Read <a href="#risks">what can go wrong</a> and start with small amounts.</li>
           </ul>
           <div class="doc-box doc-box--warn">
             <p><strong>The real RETRA site is <code>retrahub.app</code></strong>. Our older addresses, <code>retrahub.netlify.app</code> and <code>retrahub.github.io/RETRA</code>, forward there. Any other address is not us. RETRA will never message you first and never asks for your recovery phrase.</p>
@@ -158,10 +157,10 @@
         <section id="risks">
           <h2>What can go wrong</h2>
           <div class="doc-box doc-box--warn">
-            <p><strong>RETRA is a beta.</strong> The source is verified and public, and 79 automated tests pass, but a bug nobody has noticed is still possible.</p>
+            <p><strong>RETRA is new software.</strong> The source is verified and public, and 79 automated tests pass, but a bug nobody has noticed is still possible.</p>
           </div>
           <div class="risk">
-            <div><h3>A bug in the hook</h3><p>It could charge the wrong session's fee, apply a cap wrongly, or block swaps.</p><p><strong>What limits it:</strong> the hook never holds tokens and isn't called when liquidity is withdrawn, and the beta caps keep each swap small.</p></div>
+            <div><h3>A bug in the hook</h3><p>It could charge the wrong session's fee, apply a cap wrongly, or block swaps.</p><p><strong>What limits it:</strong> the hook never holds tokens and isn't called when liquidity is withdrawn, and the swap caps keep each swap small.</p></div>
             <div><h3>One wallet owns the contracts</h3><p>If its key were stolen or misused, someone could pause swaps, raise fees to 3%, or remove the caps and the price band.</p><p><strong>What limits it:</strong> the owner has no function to take or lock liquidity. <strong>Still open:</strong> ownership hasn't moved to a multi-signature wallet yet.</p></div>
             <div><h3>The price is old or missing</h3><p>Chainlink's stock prices stop while the market is closed. If the real price jumps meanwhile, traders can buy from the pool at the old price, and liquidity providers pay for it.</p><p><strong>What limits it:</strong> a 1% fee and 10 USDG per swap, 100 USDG per pool per day, while closed. There is no price check in that session.</p></div>
             <div><h3>Adding liquidity can lose money without any bug</h3><p>When the stock price moves, your position can end up worth less than simply holding the two tokens. Fees may not make up for it. The pools are new and nearly empty, so expect few fees.</p></div>

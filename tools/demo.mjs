@@ -144,14 +144,14 @@ try {
   await sleep(2400);
   cut();
 
-  await open("callouts/?demo=1", `/Transaction/.test(document.querySelector("#list").innerText) && document.querySelector("#board table")`);
+  await open("callouts/?demo=1", `/Transaction/.test(document.querySelector("#list").innerText) && document.querySelector("#board")`);
   await js(`scrollTo(0, document.querySelector("#list").getBoundingClientRect().top + scrollY - 84)`);
   await js(`demo.say("Every callout shows the transaction behind it")`);
   play();
   await sleep(1200);
   await js(`demo.to(".trail__step a")`);
   await sleep(2600);
-  await js(`demo.say("RETRA. Beta. Start small.")`);
+  await js(`demo.say("RETRA. Start small.")`);
   await sleep(2200);
   cut();
   await send("Page.stopScreencast");

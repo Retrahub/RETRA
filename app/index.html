@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css?v=14" />
+  <link rel="stylesheet" href="../styles.css?v=15" />
   <link rel="stylesheet" href="app.css?v=20" />
 </head>
 <body>
@@ -34,7 +34,6 @@
         <img src="../assets/logo.svg?v=2" alt="" width="58" height="32" />
         <span>RETRA</span>
       </a>
-      <a class="beta-badge" href="../security/#risks" title="RETRA is new software. Start small.">Beta</a>
       <!-- .app-tab: only in the phone menu; on a computer the tabs in the page do this -->
       <nav class="nav__links app-menu" id="navLinks" aria-label="Main">
         <a href="../guide/">Start here</a>
@@ -69,7 +68,7 @@
 
   <main class="wrap app-main">
     <section class="app-head">
-      <p class="eyebrow eyebrow--callouts" data-i18n="eyebrow">RETRA app · beta</p>
+      <p class="eyebrow eyebrow--callouts" data-i18n="eyebrow">RETRA app</p>
       <h1 data-i18n="title">Trade stock tokens on Robinhood Chain</h1>
       <p class="muted" data-i18n="lead">Swap at the best live price, add liquidity to pools that keep market hours, and post your Uniswap v4 positions as callouts. Every number comes from the chain, and RETRA never holds your funds.</p>
     </section>
@@ -119,14 +118,14 @@
       <a href="#positions" role="tab" class="tab" id="tabPositions" data-view="positions" data-i18n="tabPositions">My positions</a>
     </nav>
 
-    <!-- SWAP (beta: live quotes, the swap itself happens in the Uniswap app) -->
+    <!-- SWAP: live quotes and the swap itself -->
     <section class="view" id="viewSwap" role="tabpanel" aria-labelledby="tabSwap" hidden>
       <header class="positions__head">
         <div>
           <h2 data-i18n="swapTitle">Best price for stock tokens</h2>
           <p class="muted feed__sub" data-i18n="swapSub">Live quotes from every clean Uniswap v4 pool that pairs the token with USDG or ETH on Robinhood Chain. RETRA finds the best route and you swap from your own wallet. RETRA never holds your funds.</p>
         </div>
-        <span class="tag tag--swap" data-i18n="swapBeta">Beta · quotes only</span>
+        <span class="tag tag--swap" data-i18n="swapBeta">Live</span>
       </header>
 
       <!-- Connect → pick your hour → swap: what RETRA's pools charge now and at the next opening bell (session.js) -->
@@ -178,7 +177,7 @@
           <div class="panel swap__exec" id="swapExec">
             <div class="swap__exec-head">
               <strong data-i18n="swapInRetra">Swap in RETRA</strong>
-              <span class="tag tag--warn" data-i18n="swapExecBeta">Beta · start small</span>
+              <span class="tag tag--warn" data-i18n="swapExecBeta">Start small</span>
             </div>
             <div class="swap__slip">
               <span class="mono muted" data-i18n="swapSlippage">Max slippage</span>
@@ -216,14 +215,14 @@
     <!-- PORTFOLIO: a wallet's ETH, USDG and stock tokens in dollars (read-only). Filled by portfolio.js. -->
     <section class="view" id="viewPortfolio" role="tabpanel" aria-labelledby="tabPortfolio" hidden></section>
 
-    <!-- POOLS (beta): stock/USDG pools whose fee and limits follow the New York session. Text comes from pools.js. -->
+    <!-- POOLS: stock/USDG pools whose fee and limits follow the New York session. Text comes from pools.js. -->
     <section class="view" id="viewPools" role="tabpanel" aria-labelledby="tabPools" hidden>
       <header class="positions__head">
         <div>
           <h2 data-pi18n="title">Pools that keep market hours</h2>
           <p class="muted feed__sub" data-pi18n="sub"></p>
         </div>
-        <span class="tag tag--warn" data-pi18n="beta">Beta · start small</span>
+        <span class="tag tag--warn" data-pi18n="beta">Start small</span>
       </header>
       <p class="mono muted swap__status" id="poolsStatus" role="status" aria-live="polite"></p>
 
@@ -370,12 +369,12 @@
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
   <script src="../assets/wallet-links.js?v=1"></script>
   <script src="../assets/sessions.js?v=1"></script>
-  <script type="module" src="app.js?v=18"></script>
+  <script type="module" src="app.js?v=19"></script>
   <script type="module" src="session.js?v=1"></script>
   <script type="module" src="swap.js?v=18"></script>
   <script type="module" src="portfolio.js?v=3"></script>
   <script type="module" src="tail.js?v=2"></script>
-  <script type="module" src="pools.js?v=11"></script>
+  <script type="module" src="pools.js?v=12"></script>
   <script src="../config.js?v=10"></script>
   <script src="../assets/mobile-nav.js?v=5"></script>
 </body>

@@ -1,6 +1,6 @@
 # RETRA contracts: technical notes
 
-Everything anyone checking the code needs to review RETRA's contracts. Both contracts are **beta** code on Robinhood Chain mainnet (chain id 4663) with small caps.
+Everything anyone checking the code needs to review RETRA's contracts. Both contracts are new code on Robinhood Chain mainnet (chain id 4663) with small caps.
 
 ## Scope
 
@@ -31,7 +31,7 @@ npm run fork:pools    # dress rehearsal on a local fork of Robinhood Chain mainn
 2. `afterSwap` takes the USDG side of the swap delta and enforces the per-swap cap and the per-window cap (window = clock hour; Closed = trading day). While the price is live and the session has a price band, it reverts if the pool price ends further than the band from the Chainlink price **and** further than it was before the swap (so swaps toward the Chainlink price are always allowed). It clears the transient slot and emits `SessionSwap`.
 3. `beforeInitialize` always reverts: pools can only be created by the owner through `createPool`, whose own `initialize` call skips the callback (Uniswap's no-self-call rule). `createPool` starts the pool at the Chainlink price.
 
-**Beta rules (owner can change within limits):**
+**Current rules (owner can change within limits):**
 
 | Session | LP fee | Max per swap | Max per window | Price band |
 |---|---|---|---|---|
