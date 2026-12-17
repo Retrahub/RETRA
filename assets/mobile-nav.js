@@ -21,7 +21,6 @@
   var LIVE = {
     docs: '$RETRA is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. RETRA works without it.',
     terms: '<strong>The $RETRA token</strong> is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. It can lose all its value, and RETRA works without it.',
-    about: "So there is nothing to share with $RETRA holders.",
   };
   function caButtons() {
     return '<button type="button" class="btn btn--dark btn--xs" data-ca-copy>Copy</button><a class="btn btn--line btn--xs" data-ca-link target="_blank" rel="noopener">Explorer</a>';

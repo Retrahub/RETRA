@@ -183,7 +183,7 @@
               </tbody>
             </table>
           </div>
-          <p>RETRA has no income at the moment: it takes no cut of swaps<span data-token-off>, and there is no token sale</span>. The builder pays for the hosting.</p>
+          <p>RETRA takes no cut of swaps. Its income comes from $RETRA trades instead: see <a href="#token">The $RETRA token</a>.</p>
           <h3>Impermanent loss, in numbers</h3>
           <p>A pool sells your stock tokens while the price rises and buys more while it falls. Compared with simply holding the same two tokens, that costs you:</p>
           <div class="doc-scroll">
@@ -253,12 +253,19 @@ node serve.js</code></pre>
           <h3 id="token">The $RETRA token</h3>
           <p data-token-off>It has not launched, and there is no sale or presale. Anyone selling it today is not us. When it launches, its address will appear here and on the home page.</p>
           <p data-token-slot="docs" hidden></p>
+          <ul>
+            <li><strong>Launch.</strong> 17 December 2026 on Pons, a token launchpad on Robinhood Chain. Fixed supply of 1 billion, no presale, no team allocation, and no mint or owner functions.</li>
+            <li><strong>Trading.</strong> It trades on its Pons bonding curve until the curve has raised 4.2 ETH, then on Uniswap v4 with its liquidity locked forever.</li>
+            <li><strong>Cost per trade: 3%.</strong> The 1% Pons fee plus a 2% creator tax. The builder's wallet (<a class="mono" href="https://robinhoodchain.blockscout.com/address/0x056B312c0D245cb0fB7Ea8155Fdb015fcEb61155" target="_blank" rel="noopener">0x056B…1155</a>) receives 2.7% of each trade: the creator tax and 70% of the Pons fee. This is RETRA's only income, and holders get no share of it.</li>
+            <li><strong>Builder's tokens.</strong> The builder bought 11.4 million $RETRA at launch and <a href="https://robinhoodchain.blockscout.com/tx/0x7f9a7909d719fbd57b567633353e0c54fe5922292b15c82f96d98ecc8e6dfee8" target="_blank" rel="noopener">burned</a> all of it two minutes later.</li>
+          </ul>
         </section>
 
         <section id="changelog">
           <h2>Changelog</h2>
           <p>The main changes per version. Changes since 16 December 2026 are also listed one by one in the <a href="https://github.com/Retrahub/RETRA/commits/main" target="_blank" rel="noopener">commit history</a>.</p>
           <dl class="gloss log">
+            <div><dt>$RETRA <time datetime="2026-12-17">17 December 2026</time></dt><dd>The $RETRA token launched on Pons with a 2% creator tax, RETRA's first income. Its address is on every page, and Buy $RETRA opens its Pons page.</dd></div>
             <div><dt>v0.6 <time datetime="2026-12-15">15 December 2026</time></dt><dd>Tail: copy a callout's pool and price range with your own size, without leaving RETRA. It reads the position from the chain, refuses unknown tokens and hooks, checks the pool price against Chainlink and tests the transaction before you sign.</dd></div>
             <div><dt>v0.5 <time datetime="2026-12-15">15 December 2026</time></dt><dd>Caller leaderboard scored with Chainlink prices. Live callouts page with the transaction behind each callout. Docs, About and contact, How to start, fee split and impermanent loss explained. The same menu on every page. Search and sorting for callouts, live activity numbers on the home page, clearer wallet messages. The first real callout.</dd></div>
             <div><dt>v0.4 <time datetime="2026-12-14">14 December 2026</time></dt><dd>Add liquidity in a ±10%, ±25% or full range. Chainlink check before adding. Buy the missing stock tokens from the same form.</dd></div>
@@ -286,6 +293,6 @@ node serve.js</code></pre>
     </div>
   </footer>
   <script src="../config.js?v=11"></script>
-  <script src="../assets/mobile-nav.js?v=7"></script>
+  <script src="../assets/mobile-nav.js?v=8"></script>
 </body>
 </html>
