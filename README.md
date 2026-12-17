@@ -17,7 +17,6 @@ Other pages: beginner guide `guide/`, docs `docs/`, contracts and owner powers `
 
 The old addresses https://retrahub.netlify.app and https://retrahub.github.io/RETRA/ forward to https://retrahub.app. Every push to `main` redeploys the site.
 
-> **Start small.** Per-swap and per-hour caps are kept small, and a bug could still cost you money. See [SECURITY.md](SECURITY.md) to report a problem.
 
 ## Swap
 

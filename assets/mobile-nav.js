@@ -15,17 +15,11 @@
   });
 
   // $RETRA. Until config.js has a valid address the pages say it has not launched ([data-token-off]).
-  // With an address, every page hides those, writes the "live" text into its [data-token-slot] and shows that one
-  // official address. The "live" text is only here, not in the HTML, so no reader can see it before the launch.
+  // With an address, every page hides those, shows [data-token-on], writes the "live" text into its [data-token-slot],
+  // points [data-buy] at Uniswap and shows that one official address. The "live" text is only here, not in the HTML, so no reader can see it before the launch.
   var ca = String(cfg.contractAddress || "").trim();
   var LIVE = {
-    home:
-      '<p class="lead lead--sm">$RETRA is live on Robinhood Chain. Compare the address before you trade: this is the only official one.</p>' +
-      '<div class="cabar cabar--big"><span class="cabar__v mono" data-ca-value></span>' + caButtons() + '</div>' +
-      '<div class="cells"><div><h3>One address</h3><p>Any other token called $RETRA is not ours. RETRA never messages you first.</p></div>' +
-      '<div><h3>Fair launch</h3><p>Fixed supply, no presale and no owner functions. Check the contract yourself on the explorer.</p></div>' +
-      '<div><h3>It can lose all its value</h3><p>RETRA has no income to share with holders, and the app works without the token. Only use money you can afford to lose.</p></div></div>',
-    docs: '$RETRA is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. It can lose all its value, and RETRA works without it.',
+    docs: '$RETRA is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. RETRA works without it.',
     terms: '<strong>The $RETRA token</strong> is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. It can lose all its value, and RETRA works without it.',
     about: "So there is nothing to share with $RETRA holders.",
   };
@@ -37,6 +31,10 @@
     document.querySelectorAll("[data-token-slot]").forEach(function (el) {
       el.innerHTML = LIVE[el.getAttribute("data-token-slot")] || "";
       el.hidden = false;
+    });
+    document.querySelectorAll("[data-token-on]").forEach(function (el) { el.hidden = false; });
+    document.querySelectorAll("[data-buy]").forEach(function (el) {
+      el.href = "https://app.uniswap.org/swap?chain=robinhood&inputCurrency=ETH&outputCurrency=" + ca;
     });
     document.querySelectorAll("[data-ca]").forEach(function (bar) { bar.insertAdjacentHTML("beforeend", caButtons()); });
     document.querySelectorAll("[data-ca-value]").forEach(function (el) { el.textContent = ca; });

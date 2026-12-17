@@ -45,7 +45,6 @@ const STR = {
     swapFilter: "Only pools with a fee of 1% or less and no custom hooks are shown, plus RETRA's own pools (market-hours fee). With ETH, RETRA also checks the two-step route ETH → USDG → token. Many pools on the chain charge 50–99% or run unreviewed code.",
     swapFine: "Prefer Uniswap? The same tokens and amount open in the Uniswap app, whose router picks its own route. Check the amount in your wallet before you sign. Stock tokens can lose value.",
     swapInRetra: "Swap in RETRA",
-    swapExecBeta: "Start small",
     swapSlippage: "Max slippage",
     swapExecFine: "New code: start with a small amount. Every swap is simulated on-chain before you sign, approvals are for the exact amount, and the swap cancels itself if you would receive less than the minimum shown.",
     histTitle: "Your recent swaps",
