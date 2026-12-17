@@ -37,7 +37,7 @@
   ]}
   </script>
   <!-- The home page has its own stylesheet; the other pages use styles.css. Bump ?v= on every release. -->
-  <link rel="stylesheet" href="assets/home.css?v=6" />
+  <link rel="stylesheet" href="assets/home.css?v=7" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -371,19 +371,46 @@
     </section>
 
     <!-- ============ TOKEN ============ -->
-    <section class="sec" id="token">
+    <!-- Before launch: [data-token-off] shows. With contractAddress in config.js: [data-token-on] shows instead (assets/mobile-nav.js) and script.js reads supply, holders and price. -->
+    <section class="sec tok" id="token">
       <div class="wrap">
-        <h2>$RETRA</h2>
-        <div data-token-off>
-          <p class="lead lead--sm">The token has not launched, and there is no sale. When it does, its only official address appears on this page.</p>
-          <div class="cells reveal">
-            <div><h3>Not launched yet</h3><p>There is no $RETRA token today. Anyone selling it is not us.</p></div>
-            <div><h3>Fair launch</h3><p>Fixed supply, no presale and no owner functions.</p></div>
-            <div><h3>Never needed</h3><p>Swapping, reading and posting callouts work without a token.</p></div>
+        <div class="tok__grid">
+          <div class="tok__copy">
+            <p class="tok__eyebrow mono">The token</p>
+            <h2 class="big">$RETRA</h2>
+            <p class="tok__status" data-token-off><i></i>Launching soon</p>
+            <p class="tok__status tok__status--live" data-token-on hidden><i></i>Live on Robinhood Chain</p>
+            <p class="lead lead--sm" data-token-off>The community token of RETRA. No presale and no private round: everyone gets the same start. Its only official address appears here and on our X account at launch.</p>
+            <p class="lead lead--sm" data-token-on hidden>The community token of RETRA. Compare the address before you trade: this is the only official one.</p>
+            <div class="cabar cabar--big tok__ca" data-ca>
+              <span class="cabar__k">Contract</span>
+              <span class="cabar__v mono" data-ca-value>Appears here at launch</span>
+            </div>
+            <div class="actions actions--left tok__actions">
+              <a class="btn btn--dark btn--glow" data-buy data-token-on hidden target="_blank" rel="noopener">Buy $RETRA</a>
+              <a class="btn btn--line" data-x href="https://x.com/retrahub" target="_blank" rel="noopener">Follow on X</a>
+            </div>
+            <dl class="tok__stats" id="tokStats" hidden>
+              <div id="tokSupply" hidden><dt>Total supply</dt><dd></dd></div>
+              <div id="tokHolders" hidden><dt>Holders</dt><dd></dd></div>
+              <div id="tokPrice" hidden><dt>Price</dt><dd></dd></div>
+            </dl>
+          </div>
+          <div class="tok__coin" aria-hidden="true">
+            <div class="tok__disc"><svg viewBox="0 0 888 486"><use href="#mark" width="888" height="486" /></svg></div>
+            <span class="tok__shadow"></span>
           </div>
         </div>
-        <div data-token-slot="home"></div>
-$1 ============ -->
+        <div class="cells reveal">
+          <div><h3>Fair launch</h3><p>Fixed supply, no presale and no owner functions.</p></div>
+          <div><h3>One address</h3><p>Any other token called $RETRA is not ours. RETRA never messages you first.</p></div>
+          <div><h3>Never needed</h3><p>Swapping, reading and posting callouts work without a token.</p></div>
+        </div>
+        <p class="after">RETRA has no income to share with holders, and a token can lose all its value.</p>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
     <section class="sec" id="faq">
       <div class="wrap split">
         <div class="faq__side">
@@ -477,7 +504,7 @@ $1 ============ -->
   <script src="assets/mobile-nav.js?v=6"></script>
   <script src="assets/sessions.js?v=1"></script>
   <script src="assets/add-network.js?v=1"></script>
-  <script src="script.js?v=17"></script>
+  <script src="script.js?v=18"></script>
   <script type="module" src="assets/activity.js?v=2"></script>
 </body>
 </html>

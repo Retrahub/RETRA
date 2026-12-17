@@ -419,6 +419,42 @@ h1 { margin-top: 26px; font-size: clamp(2.7rem, 7.6vw, 6rem); line-height: 1.01;
   .brand svg { width: 42px; height: 23px; }
   .nav .btn--sm { padding: 0 11px; font-size: 0.875rem; }
 }
+/* $RETRA token */
+.tok { background: radial-gradient(ellipse 60% 70% at 78% 40%, rgba(98, 220, 151, .18), transparent 70%), var(--bg); }
+.tok__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 48px; }
+.tok__eyebrow { color: var(--link); font-size: 0.8125rem; letter-spacing: .12em; text-transform: uppercase; }
+.tok h2 { margin-top: 14px; }
+.tok__status { display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; padding: 7px 15px; border: 1px solid #b9d9c4; border-radius: 999px; background: var(--paper); color: var(--deep); font-size: 0.9375rem; font-weight: 600; }
+.tok__status i { width: 9px; height: 9px; border-radius: 50%; background: #d9a400; box-shadow: 0 0 0 0 rgba(217, 164, 0, .5); animation: tokpulse 2s ease-out infinite; }
+.tok__status--live i { background: var(--green); box-shadow: 0 0 0 0 rgba(23, 137, 79, .5); }
+@keyframes tokpulse { 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.tok .lead { margin-top: 22px; }
+.tok__ca { display: flex; max-width: 36rem; }
+.tok__actions { margin-top: 26px; }
+.tok__stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 36rem; margin-top: 34px; border-top: 1px solid var(--line); }
+.tok__stats > div { padding: 16px 18px 0 0; }
+.tok__stats > div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.tok__stats dt { color: var(--muted); font-size: 0.875rem; }
+.tok__stats dd { margin-top: 4px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.tok__coin { position: relative; width: min(100%, 340px); aspect-ratio: 1; margin: 0 auto; }
+.tok__disc { position: absolute; inset: 6% 6% 10%; display: grid; place-items: center; border-radius: 50%; color: #f4fbf6;
+  background: radial-gradient(circle at 32% 26%, #3fbf7c, var(--green) 38%, var(--deep) 100%);
+  box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .14), inset 0 -16px 30px rgba(0, 0, 0, .22), inset 0 14px 24px rgba(255, 255, 255, .22), 0 30px 60px -24px rgba(10, 69, 39, .55);
+  animation: float 7s ease-in-out infinite; }
+.tok__disc::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, .28); }
+.tok__disc svg { width: 66%; height: auto; filter: drop-shadow(0 3px 3px rgba(0, 30, 15, .35)); }
+.tok__shadow { position: absolute; left: 22%; right: 22%; bottom: 0; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 45, 26, .3), transparent); animation: shadow 7s ease-in-out infinite; }
+.tok .cells { margin-top: 64px; }
+@media (max-width: 960px) {
+  .tok__grid { grid-template-columns: 1fr; gap: 40px; }
+  .tok__coin { width: 230px; grid-row: 1; }
+}
+@media (max-width: 600px) {
+  .tok__coin { width: 190px; }
+  .tok__stats dd { font-size: 1.25rem; }
+  .tok__stats > div { padding-right: 10px; }
+  .tok__stats > div + div { padding-left: 10px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }

@@ -206,3 +206,64 @@
     }
   })();
 })();
+
+/* $RETRA on the home page: once config.js has the address, read supply, holders and price.
+   Blockscout first; if it is down, the supply comes straight from the chain. Anything that fails stays hidden. */
+(() => {
+  "use strict";
+  const ca = String((window.RETRA_CONFIG || {}).contractAddress || "").trim();
+  const box = document.getElementById("tokStats");
+  if (!box || !/^0x[0-9a-fA-F]{40}$/.test(ca)) return;
+  const RPC = ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood.drpc.org"];
+  const num = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const big = (v) => (v >= 1e7 ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(v) : num.format(v));
+
+  const show = (id, text) => {
+    const row = document.getElementById(id);
+    if (!row || !text) return;
+    row.querySelector("dd").textContent = text;
+    row.hidden = false;
+    box.hidden = false;
+  };
+  const units = (raw, dec) => {
+    const v = BigInt(raw), d = 10n ** BigInt(dec);
+    return Number(v / d) + Number(v % d) / Number(d);
+  };
+  const price = (p) => {
+    const v = Number(p);
+    if (!(v > 0)) return "";
+    return "$" + (v >= 1 ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : v.toPrecision(3));
+  };
+  const call = async (data) => {
+    for (const url of RPC) {
+      try {
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: ca, data }, "latest"] }),
+          signal: AbortSignal.timeout(6000),
+        });
+        const j = await r.json();
+        if (j.result && j.result !== "0x") return j.result;
+      } catch {}
+    }
+    return null;
+  };
+
+  (async () => {
+    try {
+      const r = await fetch(`https://robinhoodchain.blockscout.com/api/v2/tokens/${ca}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+      if (r.ok) {
+        const t = await r.json();
+        if (t.total_supply && t.decimals != null) show("tokSupply", big(units(t.total_supply, t.decimals)));
+        const holders = t.holders_count ?? t.holders;
+        if (holders != null && Number(holders) > 0) show("tokHolders", num.format(Number(holders)));
+        show("tokPrice", price(t.exchange_rate));
+      }
+    } catch {}
+    if (document.getElementById("tokSupply").hidden) {
+      const [supply, dec] = await Promise.all([call("0x18160ddd"), call("0x313ce567")]);
+      if (supply && dec) show("tokSupply", big(units(supply, Number(BigInt(dec)))));
+    }
+  })();
+})();
