@@ -37,14 +37,13 @@
   ]}
   </script>
   <!-- The home page has its own stylesheet; the other pages use styles.css. Bump ?v= on every release. -->
-  <link rel="stylesheet" href="assets/home.css?v=7" />
+  <link rel="stylesheet" href="assets/home.css?v=8" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <!-- assets/logo.svg; #r is only the letter, for small sizes -->
     <symbol id="mark" viewBox="30 28 888 486"><path fill="currentColor" d="M894 239C904.7 209.5 907.3 197.8 907.3 183.3C907.3 88.5 796.7 37.4 638.1 37.4C353.1 37.4 39.1 205.8 39.1 338.5C39.1 446.6 167.6 504.1 344.2 504.1C540.1 504.1 728.2 416.5 797 350C698 407.9 544.6 473.8 324 473.8C194.3 473.8 82.4 405.3 82.4 340.3C82.4 202.9 369.4 66.2 636.7 66.2C780.9 66.2 867.5 133.7 867.5 188.3C867.5 203 866 216.5 863 229L894 239Z"/><path fill="currentColor" d="M204 381L345.9 173.6C362.5 149.4 388 136.9 423.3 136.9L595.8 136.9C669.5 137 703.3 155.1 703.3 186.9C703.3 233.4 649.5 266.6 583 279C629 307.8 631.8 368.2 705 373C668.1 391.6 619.9 400 602.9 400C524.3 400 522.2 352.2 424 287C426.7 271.5 441.3 267.2 461 266.7C531 262.7 569.8 233.4 569.8 209.3C569.8 192.2 550.3 184 519.3 184L467 184L340 381L204 381Z"/><path fill="currentColor" d="M812.7 183.7C831.5 246.9 822.9 246.4 894.9 266.5C822.9 286.6 831.5 286.1 812.7 352C793.9 286.1 802.5 286.6 730.5 266.5C802.5 246.4 793.9 246.9 812.7 183.7Z"/></symbol>
     <symbol id="r" viewBox="184 117 541 303"><path fill="currentColor" d="M204 381L345.9 173.6C362.5 149.4 388 136.9 423.3 136.9L595.8 136.9C669.5 137 703.3 155.1 703.3 186.9C703.3 233.4 649.5 266.6 583 279C629 307.8 631.8 368.2 705 373C668.1 391.6 619.9 400 602.9 400C524.3 400 522.2 352.2 424 287C426.7 271.5 441.3 267.2 461 266.7C531 262.7 569.8 233.4 569.8 209.3C569.8 192.2 550.3 184 519.3 184L467 184L340 381L204 381Z"/></symbol>
-    <symbol id="xlogo" viewBox="0 0 24 24"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></symbol>
   </svg>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
@@ -60,6 +59,7 @@
         <a href="callouts/#leaderboard">Leaderboard</a>
         <a href="security/">Security</a>
         <a href="docs/">Docs</a>
+        <a class="nav-token" href="#token">$RETRA</a>
         <div class="nav-more">
           <button type="button" class="nav-more__btn" aria-expanded="false" aria-controls="navMore">More</button>
           <div class="nav-more__menu" id="navMore">
@@ -69,7 +69,7 @@
           </div>
         </div>
         <a href="https://github.com/Retrahub/RETRA" target="_blank" rel="noopener">GitHub</a>
-        <a class="nav-x" data-x aria-label="RETRA on X"><svg width="15" height="15" aria-hidden="true"><use href="#xlogo" /></svg><span class="nav-x__label">X (Twitter)</span><span class="nav-x__soon">soon</span></a>
+        <a class="nav-x" data-x href="https://x.com/retrahub" target="_blank" rel="noopener">X</a>
       </nav>
       <a href="app/#swap" data-link="swap" class="btn btn--dark btn--sm">Open app</a>
       <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
@@ -488,7 +488,7 @@
         <a href="#top" class="brand"><svg width="58" height="32" aria-hidden="true"><use href="#mark" /></svg><span>RETRA</span></a>
         <nav class="footer__links" aria-label="Footer">
           <a href="app/#swap" data-link="swap">Swap</a><a href="app/#pools">Pools</a><a href="callouts/">Callouts</a><a href="callouts/#leaderboard">Leaderboard</a><a href="app/#portfolio">Portfolio</a><a href="guide/" data-link="guide">Start here</a><a href="docs/">Docs</a><a href="#status">Roadmap</a><a href="docs/#changelog">Changelog</a><a href="about/">About</a><a href="about/#contact">Contact</a><a href="https://github.com/Retrahub/RETRA" data-link="github">GitHub</a><a href="#" data-link="telegram" data-optional>Telegram</a>
-          <a class="foot-x" data-x aria-label="RETRA on X"><svg width="13" height="13" aria-hidden="true"><use href="#xlogo" /></svg>X (Twitter)<span class="foot-x__soon mono">soon</span></a>
+          <a class="foot-x" data-x href="https://x.com/retrahub" target="_blank" rel="noopener">X</a>
         </nav>
       </div>
       <div class="cabar cabar--foot" data-ca>

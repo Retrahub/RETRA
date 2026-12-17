@@ -71,6 +71,7 @@ h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; line-height
 .brand svg { flex: none; color: var(--green); }
 .nav__links { display: flex; align-items: center; gap: 22px; margin-left: auto; font-size: 0.9375rem; font-weight: 600; }
 .nav__links a:hover { color: var(--link); }
+.nav__links a.nav-token { color: var(--green); font-weight: 600; }
 .nav-x { display: inline-flex; align-items: center; gap: 10px; }
 .nav-x:not([href]), .foot-x:not([href]) { color: var(--muted); cursor: default; }
 .nav-x__label, .nav-x__soon { display: none; }

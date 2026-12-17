@@ -139,6 +139,7 @@ h1 em { color: var(--swap); }
 .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 700; font-size: 1.125rem; letter-spacing: 0.02em; }
 .nav__links { display: flex; align-items: center; gap: 22px; margin-left: auto; font-size: 0.9375rem; font-weight: 600; }
 .nav__links a { white-space: nowrap; }
+.nav__links a.nav-token { color: var(--green); font-weight: 600; }
 .nav__links a:hover, .nav__links a.is-here { color: var(--swap); }
 .nav__links a.is-here { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .nav__links .nav-x { display: inline-flex; align-items: center; gap: 10px; }
