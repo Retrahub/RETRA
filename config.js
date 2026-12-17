@@ -15,7 +15,7 @@ window.RETRA_CONFIG = {
     guide: "guide/",    // beginner guide
     docs: "docs/",      // documentation page
     github: "https://github.com/Retrahub/RETRA",      // public repository
-    x: "",              // X / Twitter account, for example "https://x.com/retra"
+    x: "https://x.com/retrahub", // X / Twitter account
     telegram: "",       // Telegram group or channel, for example "https://t.me/retra"
     explorer: "",       // the contract's page on the block explorer
   },
