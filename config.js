@@ -6,7 +6,7 @@
  */
 window.RETRA_CONFIG = {
   // The $RETRA token contract on Robinhood Chain, for example "0x1234...abcd"
-  contractAddress: "",
+  contractAddress: "0x84C74663F9b7F6168bB5020A67a0eA234B842998",
 
   links: {
     app: "app/",        // the app (Swap, Callouts)
@@ -17,7 +17,7 @@ window.RETRA_CONFIG = {
     github: "https://github.com/Retrahub/RETRA",      // public repository
     x: "https://x.com/retrahub", // X / Twitter account
     telegram: "",       // Telegram group or channel, for example "https://t.me/retra"
-    explorer: "",       // the contract's page on the block explorer
+    explorer: "https://robinhoodchain.blockscout.com/token/0x84C74663F9b7F6168bB5020A67a0eA234B842998", // the contract's page on the block explorer
   },
 
   // RETRA's server (used to show the latest callout on the home page)

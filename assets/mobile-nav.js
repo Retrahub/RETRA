@@ -16,7 +16,7 @@
 
   // $RETRA. Until config.js has a valid address the pages say it has not launched ([data-token-off]).
   // With an address, every page hides those, shows [data-token-on], writes the "live" text into its [data-token-slot],
-  // points [data-buy] at Uniswap and shows that one official address. The "live" text is only here, not in the HTML, so no reader can see it before the launch.
+  // points [data-buy] at the token's Pons page (it trades on its Pons bonding curve, then on Uniswap v4 through Pons) and shows that one official address. The "live" text is only here, not in the HTML, so no reader can see it before the launch.
   var ca = String(cfg.contractAddress || "").trim();
   var LIVE = {
     docs: '$RETRA is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. RETRA works without it.',
@@ -34,7 +34,7 @@
     });
     document.querySelectorAll("[data-token-on]").forEach(function (el) { el.hidden = false; });
     document.querySelectorAll("[data-buy]").forEach(function (el) {
-      el.href = "https://app.uniswap.org/swap?chain=robinhood&inputCurrency=ETH&outputCurrency=" + ca;
+      el.href = "https://ponsfamily.com/launchpad/" + ca.toLowerCase();
     });
     document.querySelectorAll("[data-ca]").forEach(function (bar) { bar.insertAdjacentHTML("beforeend", caButtons()); });
     document.querySelectorAll("[data-ca-value]").forEach(function (el) { el.textContent = ca; });
