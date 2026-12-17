@@ -320,7 +320,7 @@ describe("RetraSessionHook (RETRA Pools)", function () {
     });
   });
 
-  describe("caps (beta)", function () {
+  describe("caps", function () {
     it("refuses a swap above the per-swap cap (regular: 50 USDG)", async function () {
       await at(et(2027, 1, 4, 10, 0));
       await expectHookError(swapTx({ usdgIn: USDG(50.000001) }), f.hook.interface, "SwapTooLarge");

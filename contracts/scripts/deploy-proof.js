@@ -60,7 +60,7 @@ async function main() {
 
   if (n.key === "mainnet") {
     if (!process.stdin.isTTY) throw new Error("Mainnet deploys must be confirmed in your own terminal.");
-    const a = await ask("This deploys a BETA contract to Robinhood Chain mainnet with real ETH for gas. Type yes to continue: ");
+    const a = await ask("This deploys the contract to Robinhood Chain mainnet with real ETH for gas. Type yes to continue: ");
     if (a.toLowerCase() !== "yes") {
       console.log("Cancelled. Nothing was sent.");
       return;

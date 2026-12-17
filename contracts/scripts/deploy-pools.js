@@ -53,12 +53,12 @@ async function deployPools({ confirm = true, record = true, log = console.log } 
   }
   const calendarSet = exists && (await hook.calendar(cfg.CALENDAR.days[0])) !== 0n;
   log(`Calendar:   ${calendarSet ? "set" : `to set (${cfg.HOLIDAYS.length} holidays, ${cfg.EARLY_CLOSES.length} early closes)`}`);
-  log(`Beta rules: fee 0.05% regular / 0.30% pre & after / 0.50% overnight / 1.00% closed; per swap max 50/25/25/10 USDG`);
+  log(`Starting rules: fee 0.05% regular / 0.30% pre & after / 0.50% overnight / 1.00% closed; per swap max 50/25/25/10 USDG`);
 
   const work = !exists || !calendarSet || todo.length > 0;
   if (work && confirm && !fork) {
     if (!process.stdin.isTTY) throw new Error("Mainnet deploys must be confirmed in your own terminal.");
-    const a = await ask(`This deploys a BETA hook and ${todo.length} pools on Robinhood Chain mainnet (gas only, no funds). Type yes to continue: `);
+    const a = await ask(`This deploys the hook and ${todo.length} pools on Robinhood Chain mainnet (gas only, no funds). Type yes to continue: `);
     if (a.toLowerCase() !== "yes") {
       log("Cancelled. Nothing was sent.");
       return null;

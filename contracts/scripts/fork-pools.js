@@ -81,9 +81,9 @@ async function main() {
   assert.ok(q.amountOut > 0n);
   await assert.rejects(
     quoter.quoteExactInputSingle.staticCall({ poolKey: key, zeroForOne: usdgIs0, exactAmount: 500_000_000n, hookData: "0x" }),
-    "a 500 USDG quote must fail: above the beta per-swap cap"
+    "a 500 USDG quote must fail: above the per-swap cap"
   );
-  console.log("  500 USDG quote refused (above the beta cap), as expected");
+  console.log("  500 USDG quote refused (above the cap), as expected");
 
   console.log("\n== 5. Swap now (weekend on the fork: closed rules) ==");
   const before = await aapl.balanceOf(trader.address);
