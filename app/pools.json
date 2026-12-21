@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T05:10:50.073Z",
+  "generatedAt": "2026-12-21T04:03:36.303Z",
   "chainId": 4663,
   "quoter": "0x8dc178efb8111bb0973dd9d722ebeff267c98f94",
   "stateView": "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b",
@@ -15,37 +15,15 @@
   },
   "ethUsdgPools": [
     {
-      "id": "0x24107d152f14a76d292123265ae3f3c71f863fc2f4ef7ba49d64e78d28ea379e",
+      "id": "0xfcfc27959bb54eb668c0997064a1d3ef40d225d7535223d3d8cc2d7151bd5674",
       "currency0": "0x0000000000000000000000000000000000000000",
       "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-      "fee": 100,
-      "tickSpacing": 1,
+      "fee": 722,
+      "tickSpacing": 7,
       "hooks": "0x0000000000000000000000000000000000000000",
-      "lpFee": 100,
-      "liquidity": "37690321173720010",
-      "createdBlock": 1146712
-    },
-    {
-      "id": "0x54f7883914619af9105355bf83ed678bcf9f63560218ac61c9963b9503d0ba32",
-      "currency0": "0x0000000000000000000000000000000000000000",
-      "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-      "fee": 460,
-      "tickSpacing": 9,
-      "hooks": "0x0000000000000000000000000000000000000000",
-      "lpFee": 460,
-      "liquidity": "2794852558793321",
-      "createdBlock": 4429344
-    },
-    {
-      "id": "0x387bf619da4d3fb62bb276482693dba1b9b3520f573cabdfe033384a24125982",
-      "currency0": "0x0000000000000000000000000000000000000000",
-      "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-      "fee": 500,
-      "tickSpacing": 10,
-      "hooks": "0x0000000000000000000000000000000000000000",
-      "lpFee": 500,
-      "liquidity": "708489062858392",
-      "createdBlock": 169464
+      "lpFee": 722,
+      "liquidity": "53789696048",
+      "createdBlock": 139086498
     }
   ],
   "tokens": [
@@ -63,7 +41,7 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "260466398189264780",
+          "liquidity": "250082684293390092",
           "createdBlock": 8379983
         },
         {
@@ -128,19 +106,8 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "13574990646190088",
+          "liquidity": "19642526536276829",
           "createdBlock": 1576460
-        },
-        {
-          "id": "0x6444a8e0b267406a15db74ca00c4a24bdfa81ed3180f5b6d0851f8ed6f4f29c5",
-          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
-          "fee": 100,
-          "tickSpacing": 1,
-          "hooks": "0x0000000000000000000000000000000000000000",
-          "lpFee": 100,
-          "liquidity": "9613261357919514",
-          "createdBlock": 18594337
         },
         {
           "id": "0x84e2847d2fe2dab492ca065326efa51b6f7e0924f200f983b9939530834df815",
@@ -154,6 +121,17 @@
           "createdBlock": 52314444
         },
         {
+          "id": "0xcfa2927395465b03a854f3f45e9dec9fefaafe6faa3fb62396d39e579158db59",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 7000,
+          "tickSpacing": 70,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 7000,
+          "liquidity": "21674224579516",
+          "createdBlock": 137748611
+        },
+        {
           "id": "0x2d6ec380a3dc18dc4a2067ba6884835b49455cd79c8afa1f7625b6b2f85670a6",
           "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
           "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
@@ -163,6 +141,17 @@
           "lpFee": 500,
           "liquidity": "12780327839514",
           "createdBlock": 13180220
+        },
+        {
+          "id": "0x6444a8e0b267406a15db74ca00c4a24bdfa81ed3180f5b6d0851f8ed6f4f29c5",
+          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 100,
+          "tickSpacing": 1,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 100,
+          "liquidity": "10919120901662",
+          "createdBlock": 18594337
         },
         {
           "id": "0x1d6b86ca25e01a320aa392d6b64e68c364245c2071a7315e80e3e0ccb7e87cc3",
@@ -185,19 +174,8 @@
           "tickSpacing": 10,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 500,
-          "liquidity": "886850100579673256116",
+          "liquidity": "843795330753734617238",
           "createdBlock": 16020996
-        },
-        {
-          "id": "0xedaf5b20d883a50a01411912f1977077d3d94b01f6e5996f6cd14aaecc1a2a35",
-          "currency0": "0x0000000000000000000000000000000000000000",
-          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
-          "fee": 2500,
-          "tickSpacing": 25,
-          "hooks": "0x0000000000000000000000000000000000000000",
-          "lpFee": 2500,
-          "liquidity": "4350734124964511574",
-          "createdBlock": 68962564
         },
         {
           "id": "0xe2ece3c800a5304cd538658884905779465d54e1e0966ca3bcdd8b424e998740",
@@ -207,8 +185,19 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "5187157108531986409",
+          "liquidity": "5191115466191807763",
           "createdBlock": 13038080
+        },
+        {
+          "id": "0xedaf5b20d883a50a01411912f1977077d3d94b01f6e5996f6cd14aaecc1a2a35",
+          "currency0": "0x0000000000000000000000000000000000000000",
+          "currency1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "fee": 2500,
+          "tickSpacing": 25,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 2500,
+          "liquidity": "4359070426916011699",
+          "createdBlock": 68962564
         },
         {
           "id": "0xea83d1911a6c8d027650a79631aafd958e2880ab69a668c7781998523c2d5431",
@@ -248,7 +237,7 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "81247818431567115",
+          "liquidity": "54697678144667200",
           "createdBlock": 2670479
         }
       ],
@@ -284,17 +273,6 @@
       "decimals": 18,
       "pools": [
         {
-          "id": "0xe5923c8a8be481ec89a2ca784a2bbfa4235de6d88f92260fd66b660c4babf907",
-          "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
-          "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-          "fee": 500,
-          "tickSpacing": 5,
-          "hooks": "0x0000000000000000000000000000000000000000",
-          "lpFee": 500,
-          "liquidity": "3253728817041365538",
-          "createdBlock": 27032740
-        },
-        {
           "id": "0xfe2a80bb5618fd14984b92ca6d45bf5ba67443ddb1435e28b2e48df2fc1526cd",
           "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
           "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
@@ -302,7 +280,7 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "257251150669070198",
+          "liquidity": "570200999369255633",
           "createdBlock": 9349681
         },
         {
@@ -313,19 +291,19 @@
           "tickSpacing": 1,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 100,
-          "liquidity": "148092238649440992",
+          "liquidity": "238287577667612928",
           "createdBlock": 84702740
         },
         {
-          "id": "0xce8a4c040fb702aa6ef2283cc2dc16e3fa5ca963fe637c016641767537aac52f",
+          "id": "0xe5923c8a8be481ec89a2ca784a2bbfa4235de6d88f92260fd66b660c4babf907",
           "currency0": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
           "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-          "fee": 275,
-          "tickSpacing": 3,
+          "fee": 500,
+          "tickSpacing": 5,
           "hooks": "0x0000000000000000000000000000000000000000",
-          "lpFee": 275,
-          "liquidity": "71738906090744093",
-          "createdBlock": 124112802
+          "lpFee": 500,
+          "liquidity": "119225117295149083",
+          "createdBlock": 27032740
         },
         {
           "id": "0xf840a23a88418eebafeedba18aaefb9709c2e3c91ab0749962f6181e28205dd9",
@@ -359,7 +337,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "18324494029764407",
+          "liquidity": "18341617689116914",
           "createdBlock": 5324843
         }
       ]
@@ -378,7 +356,7 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "27185714519916",
+          "liquidity": "85621864810843",
           "createdBlock": 18808617
         },
         {
@@ -389,7 +367,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "13604383359727",
+          "liquidity": "13604467965404",
           "createdBlock": 847603
         },
         {
@@ -413,7 +391,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "3626644320553598083",
+          "liquidity": "3630560629321225995",
           "createdBlock": 5323007
         }
       ]
@@ -432,19 +410,8 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "13364226041556354",
+          "liquidity": "9726912415242554",
           "createdBlock": 12971135
-        },
-        {
-          "id": "0xdd04fe28b7f5fcb07b492cfd434286ff1a54b12eaa69ff00a2807fa1f2adc6a8",
-          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-          "currency1": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
-          "fee": 900,
-          "tickSpacing": 9,
-          "hooks": "0x0000000000000000000000000000000000000000",
-          "lpFee": 900,
-          "liquidity": "54203228003625",
-          "createdBlock": 52714757
         }
       ],
       "ethPools": [
@@ -456,7 +423,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "28287481179030995954",
+          "liquidity": "28284946799080844386",
           "createdBlock": 12982497
         }
       ]
@@ -475,7 +442,7 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "21478714926126445",
+          "liquidity": "19481069656532799",
           "createdBlock": 8386390
         },
         {
@@ -486,7 +453,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "584547791956",
+          "liquidity": "584664894516",
           "createdBlock": 6038546
         }
       ],
@@ -499,7 +466,7 @@
           "tickSpacing": 21,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 2100,
-          "liquidity": "76341906184575116099",
+          "liquidity": "94839506758784787757",
           "createdBlock": 69741890
         },
         {
@@ -510,7 +477,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "16120309241950539158",
+          "liquidity": "16120321404880028712",
           "createdBlock": 6032721
         }
       ]
@@ -529,7 +496,7 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "6445235027103787",
+          "liquidity": "4728331627471915",
           "createdBlock": 10379084
         },
         {
@@ -564,7 +531,7 @@
           "tickSpacing": 30,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 2990,
-          "liquidity": "15530571868428210079",
+          "liquidity": "23389074531125755513",
           "createdBlock": 55253205
         }
       ]
@@ -583,7 +550,7 @@
           "tickSpacing": 60,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 3000,
-          "liquidity": "105186683470883938",
+          "liquidity": "81383325794445036",
           "createdBlock": 6937031
         },
         {
@@ -594,19 +561,8 @@
           "tickSpacing": 3,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 310,
-          "liquidity": "2151365923786038",
+          "liquidity": "2300809008837677",
           "createdBlock": 65205116
-        },
-        {
-          "id": "0xa808e67719941dbbf6a665d6ecf78d6767b176be7109fdd051bce211e6d696eb",
-          "currency0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-          "currency1": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
-          "fee": 2000,
-          "tickSpacing": 10,
-          "hooks": "0x0000000000000000000000000000000000000000",
-          "lpFee": 2000,
-          "liquidity": "12384045639356",
-          "createdBlock": 64284110
         }
       ],
       "ethPools": [
@@ -637,7 +593,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "151365880928084423",
+          "liquidity": "93068439112887171",
           "createdBlock": 7080022
         },
         {
@@ -648,7 +604,7 @@
           "tickSpacing": 15,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 1500,
-          "liquidity": "299398320860101",
+          "liquidity": "4011768945829960",
           "createdBlock": 56093253
         }
       ],
@@ -680,7 +636,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "33872892117010373",
+          "liquidity": "32159237812987111",
           "createdBlock": 1572284
         },
         {
@@ -715,7 +671,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "9261601543267873",
+          "liquidity": "9267203822395670",
           "createdBlock": 87730151
         }
       ]
@@ -734,7 +690,7 @@
           "tickSpacing": 200,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "15596383471656242",
+          "liquidity": "13610155972830540",
           "createdBlock": 16650907
         }
       ],
@@ -766,7 +722,7 @@
           "tickSpacing": 100,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 10000,
-          "liquidity": "10588333514406460",
+          "liquidity": "9909164453029027",
           "createdBlock": 13418254
         },
         {
@@ -777,7 +733,7 @@
           "tickSpacing": 15,
           "hooks": "0x0000000000000000000000000000000000000000",
           "lpFee": 1500,
-          "liquidity": "173527026339103",
+          "liquidity": "173558454518308",
           "createdBlock": 53667316
         }
       ],
