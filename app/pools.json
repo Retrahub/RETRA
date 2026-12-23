@@ -15,15 +15,14 @@
   },
   "ethUsdgPools": [
     {
-      "id": "0xfcfc27959bb54eb668c0997064a1d3ef40d225d7535223d3d8cc2d7151bd5674",
+      "id": "0x54f7883914619af9105355bf83ed678bcf9f63560218ac61c9963b9503d0ba32",
       "currency0": "0x0000000000000000000000000000000000000000",
       "currency1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-      "fee": 722,
-      "tickSpacing": 7,
+      "fee": 460,
+      "tickSpacing": 9,
       "hooks": "0x0000000000000000000000000000000000000000",
-      "lpFee": 722,
-      "liquidity": "53789696048",
-      "createdBlock": 139086498
+      "lpFee": 460,
+      "liquidity": "4746546016255164"
     }
   ],
   "tokens": [

@@ -67,7 +67,7 @@ for (const a of addrs) {
   if (html.includes(`<tr data-addr="${a}">`)) must(new RegExp(`(<tr data-addr="${a}"><td>[^<]*</td><td>[\\s\\S]*?</td><td>)[\\s\\S]*?(</td></tr>)`), (_, x, y) => x + cell + y);
   if (html.includes(`<dd data-addr="${a}">`)) must(new RegExp(`(<dd data-addr="${a}">)[\\s\\S]*?(</dd>)`), (_, x, y) => x + cell + y);
 }
-must(/(<p class="sec-note muted" id="secCoreNote">)[\s\S]*?(<\/p>)/, (_, x, y) => `${x}Source code checked on Blockscout: ${ok} of ${addrs.length} contracts on this page are verified, so anyone can read exactly what they do.${y}`);
+must(/(<p class="sec-note muted" id="secCoreNote">)[\s\S]*?(<\/p>)/, (_, x, y) => `${x}Source code checked on Blockscout: ${ok} of ${addrs.length} Robinhood Chain contracts on this page are verified, so anyone can read exactly what they do.${y}`);
 
 // 2. owners and settings
 const abi = parseAbi(["function owner() view returns (address)", "function pendingOwner() view returns (address)", "function paused() view returns (bool)", "function maxFeedAge() view returns (uint32)"]);

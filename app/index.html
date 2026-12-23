@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=16" />
-  <link rel="stylesheet" href="app.css?v=20" />
+  <link rel="stylesheet" href="app.css?v=21" />
 </head>
 <body>
   <header class="nav">
@@ -70,7 +70,7 @@
   <main class="wrap app-main">
     <section class="app-head">
       <p class="eyebrow eyebrow--callouts" data-i18n="eyebrow">RETRA app</p>
-      <h1 data-i18n="title">Trade stock tokens on Robinhood Chain</h1>
+      <h1 data-i18n="title">Trade stock tokens on Robinhood Chain and Elysium</h1>
       <p class="muted" data-i18n="lead">Swap at the best live price, add liquidity to pools that keep market hours, and post your Uniswap v4 positions as callouts. Every number comes from the chain, and RETRA never holds your funds.</p>
     </section>
 
@@ -124,13 +124,22 @@
       <header class="positions__head">
         <div>
           <h2 data-i18n="swapTitle">Best price for stock tokens</h2>
-          <p class="muted feed__sub" data-i18n="swapSub">Live quotes from every clean Uniswap v4 pool that pairs the token with USDG or ETH on Robinhood Chain. RETRA finds the best route and you swap from your own wallet. RETRA never holds your funds.</p>
+          <p class="muted feed__sub" data-i18n="swapSub">Live quotes from every clean Uniswap v4 pool that pairs the token with a dollar or the chain's gas coin, on Robinhood Chain and Elysium. RETRA finds the best route and you swap from your own wallet. RETRA never holds your funds.</p>
         </div>
         <span class="tag tag--swap" data-i18n="swapBeta">Live</span>
       </header>
 
+      <!-- Which chain the Swap tab works on (nets.js). [data-net-only] parts show on that chain only. -->
+      <div class="swap__net">
+        <span class="mono muted" id="swapNetLabel">Chain</span>
+        <div class="seg-toggle" id="swapNet" role="group" aria-labelledby="swapNetLabel">
+          <button type="button" data-net="robinhood" class="is-active" aria-pressed="true">Robinhood Chain</button>
+          <button type="button" data-net="elysium" aria-pressed="false">Elysium</button>
+        </div>
+      </div>
+
       <!-- Connect → pick your hour → swap: what RETRA's pools charge now and at the next opening bell (session.js) -->
-      <div class="panel hours" id="swapHours"></div>
+      <div data-net-only="robinhood"><div class="panel hours" id="swapHours"></div></div>
 
       <div class="swap">
         <form class="panel swap__form" id="swapForm" novalidate>
@@ -166,7 +175,8 @@
             <span class="mono muted" data-i18n="swapToken">Stock token</span>
             <select id="swapToken" class="input"></select>
           </label>
-          <p class="swap__filter mono muted" data-i18n="swapFilter">Only pools with a fee of 1% or less and no custom hooks are shown, plus RETRA's own pools (market-hours fee). With ETH, RETRA also checks the two-step route ETH → USDG → token. Many pools on the chain charge 50–99% or run unreviewed code.</p>
+          <p class="swap__filter mono muted" data-net-only="elysium" hidden>Stock tokens on Elysium are wrapped xStocks, checked against Elysium's official bridge. Only pools with a fee of 1% or less and no custom hooks are shown. Most liquidity is paired with HYPE, so USDC goes USDC → HYPE → token in one transaction.</p>
+          <p class="swap__filter mono muted" data-net-only="robinhood" data-i18n="swapFilter">Only pools with a fee of 1% or less and no custom hooks are shown, plus RETRA's own pools (market-hours fee). With ETH, RETRA also checks the two-step route ETH → USDG → token. Many pools on the chain charge 50–99% or run unreviewed code.</p>
         </form>
 
         <div class="swap__quotes">
@@ -204,7 +214,7 @@
             <p class="fine" data-i18n="histFine">From the block explorer, newest first. Shows swaps between USDG or ETH and the stock tokens listed here, made in RETRA or in any other app.</p>
           </div>
 
-          <div class="swap__go">
+          <div class="swap__go" data-net-only="robinhood">
             <a id="swapGo" class="btn btn--ghost btn--sm" href="https://app.uniswap.org/swap?chain=robinhood" target="_blank" rel="noopener">Swap on Uniswap ↗</a>
             <p class="fine" data-i18n="swapFine">Prefer Uniswap? The same tokens and amount open in the Uniswap app, whose router picks its own route. Check the amount in your wallet before you sign. Stock tokens can lose value.</p>
           </div>
@@ -359,7 +369,7 @@
       <a href="../" data-i18n="back">← Back to the RETRA home page</a>
       <a href="../security/">Contracts &amp; security: every address RETRA uses, and how to check it</a>
       <a class="foot-x" data-x href="https://x.com/retrahub" target="_blank" rel="noopener">X</a>
-      <p data-i18n="footer">Data is read live from Robinhood Chain (public RPC), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.</p>
+      <p data-i18n="footer">Data is read live from Robinhood Chain and Elysium (public RPCs), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.</p>
     </div>
   </footer>
 
@@ -367,10 +377,10 @@
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
   <script src="../assets/wallet-links.js?v=1"></script>
   <script src="../assets/sessions.js?v=1"></script>
-  <script type="module" src="app.js?v=20"></script>
+  <script type="module" src="app.js?v=21"></script>
   <script type="module" src="session.js?v=1"></script>
-  <script type="module" src="swap.js?v=18"></script>
-  <script type="module" src="portfolio.js?v=3"></script>
+  <script type="module" src="swap.js?v=19"></script>
+  <script type="module" src="portfolio.js?v=4"></script>
   <script type="module" src="tail.js?v=2"></script>
   <script type="module" src="pools.js?v=14"></script>
   <script src="../config.js?v=11"></script>

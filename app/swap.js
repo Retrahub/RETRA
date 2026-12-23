@@ -6,24 +6,23 @@
  * trade across the two best pools pays more, RETRA offers that split route. The swap is built here
  * (swap-tx.js), simulated from the user's address and signed in the user's own wallet.
  * "Your recent swaps" reads the wallet's token transfers from Blockscout.
+ * The Chain switch does the same on Elysium (nets.js) with xStocks, HYPE and USDC from pools-elysium.json. In the code
+ * "USDG" / data.usdg means the chain's dollar and "ETH" / data.eth its gas coin, whatever their symbols are.
  */
 import {
-  createPublicClient,
   createWalletClient,
   custom,
   decodeErrorResult,
-  defineChain,
   formatUnits,
   getAddress,
   parseAbi,
   parseEventLogs,
   parseUnits,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
-import { BLOCKSCOUT_API, CHAIN, CONTRACTS } from "./chain.js?v=6";
-import { chainTransport } from "./rpc.js?v=2";
+import { BLOCKSCOUT_API } from "./chain.js?v=6";
+import { NETS } from "./nets.js?v=1";
 import {
   PERMIT2,
-  UNIVERSAL_ROUTER,
   buildExactOutCalldata,
   buildRouteCalldata,
   erc20Abi,
@@ -36,13 +35,16 @@ import {
   permit2ApproveCalldata,
   routeValue,
   routerAbi,
-} from "./swap-tx.js?v=10";
-import { DANGER, WARN, ago, chainlinkPrices, ethUsd, usd } from "./prices.js?v=1";
+} from "./swap-tx.js?v=11";
+import { DANGER, WARN, ago, chainlinkPrices, ethUsd, usd } from "./prices.js?v=2";
 import { walletProblem } from "./wallet-errors.js?v=1";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const ZERO = "0x0000000000000000000000000000000000000000";
+
+let net = NETS.robinhood; // the chain picked in the Chain switch
+let client = net.client;
 
 const STR = {
   en: {
@@ -57,14 +59,14 @@ const STR = {
     exWhyUnfilled: "the pool can't deliver that exact amount right now",
     exWhyCost: "the price moved: it would cost more than the maximum",
     exDoneOut: (amt, sym, paid, psym) => `Swapped. You received ${amt} ${sym} for about ${paid} ${psym}.`,
-    noneOut: "No pool on Robinhood Chain can deliver exactly this amount right now. Try a smaller amount.",
+    noneOut: "No pool on {chain} can deliver exactly this amount right now. Try a smaller amount.",
     loading: "Getting live quotes…",
     updated: (t, n, kind) => `Live from ${n} ${kind}${n === 1 ? "" : "s"} · updated ${t}`,
     payWith: "Pay with",
     getIn: "Receive in",
-    via: (a, b) => `Via USDG: ${a} → USDG → ${b}`,
+    via: (a, b) => `Via {mid}: ${a} → {mid} → ${b}`,
     viaWhy: "Two pools, one transaction.",
-    none: "No pool on Robinhood Chain can fill this amount right now.",
+    none: "No pool on {chain} can fill this amount right now.",
     err: "Couldn't get quotes from the chain. Trying again in a few seconds.",
     bad: "Enter an amount above zero.",
     best: "Best",
@@ -77,13 +79,13 @@ const STR = {
     noData: "The pool list couldn't be loaded.",
     exConnect: "Connect wallet",
     exNoWallet: "No wallet found in this browser. On a phone, use the “Open in …” buttons above; on a computer, install OKX Wallet, MetaMask or Rabby.",
-    exSwitch: "Switch to Robinhood Chain",
+    exSwitch: "Switch to {chain}",
     exApprove: (sym) => `Approve ${sym} (exact amount)`,
     exPermit: "Allow the Uniswap router",
     exSwap: (a, b) => `Swap ${a} → ${b}`,
     exLow: (sym) => `Not enough ${sym}`,
-    exLowEth: "Not enough ETH (keep a little for the network fee)",
-    exStepEth: "Simulate, then swap. The ETH goes with the swap, so no approval is needed",
+    exLowEth: "Not enough {gas} (keep a little for the network fee)",
+    exStepEth: "Simulate, then swap. The {gas} goes with the swap, so no approval is needed",
     exWait: "Waiting for a quote…",
     exStep1: (sym) => `Approve ${sym} for Permit2 (exact amount)`,
     exStep2: "Allow the Uniswap router through Permit2, for 30 minutes",
@@ -93,7 +95,7 @@ const STR = {
     exMin: "Minimum you get",
     exBal: "Your balance",
     exConfirm: "Confirm in your wallet…",
-    exPending: "Waiting for the transaction on Robinhood Chain…",
+    exPending: "Waiting for the transaction on {chain}…",
     exSim: "Simulating the swap on-chain…",
     exSimFail: (why) => `The swap would fail on-chain, so nothing was sent: ${why}.`,
     exWhyPrice: "the price moved past your slippage",
@@ -103,7 +105,7 @@ const STR = {
     exRejected: "Cancelled in your wallet. Nothing was sent.",
     exOpen: "Your wallet already has a request open. Open the wallet to finish or cancel it.",
     exSlow: "Sent, but not confirmed yet. It can still go through, so check the transaction before you try again.",
-    exGas: "Not enough ETH for the network fee. Nothing was sent. Add a little ETH on Robinhood Chain and try again.",
+    exGas: "Not enough {gas} for the network fee. Nothing was sent. Add a little {gas} on {chain} and try again.",
     exWalletGone: "Your wallet lost its connection. Open it, or reload this page, and try again.",
     exFailed: "The transaction failed on-chain. Only the network fee was spent.",
     exDone: (amt, sym) => `Swapped. You received ${amt} ${sym}.`,
@@ -124,15 +126,17 @@ const STR = {
     fairHead: "Real price check",
     fairCl: (sym, px, when) => `Chainlink says 1 ${sym} = ${px} (${when}).`,
     fairClOld: (sym, px, when) => `Chainlink's last price for ${sym} is ${px}, from ${when}. The US market is closed, so it isn't updating.`,
+    // xStocks: one wrapped token is slightly more than one share (reinvested dividends)
+    fairClX: (feed, px, when, sym, one) => `Chainlink's ${feed} price is ${px} (${when}, read on Robinhood Chain), which makes 1 ${sym} worth ${one}.`,
     fairRoute: (buy, px, sym, pct, side) => `This route ${buy ? "pays" : "gets"} ${px} per ${sym}, ${pct} ${side} it.`,
     fairOk: "Normal: that's the pool fee and price impact.",
     fairGood: "Better than the real price.",
     fairWarn: "More than 3% worse than the real price. Try a smaller amount or check again later.",
     fairDanger: "More than 10% worse than the real price. The pool is thin or off-price: a much smaller amount is strongly advised.",
     fairOld: "Prices can move while the market is closed, so a gap is normal now.",
-    fairEth: (px) => `ETH counted at ${px}, from the USDG/ETH pool.`,
+    fairEth: (px) => `{gas} counted at ${px}, from the {usd}/{gas} pool.`,
     fairNone: (sym) => `No Chainlink price for ${sym} on Robinhood Chain, so RETRA can't compare this route with the real price. Check a trusted quote before you swap.`,
-    fairNoEth: "Couldn't value ETH in dollars right now, so the route can't be compared with the real price.",
+    fairNoEth: "Couldn't value {gas} in dollars right now, so the route can't be compared with the real price.",
     fairLoading: "Checking the real price on Chainlink…",
     exFair: "vs real price",
     exFairVal: (pct, side) => `${pct} ${side} Chainlink`,
@@ -142,7 +146,10 @@ const STR = {
 };
 const t = (k, ...a) => {
   const v = STR.en[k];
-  return typeof v === "function" ? v(...a) : v;
+  const s = typeof v === "function" ? v(...a) : v;
+  if (typeof s !== "string" || !s.includes("{")) return s;
+  const names = { chain: net.chain.name, gas: net.chain.nativeCurrency.symbol, usd: data ? data.usdg.symbol : "USDG", mid: data ? midTok().symbol : "USDG" };
+  return s.replace(/\{(chain|gas|usd|mid)\}/g, (_, k) => names[k]);
 };
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -155,17 +162,6 @@ function fmtNum(x, max = 6) {
 }
 const fmtFee = (pips) => `${+(pips / 10000).toFixed(4)}%`;
 
-const chain = defineChain({
-  id: CHAIN.id,
-  name: CHAIN.name,
-  nativeCurrency: CHAIN.nativeCurrency,
-  rpcUrls: { default: { http: [CHAIN.rpc] } },
-  contracts: { multicall3: { address: CONTRACTS.multicall3 } },
-});
-const client = createPublicClient({
-  chain,
-  transport: chainTransport(),
-});
 const quoterAbi = parseAbi([
   "function quoteExactInputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)",
   "function quoteExactOutputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountIn, uint256 gasEstimate)",
@@ -188,10 +184,14 @@ const sides = () => {
 };
 // Pools that pair the stock token directly with the base.
 const directPools = () => (state.base === "ETH" ? token().ethPools || [] : token().pools);
-// With ETH, the two-step route through USDG: [pools of step 1, pools of step 2], or null.
-const hopPools = () => {
-  if (state.base !== "ETH" || !data.ethUsdgPools || !data.ethUsdgPools.length) return null;
-  return state.dir === "buy" ? [data.ethUsdgPools, token().pools] : [token().pools, data.ethUsdgPools];
+// The token in the middle of a two-step route: the dollar when trading against the gas coin, and the other way round.
+const midTok = () => (state.base === "ETH" ? data.usdg : data.eth);
+// The two-step route: [pools of step 1, pools of step 2], or null. With ETH through USDG; on Elysium also with USDC through HYPE.
+const hopPools = (tk = token()) => {
+  if (state.base !== "ETH" && !net.viaNative) return null;
+  const far = (state.base === "ETH" ? tk.pools : tk.ethPools) || [];
+  if (!far.length || !data.ethUsdgPools || !data.ethUsdgPools.length) return null;
+  return state.dir === "buy" ? [data.ethUsdgPools, far] : [far, data.ethUsdgPools];
 };
 // What the swap button trades: the split route when it pays more, otherwise the best route.
 const route = () => (state.quotes && state.quotes.length ? state.split || state.quotes[0] : null);
@@ -202,10 +202,9 @@ const legsOf = (r) =>
     : r.hops
       ? [
           { pool: r.hops[0], amountIn: r.amountIn },
-          { pool: r.hops[1], tokenIn: data.usdg.address, amountIn: 0n },
+          { pool: r.hops[1], tokenIn: midTok().address, amountIn: 0n },
         ]
       : [{ pool: r.pool, amountIn: r.amountIn }];
-const GAS_RESERVE = 100_000_000_000_000n; // 0.0001 ETH kept back for the network fee when paying in ETH
 
 /* ---------- real-price check (Chainlink) ---------- */
 // What one quote pays and gets, as plain numbers in token units.
@@ -215,19 +214,23 @@ const amounts = (q) => (q.exactOut ? { pay: q.inp, get: q.out } : { pay: Number(
 const payMax = (r) => (r.exactOut ? maxIn(r.inRaw, ex.bps) : r.amountIn);
 const payQuoted = (r) => (r.exactOut ? r.inRaw : r.amountIn);
 // Chainlink prices for the stock tokens and, with ETH, ETH's dollar value from the USDG/ETH pool.
+// Chainlink has no stock prices on Elysium, so they are always read on Robinhood Chain.
 async function loadRef() {
+  const base = state.base;
   const [cl, eth] = await Promise.all([
-    chainlinkPrices(client).catch(() => null),
+    chainlinkPrices(NETS.robinhood.client).catch(() => null),
     state.base === "ETH" ? ethUsd(client, data.quoter, data.ethUsdgPools, data.usdg.decimals).catch(() => null) : null,
   ]);
-  return { base: state.base, cl, ethUsd: eth };
+  return { base, cl, ethUsd: eth };
 }
 // Compare one route with Chainlink's price for the stock token. level: ok | good | warn | danger | old | none.
 function fairCheck(q) {
   const ref = state.ref;
   if (!q || !ref || ref.base !== state.base) return { level: "loading" };
   const sym = state.symbol;
-  const cl = ref.cl && ref.cl.get(sym);
+  const tk = token();
+  const feed = ref.cl && ref.cl.get(tk.feed || sym);
+  const cl = feed && { ...feed, share: feed.usd, usd: feed.usd * (tk.perShare || 1) };
   if (!cl) return { level: "none", sym };
   const perUsd = state.base === "ETH" ? ref.ethUsd : 1; // USDG counts as $1
   if (!perUsd) return { level: "noeth", sym };
@@ -252,7 +255,7 @@ function renderFair(q) {
   if (f.level === "none") text = t("fairNone", f.sym);
   else if (f.level === "noeth") text = t("fairNoEth");
   else {
-    const head = f.cl.fresh ? t("fairCl", f.sym, usd(f.cl.usd), ago(f.cl.updatedAt)) : t("fairClOld", f.sym, usd(f.cl.usd), ago(f.cl.updatedAt));
+    const head = token().feed ? t("fairClX", token().feed, usd(f.cl.share), ago(f.cl.updatedAt), f.sym, usd(f.cl.usd)) : f.cl.fresh ? t("fairCl", f.sym, usd(f.cl.usd), ago(f.cl.updatedAt)) : t("fairClOld", f.sym, usd(f.cl.usd), ago(f.cl.updatedAt));
     const verdict = { ok: t("fairOk"), good: t("fairGood"), warn: t("fairWarn"), danger: t("fairDanger"), old: f.worse >= DANGER ? t("fairDanger") : t("fairOld") }[f.level];
     text = `${head} ${t("fairRoute", f.buy, usd(f.px), f.sym, f.pct, f.side)} ${verdict}${f.ethUsd ? ` ${t("fairEth", usd(f.ethUsd))}` : ""}`;
   }
@@ -320,7 +323,7 @@ async function quoteOut(inp, out, exact, mySeq) {
     const res2 = await client.multicall({
       allowFailure: true,
       batchSize: 32768,
-      contracts: lasts.flatMap((l) => hops[0].map((p) => quoteOutCall(p, data.usdg, l.mid))),
+      contracts: lasts.flatMap((l) => hops[0].map((p) => quoteOutCall(p, midTok(), l.mid))),
     });
     if (mySeq !== seq) return null;
     lasts.forEach((l, i) =>
@@ -435,7 +438,7 @@ async function quote() {
       const res2 = await client.multicall({
         allowFailure: true,
         batchSize: 32768,
-        contracts: firsts.flatMap((f) => hops[1].map((p) => quoteCall(p, data.usdg, f.mid))),
+        contracts: firsts.flatMap((f) => hops[1].map((p) => quoteCall(p, midTok(), f.mid))),
       });
       if (mySeq !== seq) return;
       firsts.forEach((f, i) =>
@@ -484,7 +487,7 @@ function render() {
 
   // Uniswap deep link with the same tokens and amount (Uniswap's router picks its own route).
   const url = new URL("https://app.uniswap.org/swap");
-  url.searchParams.set("chain", "robinhood");
+  url.searchParams.set("chain", net.uniswap || "robinhood");
   url.searchParams.set("inputCurrency", isNative(inp.address) ? "ETH" : inp.address);
   url.searchParams.set("outputCurrency", isNative(out.address) ? "ETH" : out.address);
   if (Number(state.amount) > 0) {
@@ -575,22 +578,24 @@ function schedule(delay = 400) {
 }
 const visible = () => !$("#viewSwap").hidden && document.visibilityState === "visible";
 
-async function start() {
-  try {
-    const res = await fetch("pools.json?v=7", { headers: { accept: "application/json" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    data = await res.json();
-  } catch (e) {
-    $("#swapUpdated").textContent = t("noData");
-    return;
-  }
-  // RETRA's own pools (market-hours fee, set by the RETRA hook), once they are deployed.
+const lists = new Map(); // chain key → its pool list
+async function loadPools(n) {
+  if (lists.has(n.key)) return lists.get(n.key);
+  const res = await fetch(n.poolsFile, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const list = await res.json();
+  if (n.retraPools) await addRetraPools(list);
+  lists.set(n.key, list);
+  return list;
+}
+// RETRA's own pools (market-hours fee, set by the RETRA hook).
+async function addRetraPools(list) {
   try {
     const res = await fetch("retra-pools.json?v=1", { headers: { accept: "application/json" }, cache: "no-cache" });
     if (res.ok) {
       const retra = await res.json();
       for (const rp of retra.pools || []) {
-        const tk = data.tokens.find((x) => x.symbol === rp.symbol);
+        const tk = list.tokens.find((x) => x.symbol === rp.symbol);
         if (!tk || tk.pools.some((p) => p.id === rp.poolId)) continue;
         tk.pools.push({ id: rp.poolId, currency0: rp.currency0, currency1: rp.currency1, fee: rp.fee, tickSpacing: rp.tickSpacing, hooks: rp.hooks, lpFee: null, retra: true });
       }
@@ -598,14 +603,27 @@ async function start() {
   } catch (e) {
     /* RETRA pools are optional for quoting */
   }
+}
+
+async function start() {
+  const asked = new URLSearchParams(location.search).get("chain"); // app/?chain=elysium#swap opens on Elysium
+  if (asked && Object.hasOwn(NETS, asked)) net = NETS[asked];
+  client = net.client;
+  state.base = net.base;
+  try {
+    data = await loadPools(net);
+  } catch (e) {
+    $("#swapUpdated").textContent = t("noData");
+    return;
+  }
   const sel = $("#swapToken");
   // Option text counts the pools for the current base (and the USDG route with ETH).
   const fillTokens = () => {
-    const hub = state.base === "ETH" && data.ethUsdgPools && data.ethUsdgPools.length;
     sel.innerHTML = data.tokens
       .map((tk) => {
         const n = (state.base === "ETH" ? tk.ethPools || [] : tk.pools).length;
-        const note = `${n} pool${n === 1 ? "" : "s"}${hub ? " + via USDG" : ""}`;
+        const via = hopPools(tk) ? `via ${midTok().symbol}` : "";
+        const note = n || !via ? `${n} pool${n === 1 ? "" : "s"}${via ? ` + ${via}` : ""}` : via;
         return `<option value="${esc(tk.symbol)}">${esc(tk.symbol)} · ${esc(tk.name)} (${note})</option>`;
       })
       .join("");
@@ -631,7 +649,7 @@ async function start() {
   const defaultAmount = () => {
     const { inp, out } = sides();
     const x = state.mode === "out" ? out : inp;
-    return x === data.usdg ? "100" : isNative(x.address) ? "0.01" : "1";
+    return x === data.usdg ? "100" : isNative(x.address) ? net.nativeAmount : net.viaNative ? "0.1" : "1";
   };
   $$("#swapMode button").forEach((b) =>
     b.addEventListener("click", () => {
@@ -643,9 +661,59 @@ async function start() {
       requote();
     })
   );
+  // Words and panels that belong to one chain.
+  const showNet = () => {
+    press("#swapNet", $(`#swapNet button[data-net="${net.key}"]`));
+    $$("[data-net-only]").forEach((el) => (el.hidden = el.dataset.netOnly !== net.key));
+    $('#swapBase button[data-base="USDG"]').textContent = data.usdg.symbol;
+    if (data.eth) $('#swapBase button[data-base="ETH"]').textContent = data.eth.symbol;
+    press("#swapBase", $(`#swapBase button[data-base="${state.base}"]`));
+  };
+  let netSeq = 0;
+  async function setNet(key) {
+    if (key === net.key || ex.busy) return; // never switch in the middle of a transaction
+    const mine = ++netSeq;
+    const next = NETS[key];
+    let list;
+    try {
+      list = await loadPools(next);
+    } catch (e) {
+      if (mine === netSeq) $("#swapUpdated").textContent = t("noData");
+      return;
+    }
+    if (mine !== netSeq || ex.busy) return;
+    seq++; // answers still on their way belong to the other chain
+    exSeq++;
+    const stock = token() ? token().feed || token().symbol : "";
+    net = next;
+    client = net.client;
+    data = list;
+    state.symbol = (data.tokens.find((x) => (x.feed || x.symbol) === stock) || data.tokens[0]).symbol;
+    state.base = net.base;
+    state.loading = false;
+    state.error = null;
+    state.ref = null;
+    state.amount = defaultAmount();
+    $("#swapAmount").value = state.amount;
+    ex.chainOk = null;
+    exMessage("");
+    showNet();
+    fillTokens();
+    requote();
+    loadHistory();
+    refreshChainId().then(refreshExec);
+  }
+  $$("#swapNet button").forEach((b) => b.addEventListener("click", () => setNet(b.dataset.net)));
+  state.amount = defaultAmount();
+  $("#swapAmount").value = state.amount;
+  showNet();
+
   // Other tabs (Portfolio, Pools) open the Swap tab on a token: { symbol, dir: "buy" | "sell", base: "USDG" | "ETH", mode?: "in" | "out", amount? }.
-  window.addEventListener("retra:swap", (e) => {
+  // They are about Robinhood Chain, so the switch goes back there first.
+  window.addEventListener("retra:swap", async (e) => {
     const d = e.detail || {};
+    await setNet("robinhood");
+    if (net.key !== "robinhood") return;
     if (d.symbol && data.tokens.some((x) => x.symbol === d.symbol)) state.symbol = d.symbol;
     if (d.dir === "buy" || d.dir === "sell") state.dir = d.dir;
     if ((d.base === "USDG" || (d.base === "ETH" && data.eth)) && d.base !== state.base) state.base = d.base;
@@ -705,7 +773,7 @@ async function start() {
    Paying in ETH skips steps 1 and 2: the ETH is sent with step 3.
    ========================================================= */
 const wallet = () => window.ethereum;
-const walletClient = () => (wallet() ? createWalletClient({ chain, transport: custom(wallet()) }) : null);
+const walletClient = () => (wallet() ? createWalletClient({ chain: net.viem, transport: custom(wallet()) }) : null);
 const ex = { account: null, chainOk: null, bps: 50, info: null, busy: false, msg: "", args: [], tone: "", tx: null, added: null };
 const swapEventAbi = parseAbi([
   "event Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)",
@@ -726,7 +794,7 @@ const exText = () => (ex.msg && STR.en[ex.msg] !== undefined ? t(ex.msg, ...ex.a
 async function refreshChainId() {
   if (!wallet() || !ex.account) return (ex.chainOk = null);
   try {
-    ex.chainOk = parseInt(await wallet().request({ method: "eth_chainId" }), 16) === CHAIN.id;
+    ex.chainOk = parseInt(await wallet().request({ method: "eth_chainId" }), 16) === net.chain.id;
   } catch (e) {
     ex.chainOk = null;
   }
@@ -754,7 +822,7 @@ async function refreshExec() {
       contracts: [
         { address: inp.address, abi: erc20Abi, functionName: "balanceOf", args: [ex.account] },
         { address: inp.address, abi: erc20Abi, functionName: "allowance", args: [ex.account, PERMIT2] },
-        { address: PERMIT2, abi: permit2Abi, functionName: "allowance", args: [ex.account, inp.address, UNIVERSAL_ROUTER] },
+        { address: PERMIT2, abi: permit2Abi, functionName: "allowance", args: [ex.account, inp.address, net.router] },
       ],
     });
     if (mySeq !== exSeq) return;
@@ -778,7 +846,7 @@ function nextStep() {
   if (!best || !ex.info) return { key: "wait" };
   // ETH is sent with the swap (for an exact output: the maximum, the unused part comes back); a token only
   // needs what the swap is quoted to take.
-  const need = ex.info.native ? payMax(best) + GAS_RESERVE : payQuoted(best);
+  const need = ex.info.native ? payMax(best) + net.gasReserve : payQuoted(best);
   if (ex.info.balance < need) return { key: "low" };
   if (ex.info.needApprove) return { key: "approve" };
   if (ex.info.needPermit) return { key: "permit" };
@@ -843,7 +911,7 @@ function renderExec() {
   msg.dataset.tone = ex.tone;
   msg.innerHTML =
     esc(exText()) +
-    (ex.tx ? ` <a href="${esc(`${CHAIN.explorer}/tx/${ex.tx}`)}" target="_blank" rel="noopener">${esc(t("exTx"))}</a>` : "") +
+    (ex.tx ? ` <a href="${esc(`${net.chain.explorer}/tx/${ex.tx}`)}" target="_blank" rel="noopener">${esc(t("exTx"))}</a>` : "") +
     (ex.added ? ` <button type="button" class="btn btn--ghost btn--sm" id="swapAddToken">${esc(t("exAdd", ex.added.symbol))}</button>` : "");
   const add = $("#swapAddToken");
   if (add) add.addEventListener("click", () => watchAsset(ex.added));
@@ -869,7 +937,7 @@ function whyFailed(e) {
 // Send one transaction from the user's wallet and wait for it on-chain.
 async function sendTx(to, dataHex, value = 0n) {
   exMessage("exConfirm");
-  const hash = await walletClient().sendTransaction({ account: ex.account, to, data: dataHex, value, chain });
+  const hash = await walletClient().sendTransaction({ account: ex.account, to, data: dataHex, value, chain: net.viem });
   exMessage("exPending", "", hash);
   const receipt = await client.waitForTransactionReceipt({ hash, timeout: 180000 }).catch((e) => {
     throw Object.assign(e, { hash });
@@ -882,7 +950,7 @@ async function sendTx(to, dataHex, value = 0n) {
 async function freshQuote(r, inp) {
   if (r.hops) {
     const [[mid]] = await client.multicall({ allowFailure: false, contracts: [quoteCall(r.hops[0], inp, r.amountIn)] });
-    const [[got]] = await client.multicall({ allowFailure: false, contracts: [quoteCall(r.hops[1], data.usdg, mid)] });
+    const [[got]] = await client.multicall({ allowFailure: false, contracts: [quoteCall(r.hops[1], midTok(), mid)] });
     return got;
   }
   const fresh = await client.multicall({ allowFailure: false, contracts: legsOf(r).map((l) => quoteCall(l.pool, inp, l.amountIn)) });
@@ -893,7 +961,7 @@ async function freshQuote(r, inp) {
 async function freshQuoteOut(r, out) {
   if (r.hops) {
     const [[mid]] = await client.multicall({ allowFailure: false, contracts: [quoteOutCall(r.hops[1], out, r.amountOut)] });
-    const [[inRaw]] = await client.multicall({ allowFailure: false, contracts: [quoteOutCall(r.hops[0], data.usdg, mid)] });
+    const [[inRaw]] = await client.multicall({ allowFailure: false, contracts: [quoteOutCall(r.hops[0], midTok(), mid)] });
     return { inRaw, mid };
   }
   const [[inRaw]] = await client.multicall({ allowFailure: false, contracts: [quoteOutCall(r.pool, out, r.amountOut)] });
@@ -909,7 +977,7 @@ async function swapExactOut(best, inp, out) {
   const inMax = maxIn(fresh.inRaw, ex.bps);
   const legs = best.hops
     ? [
-        { pool: best.hops[1], tokenIn: data.usdg.address, amountInMaximum: maxIn(fresh.mid, ex.bps) },
+        { pool: best.hops[1], tokenIn: midTok().address, amountInMaximum: maxIn(fresh.mid, ex.bps) },
         { pool: best.hops[0], tokenIn: inp.address },
       ]
     : [{ pool: best.pool, tokenIn: inp.address }];
@@ -923,16 +991,16 @@ async function swapExactOut(best, inp, out) {
   });
   const value = exactOutValue({ tokenIn: inp.address, amountInMaximum: inMax });
   try {
-    await client.call({ account: ex.account, to: UNIVERSAL_ROUTER, data: calldata, value });
+    await client.call({ account: ex.account, to: net.router, data: calldata, value });
   } catch (e) {
     ex.busy = false;
     return exMessage("exSimFail", "error", null, null, [whyFailed(e)]);
   }
-  const receipt = await sendTx(UNIVERSAL_ROUTER, calldata, value);
+  const receipt = await sendTx(net.router, calldata, value);
   const received = receivedFrom(receipt, legs, out);
   const got = fmtNum(Number(formatUnits(received ?? best.amountOut, out.decimals)));
   const paid = fmtNum(Number(formatUnits(fresh.inRaw, inp.decimals)));
-  const addable = out.symbol === "USDG" || isNative(out.address) ? null : out;
+  const addable = out === data.usdg || isNative(out.address) ? null : out;
   exMessage("exDoneOut", "ok", receipt.transactionHash, addable, [got, out.symbol, paid, inp.symbol]);
   setTimeout(loadHistory, 6000);
 }
@@ -949,7 +1017,7 @@ function receivedFrom(receipt, legs, out) {
     return log ? BigInt(log.data) : null;
   }
   const swaps = parseEventLogs({ abi: swapEventAbi, logs: receipt.logs, eventName: "Swap" }).filter(
-    (e) => e.address.toLowerCase() === CONTRACTS.poolManager.toLowerCase()
+    (e) => e.address.toLowerCase() === net.poolManager.toLowerCase()
   );
   let total = 0n;
   for (const l of legs) {
@@ -989,12 +1057,12 @@ async function onSwapClick() {
       loadHistory();
     } else if (step.key === "switch") {
       try {
-        await wallet().request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN.hex }] });
+        await wallet().request({ method: "wallet_switchEthereumChain", params: [{ chainId: net.chain.hex }] });
       } catch (e) {
         if ((e?.code ?? e?.data?.originalError?.code) !== 4902) throw e;
         await wallet().request({
           method: "wallet_addEthereumChain",
-          params: [{ chainId: CHAIN.hex, chainName: CHAIN.name, nativeCurrency: CHAIN.nativeCurrency, rpcUrls: [CHAIN.rpc], blockExplorerUrls: [CHAIN.explorer] }],
+          params: [{ chainId: net.chain.hex, chainName: net.chain.name, nativeCurrency: net.chain.nativeCurrency, rpcUrls: [net.chain.rpc], blockExplorerUrls: [net.chain.explorer] }],
         });
       }
       await refreshChainId();
@@ -1009,7 +1077,7 @@ async function onSwapClick() {
         exMessage("exStepDone", "ok");
       } else if (step.key === "permit") {
         const expiration = Math.floor(Date.now() / 1000) + 1800;
-        await sendTx(PERMIT2, permit2ApproveCalldata(inp.address, payMax(best), expiration));
+        await sendTx(PERMIT2, permit2ApproveCalldata(inp.address, payMax(best), expiration, net.router));
         exMessage("exStepDone", "ok");
       } else if (step.key === "swap") {
         // Far worse than Chainlink's live price: ask before going on.
@@ -1030,15 +1098,15 @@ async function onSwapClick() {
         });
         const value = routeValue({ legs, tokenIn: inp.address }); // ETH sent with the swap (0 for tokens)
         try {
-          await client.call({ account: ex.account, to: UNIVERSAL_ROUTER, data: calldata, value });
+          await client.call({ account: ex.account, to: net.router, data: calldata, value });
         } catch (e) {
           ex.busy = false;
           return exMessage("exSimFail", "error", null, null, [whyFailed(e)]);
         }
-        const receipt = await sendTx(UNIVERSAL_ROUTER, calldata, value);
+        const receipt = await sendTx(net.router, calldata, value);
         const received = receivedFrom(receipt, legs, out);
         const got = fmtNum(Number(formatUnits(received ?? quoted, out.decimals)));
-        const addable = out.symbol === "USDG" || isNative(out.address) ? null : out;
+        const addable = out === data.usdg || isNative(out.address) ? null : out;
         exMessage("exDone", "ok", receipt.transactionHash, addable, [got, out.symbol]);
         setTimeout(loadHistory, 6000); // the explorer indexes new blocks after a few seconds
       }
@@ -1062,7 +1130,8 @@ async function loadHistory() {
   const list = $("#swapHistoryList");
   if (!box || !data) return;
   const acct = ex.account;
-  if (!acct) {
+  if (!acct || !net.history) {
+    histSeq++;
     box.hidden = true;
     return;
   }
@@ -1149,7 +1218,7 @@ async function loadHistory() {
             ? t("histSell", fin, inTok.symbol, fout, outTok.symbol)
             : `${fin} ${inTok.symbol} → ${fout} ${outTok.symbol}`;
         const when = e.time ? new Date(e.time).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-        return `<li><span class="swap__histdir ${isBuy ? "is-buy" : isSell ? "is-sell" : ""}">${isBuy ? "Buy" : isSell ? "Sell" : "Swap"}</span><span>${esc(text)}</span><a class="mono muted" href="${esc(`${CHAIN.explorer}/tx/${e.hash}`)}" target="_blank" rel="noopener">${esc(when)} ↗</a></li>`;
+        return `<li><span class="swap__histdir ${isBuy ? "is-buy" : isSell ? "is-sell" : ""}">${isBuy ? "Buy" : isSell ? "Sell" : "Swap"}</span><span>${esc(text)}</span><a class="mono muted" href="${esc(`${net.chain.explorer}/tx/${e.hash}`)}" target="_blank" rel="noopener">${esc(when)} ↗</a></li>`;
       })
       .join("");
   } catch (e) {

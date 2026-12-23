@@ -10,7 +10,7 @@
 import { createPublicClient, defineChain, formatUnits, getAddress, isAddress, parseAbi, parseUnits } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { CHAIN, CONTRACTS } from "./chain.js?v=6";
 import { chainTransport } from "./rpc.js?v=2";
-import { ago, chainlinkPrices, ethUsd, usd } from "./prices.js?v=1";
+import { ago, chainlinkPrices, ethUsd, usd } from "./prices.js?v=2";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) =>
@@ -269,7 +269,7 @@ async function start() {
   if (!$("#viewPortfolio")) return;
   shell();
   try {
-    const res = await fetch("pools.json?v=7", { headers: { accept: "application/json" } });
+    const res = await fetch("pools.json?v=8", { headers: { accept: "application/json" } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
   } catch (e) {

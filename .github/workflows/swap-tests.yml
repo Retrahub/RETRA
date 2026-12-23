@@ -15,6 +15,9 @@ on:
       - app/swap-tx.js
       - app/pools.json
       - tools/swap-sim.mjs
+      - app/nets.js
+      - app/pools-elysium.json
+      - tools/swap-sim-elysium.mjs
       - app/lp-tx.js
       - app/retra-pools.json
       - tools/pools-sim.mjs
@@ -48,6 +51,10 @@ jobs:
 
       - name: Simulate swaps (reads public chain data only)
         run: node tools/swap-sim.mjs AAPL NVDA TSLA SPY
+
+      - name: Simulate swaps on Elysium (reads public chain data only)
+        if: ${{ !cancelled() }}
+        run: node tools/swap-sim-elysium.mjs
 
       # Runs even when a swap check failed, so one email shows both results.
       - name: Simulate RETRA Pools (reads public chain data only)

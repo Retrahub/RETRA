@@ -32,12 +32,12 @@ const RETRA_HOOK = "0x5eaa678171bc8852a8b7f70999224e36e63a20c0"; // RETRA Pools:
 const STR = {
   en: {
     eyebrow: "RETRA app",
-    title: "Trade stock tokens on Robinhood Chain",
+    title: "Trade stock tokens on Robinhood Chain and Elysium",
     lead: "Swap at the best live price, add liquidity to pools that keep market hours, and post your Uniswap v4 positions as callouts. Every number comes from the chain, and RETRA never holds your funds.",
     tabSwap: "Swap",
     tabPools: "Pools",
     swapTitle: "Best price for stock tokens",
-    swapSub: "Live quotes from every clean Uniswap v4 pool that pairs the token with USDG or ETH on Robinhood Chain. RETRA finds the best route and you swap from your own wallet. RETRA never holds your funds.",
+    swapSub: "Live quotes from every clean Uniswap v4 pool that pairs the token with a dollar or the chain's gas coin, on Robinhood Chain and Elysium. RETRA finds the best route and you swap from your own wallet. RETRA never holds your funds.",
     swapBeta: "Live",
     swapBuy: "Buy",
     swapSell: "Sell",
@@ -157,7 +157,7 @@ const STR = {
     err_no_position: "That position doesn't exist on Robinhood Chain.",
     err_network: "Couldn't reach the RETRA server. Check your connection and try again.",
     back: "← Back to the RETRA home page",
-    footer: "Data is read live from Robinhood Chain (public RPC), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.",
+    footer: "Data is read live from Robinhood Chain and Elysium (public RPCs), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.",
   },
 };
 170

@@ -67,16 +67,18 @@ export async function chainlinkPrices(client) {
   return cache.pending;
 }
 
-let ethCache = { at: 0, usd: null };
-/** USD per ETH from the best of the given USDG/ETH pools (quote for 0.1 ETH). null when none quotes. */
+const ethCaches = new Map(); // one per chain, by its quoter address
+/** USD per gas coin (ETH, or HYPE on Elysium) from the best of the given dollar pools (quote for 0.1).
+    A nearly empty pool, which pays far less per coin for 0.1 than for 0.001, doesn't count. null when none is left. */
 export async function ethUsd(client, quoter, pools, usdgDecimals = 6) {
-  if (ethCache.usd && Date.now() - ethCache.at < 60_000) return ethCache.usd;
+  const ethCache = ethCaches.get(quoter);
+  if (ethCache && Date.now() - ethCache.at < 60_000) return ethCache.usd;
   if (!pools || !pools.length) return null;
-  const probe = 100_000_000_000_000_000n; // 0.1 ETH
+  const probes = [100_000_000_000_000_000n, 1_000_000_000_000_000n]; // 0.1 and 0.001
   const res = await client.multicall({
     allowFailure: true,
     batchSize: 32768,
-    contracts: pools.map((p) => ({
+    contracts: pools.flatMap((p) => probes.map((exactAmount) => ({
       address: quoter,
       abi: quoterAbi,
       functionName: "quoteExactInputSingle",
@@ -84,17 +86,22 @@ export async function ethUsd(client, quoter, pools, usdgDecimals = 6) {
         {
           poolKey: { currency0: p.currency0, currency1: p.currency1, fee: p.fee, tickSpacing: p.tickSpacing, hooks: p.hooks },
           zeroForOne: p.currency0.toLowerCase() === "0x0000000000000000000000000000000000000000",
-          exactAmount: probe,
+          exactAmount,
           hookData: "0x",
         },
       ],
-    })),
+    }))),
   });
   let best = 0n;
-  for (const r of res) if (r.status === "success" && r.result[0] > best) best = r.result[0];
+  const paid = (r) => (r.status === "success" ? r.result[0] : 0n);
+  for (let i = 0; i < res.length; i += 2) {
+    const [big, small] = [paid(res[i]), paid(res[i + 1])];
+    if (big > best && big * 10n >= small * 100n * 9n) best = big;
+  }
   if (best === 0n) return null;
-  ethCache = { at: Date.now(), usd: Number(formatUnits(best, usdgDecimals)) * 10 };
-  return ethCache.usd;
+  const value = Number(formatUnits(best, usdgDecimals)) * 10;
+  ethCaches.set(quoter, { at: Date.now(), usd: value });
+  return value;
 }
 
 /** "4 min ago", "3 h ago", or a date for old prices ("Fri, Dec 4, 4:00 PM"). */

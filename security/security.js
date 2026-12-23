@@ -75,7 +75,7 @@ async function fillAddresses() {
       })
     );
   }
-  if (done === cells.length) $("#secCoreNote").textContent = `Source code checked on Blockscout: ${ok} of ${done} contracts on this page are verified, so anyone can read exactly what they do.`;
+  if (done === cells.length) $("#secCoreNote").textContent = `Source code checked on Blockscout: ${ok} of ${done} Robinhood Chain contracts on this page are verified, so anyone can read exactly what they do.`;
 }
 
 async function fillOwners() {
@@ -115,7 +115,7 @@ async function fillTokens() {
   const body = $("#secTokens tbody");
   if ($$("[data-px]", body).length) return fillPrices(); // the list is already on the page
   try {
-    const res = await fetch("../app/pools.json?v=7", { headers: { accept: "application/json" } });
+    const res = await fetch("../app/pools.json?v=8", { headers: { accept: "application/json" } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const f = await feeds();

@@ -177,11 +177,13 @@ async function cleanPools(logs, tokenIn, probe) {
   });
   return out;
 }
-// Keep pools that quote within `keepWithin` of the best one, at most `max`, best first.
+// Keep pools that quote within `keepWithin` of the best one, at most `max`, best first. When the next two agree with each
+// other (within 5%), measure from them instead: one small pool with a price far off must not push out the real ones.
 function nearBest(pools, { keepWithin, max }) {
   const sorted = [...pools].sort((a, b) => (b.quoted > a.quoted ? 1 : b.quoted < a.quoted ? -1 : 0));
   if (!sorted.length) return [];
-  const floor = Number(sorted[0].quoted) * keepWithin;
+  const [a, b, c] = sorted.map((p) => Number(p.quoted));
+  const floor = (c >= b * 0.95 ? b : a) * keepWithin;
   return sorted.filter((p) => Number(p.quoted) >= floor).slice(0, max);
 }
 const strip = ({ quoted, ...p }) => p;

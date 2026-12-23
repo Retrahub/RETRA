@@ -145,6 +145,8 @@
 .composer__foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
 
 /* swap */
+[data-net-only][hidden] { display: none; }
+.swap__net { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
 .swap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
 .swap__form { display: grid; gap: 16px; min-width: 0; }
 .swap__form .input { flex: 1 1 0; width: 100%; min-width: 0; }

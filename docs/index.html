@@ -162,17 +162,25 @@
           </figure>
           <ul>
             <li><strong>Clean pools only:</strong> a fee of 1% or less and no custom hook, plus RETRA's own pools.</li>
-            <li><strong>Routes:</strong> the best pool, a split over two pools when that pays more, or ETH → USDG → token.</li>
+            <li><strong>Routes:</strong> the best pool, a split over two pools when that pays more, or two steps in one transaction: ETH → USDG → token.</li>
             <li><strong>Real-price check:</strong> a warning when the route is more than 3% worse than Chainlink, and a confirmation above 10%.</li>
             <li><strong>Before you sign:</strong> the swap is simulated from your address. Approvals are for the exact amount, and the router's permission ends after 30 minutes.</li>
             <li><strong>Minimum received:</strong> if the swap would pay less, it cancels itself.</li>
+          </ul>
+          <h3 id="elysium">Swap on Elysium</h3>
+          <p><a href="../app/?chain=elysium#swap">Swap also works on Elysium</a>, Kinetiq's network built on HyperEVM (chain ID 99901, gas paid in HYPE). Pick it with the Chain switch in the Swap tab.</p>
+          <ul>
+            <li><strong>Tokens:</strong> NVIDIA, S&amp;P 500 and Nasdaq xStocks (wNVDAx, wSPYx, wQQQx), paid with HYPE or USDC. More appear when clean pools for them exist.</li>
+            <li><strong>Route:</strong> most liquidity is paired with HYPE, so USDC goes USDC → HYPE → token in one transaction. These pools are small: check the price impact.</li>
+            <li><strong>Real-price check:</strong> the Chainlink price is read on Robinhood Chain and adjusted for what one wrapped token is worth, because one is slightly more than one share.</li>
+            <li><strong>Only on Robinhood Chain:</strong> RETRA Pools, callouts, Tail, Portfolio and $RETRA. The pools need a Chainlink stock price on their own chain, and we have not found one on Elysium yet.</li>
           </ul>
           <p>Every contract your swap touches is listed on the <a href="../security/#swap">security page</a>.</p>
         </section>
 
         <section id="fees">
           <h2>Fees</h2>
-          <p>RETRA adds no fee. You pay the pool's own fee and network gas in ETH. Signing in and posting callouts are free.</p>
+          <p>RETRA adds no fee. You pay the pool's own fee and network gas (ETH on Robinhood Chain, HYPE on Elysium). Signing in and posting callouts are free.</p>
           <div class="doc-scroll">
             <table class="doc-table">
               <thead><tr><th>Swap fee in a RETRA pool</th><th>Share</th></tr></thead>
@@ -246,7 +254,7 @@ node serve.js</code></pre>
           <h2>Roadmap</h2>
           <p>Versions ship in this order. The months are targets, not promises: anything that handles your money ships when its tests pass, even if that is later.</p>
           <div class="road">
-            <div class="road__step road__step--live"><h3>Live now: v0.6</h3><ul><li>12 market-hours pools</li><li>Callouts with checks from the chain, and a caller leaderboard</li><li>Tail: copy a callout's range with your own size</li><li>Swap with route comparison</li></ul></div>
+            <div class="road__step road__step--live"><h3>Live now: v0.6</h3><ul><li>12 market-hours pools</li><li>Callouts with checks from the chain, and a caller leaderboard</li><li>Tail: copy a callout's range with your own size</li><li>Swap with route comparison, on Robinhood Chain and Elysium</li></ul></div>
             <div class="road__step"><h3>Next</h3><ul><li><strong>v0.7, February 2027.</strong> More stock tokens</li><li><strong>v0.8, March 2027.</strong> Contract ownership moved to a multi-signature wallet</li></ul></div>
             <div class="road__step"><h3>Later</h3><ul><li><strong>Opening auction, mid-2027 at the earliest.</strong> Orders collected before 09:30 in New York all trade at one price, so nobody wins by being a second faster.</li><li>First a written design you can comment on, then a test version without real money.</li></ul></div>
           </div>
@@ -265,6 +273,7 @@ node serve.js</code></pre>
           <h2>Changelog</h2>
           <p>The main changes per version. Changes since 16 December 2026 are also listed one by one in the <a href="https://github.com/Retrahub/RETRA/commits/main" target="_blank" rel="noopener">commit history</a>.</p>
           <dl class="gloss log">
+            <div><dt>Elysium <time datetime="2026-12-23">23 December 2026</time></dt><dd>The Swap tab works on a second chain, Elysium: NVIDIA, S&amp;P 500 and Nasdaq xStocks with HYPE or USDC. RETRA Pools, callouts and $RETRA stay on Robinhood Chain.</dd></div>
             <div><dt>$RETRA <time datetime="2026-12-17">17 December 2026</time></dt><dd>The $RETRA token launched on Pons with a 2% creator tax, RETRA's first income. Its address is on every page, and Buy $RETRA opens its Pons page.</dd></div>
             <div><dt>v0.6 <time datetime="2026-12-15">15 December 2026</time></dt><dd>Tail: copy a callout's pool and price range with your own size, without leaving RETRA. It reads the position from the chain, refuses unknown tokens and hooks, checks the pool price against Chainlink and tests the transaction before you sign.</dd></div>
             <div><dt>v0.5 <time datetime="2026-12-15">15 December 2026</time></dt><dd>Caller leaderboard scored with Chainlink prices. Live callouts page with the transaction behind each callout. Docs, About and contact, How to start, fee split and impermanent loss explained. The same menu on every page. Search and sorting for callouts, live activity numbers on the home page, clearer wallet messages. The first real callout.</dd></div>

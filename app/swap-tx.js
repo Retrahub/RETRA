@@ -1,5 +1,5 @@
 /*
- * RETRA Swap: transaction builder for Uniswap v4 swaps on Robinhood Chain, through one pool, split
+ * RETRA Swap: transaction builder for Uniswap v4 swaps on Robinhood Chain and Elysium, through one pool, split
  * across several pools, or in two steps through USDG (ETH → USDG → stock token and back), always in one
  * transaction. Exact input ("I pay 100 USDG") or exact output ("I want exactly 1 AAPL",
  * buildExactOutCalldata below).
@@ -202,5 +202,5 @@ export function buildSwapCalldata({ pool, tokenIn, tokenOut, amountIn, amountOut
 export const erc20ApproveCalldata = (amount) =>
   encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [PERMIT2, amount] });
 
-export const permit2ApproveCalldata = (token, amount, expiration) =>
-  encodeFunctionData({ abi: permit2Abi, functionName: "approve", args: [token, UNIVERSAL_ROUTER, amount, expiration] });
+export const permit2ApproveCalldata = (token, amount, expiration, router = UNIVERSAL_ROUTER) =>
+  encodeFunctionData({ abi: permit2Abi, functionName: "approve", args: [token, router, amount, expiration] });

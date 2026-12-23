@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-12-23T16:42:12.196Z",
+  "chainId": 99901,
+  "quoter": "0x379F556c5a748BD7Cc9baF0F7A344094Ac1814f5",
+  "stateView": "0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE",
+  "usdg": {
+    "symbol": "USDC",
+    "address": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+    "decimals": 6
+  },
+  "eth": {
+    "symbol": "HYPE",
+    "address": "0x0000000000000000000000000000000000000000",
+    "decimals": 18
+  },
+  "ethUsdgPools": [
+    {
+      "id": "0xb3032695ffb0a66e6342876dd2386835471466cb2bb70f341947d98a69e265cc",
+      "currency0": "0x0000000000000000000000000000000000000000",
+      "currency1": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+      "fee": 3000,
+      "tickSpacing": 60,
+      "hooks": "0x0000000000000000000000000000000000000000",
+      "lpFee": 3000,
+      "liquidity": "324845938336231826",
+      "createdBlock": 2213865
+    },
+    {
+      "id": "0x7766bc8f2fd542e52b6cbeac406cf0f49e353aa38963ccaf0adc1e9fbeaa62e5",
+      "currency0": "0x0000000000000000000000000000000000000000",
+      "currency1": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+      "fee": 10000,
+      "tickSpacing": 200,
+      "hooks": "0x0000000000000000000000000000000000000000",
+      "lpFee": 10000,
+      "liquidity": "2640236454322291",
+      "createdBlock": 586945
+    }
+  ],
+  "tokens": [
+    {
+      "symbol": "wNVDAx",
+      "name": "NVIDIA xStock",
+      "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+      "decimals": 18,
+      "feed": "NVDA",
+      "perShare": 1.0028200945446666,
+      "pools": [],
+      "ethPools": [
+        {
+          "id": "0x3c916432c8fe3ad1faaee2223e8d1e3fb3a3894ce93218a86e69884efcc229dc",
+          "currency0": "0x0000000000000000000000000000000000000000",
+          "currency1": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "1283493018286137408410",
+          "createdBlock": 3019940
+        }
+      ]
+    },
+    {
+      "symbol": "wSPYx",
+      "name": "SP500 xStock",
+      "address": "0x437c847644ff22Cbcf0eA56896aA25504Aad93b4",
+      "decimals": 18,
+      "feed": "SPY",
+      "perShare": 1.0097654634480615,
+      "pools": [],
+      "ethPools": [
+        {
+          "id": "0xd94125778d903b6eff55896e4b86a1a2ce62a38aca095a3e460d0b4cdc523a85",
+          "currency0": "0x0000000000000000000000000000000000000000",
+          "currency1": "0x437c847644ff22Cbcf0eA56896aA25504Aad93b4",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "183927189014568186525",
+          "createdBlock": 4890746
+        }
+      ]
+    },
+    {
+      "symbol": "wQQQx",
+      "name": "Nasdaq xStock",
+      "address": "0x9039Ebd84eE2a0e198EB265E692390762995872C",
+      "decimals": 18,
+      "feed": "QQQ",
+      "perShare": 1.004680009583203,
+      "pools": [],
+      "ethPools": [
+        {
+          "id": "0x8b7d407d46cf79729eb5c6e36d53b065feb5bab7c13ae87dbc6bd35b0a3220d2",
+          "currency0": "0x0000000000000000000000000000000000000000",
+          "currency1": "0x9039Ebd84eE2a0e198EB265E692390762995872C",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000",
+          "lpFee": 3000,
+          "liquidity": "67828305794598551784",
+          "createdBlock": 4890757
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 # Weekly: look for new Uniswap v4 stock-token/USDG pools on Robinhood Chain and update app/pools.json,
-# which the Swap tab quotes. Commits only when pools were added or removed (so Netlify doesn't spend
+# which the Swap tab quotes, and the same for Elysium (app/pools-elysium.json).
+# Commits only when pools were added or removed (so Netlify doesn't spend
 # deploy credits on unchanged lists). Can also be started by hand from the repo's Actions tab.
 name: Refresh pool list
 
@@ -35,14 +36,19 @@ jobs:
       - name: Find pools (reads public chain data only)
         run: node tools/discover-pools.mjs
 
+      # A problem on Elysium must not hold back the Robinhood Chain list; the old Elysium list then stays.
+      - name: Find pools on Elysium (reads public chain data only)
+        continue-on-error: true
+        run: node tools/discover-elysium.mjs
+
       - name: Commit if the pool list changed
         run: |
-          if node tools/pools-changed.mjs; then
-            git checkout -- app/pools.json
-            exit 0
-          fi
+          for f in app/pools.json app/pools-elysium.json; do
+            if node tools/pools-changed.mjs "$f"; then git checkout -- "$f"; fi
+          done
+          if git diff --quiet -- app/pools.json app/pools-elysium.json; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/pools.json
+          git add app/pools.json app/pools-elysium.json
           git commit -m "Refresh Swap pool list (weekly job)"
           git push
