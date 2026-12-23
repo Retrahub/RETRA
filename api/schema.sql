@@ -19,7 +19,7 @@ CREATE INDEX IF NOT EXISTS sessions_address ON sessions (address);
 CREATE TABLE IF NOT EXISTS callouts (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   address           TEXT    NOT NULL,
-  token_id          TEXT    NOT NULL UNIQUE,
+  token_id          TEXT    NOT NULL UNIQUE,  -- "123" on Robinhood Chain, "elysium:123" on Elysium
   pool_id           TEXT    NOT NULL,
   currency0         TEXT    NOT NULL,
   currency1         TEXT    NOT NULL,

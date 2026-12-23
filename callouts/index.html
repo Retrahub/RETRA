@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=16" />
-  <link rel="stylesheet" href="../app/app.css?v=20" />
+  <link rel="stylesheet" href="../app/app.css?v=22" />
 </head>
 <body>
   <header class="nav doc-nav">
@@ -99,7 +99,7 @@
           <li><strong>Start:</strong> the first Chainlink price after the callout went up. Posting on news before the price updates gains nothing.</li>
           <li><strong>End:</strong> now, or the moment the author closed or moved the position. Closed callouts stay in the average, so a loss can't be hidden by closing it.</li>
           <li><strong>Rank:</strong> the average of all scored callouts. It takes at least three.</li>
-          <li><strong>Left out:</strong> swap fees the position earned, gas, and pairs without a Chainlink stock price.</li>
+          <li><strong>Left out:</strong> swap fees the position earned, gas, and pairs without a Chainlink price. On Elysium only positions paired with USDC get a result; pairs with HYPE don't yet.</li>
           <li><strong>Limits:</strong> one person can use several wallets, and a good past says nothing about the next call.</li>
         </ul>
       </details>
@@ -152,7 +152,7 @@
 
   <script src="../config.js?v=12"></script>
   <script src="../assets/mobile-nav.js?v=9"></script>
-  <script type="module" src="callouts.js?v=8"></script>
-  <script type="module" src="leaderboard.js?v=6"></script>
+  <script type="module" src="callouts.js?v=9"></script>
+  <script type="module" src="leaderboard.js?v=7"></script>
 </body>
 </html>

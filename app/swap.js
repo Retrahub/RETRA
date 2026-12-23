@@ -20,7 +20,7 @@ import {
   parseUnits,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { BLOCKSCOUT_API } from "./chain.js?v=6";
-import { NETS } from "./nets.js?v=1";
+import { NETS } from "./nets.js?v=2";
 import {
   PERMIT2,
   buildExactOutCalldata,
@@ -708,12 +708,13 @@ async function start() {
   $("#swapAmount").value = state.amount;
   showNet();
 
-  // Other tabs (Portfolio, Pools) open the Swap tab on a token: { symbol, dir: "buy" | "sell", base: "USDG" | "ETH", mode?: "in" | "out", amount? }.
-  // They are about Robinhood Chain, so the switch goes back there first.
+  // Other tabs (Portfolio, Pools) open the Swap tab on a token: { symbol, dir: "buy" | "sell", base: "USDG" | "ETH", mode?: "in" | "out", amount?, chain? }.
+  // chain: "elysium" when it is about Elysium, otherwise Robinhood Chain; the switch goes there first.
   window.addEventListener("retra:swap", async (e) => {
     const d = e.detail || {};
-    await setNet("robinhood");
-    if (net.key !== "robinhood") return;
+    const key = d.chain && Object.hasOwn(NETS, d.chain) ? d.chain : "robinhood";
+    await setNet(key);
+    if (net.key !== key) return;
     if (d.symbol && data.tokens.some((x) => x.symbol === d.symbol)) state.symbol = d.symbol;
     if (d.dir === "buy" || d.dir === "sell") state.dir = d.dir;
     if ((d.base === "USDG" || (d.base === "ETH" && data.eth)) && d.base !== state.base) state.base = d.base;

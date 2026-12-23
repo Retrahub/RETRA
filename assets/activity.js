@@ -35,7 +35,7 @@ function showRanks(callers, lib) {
 }
 
 async function live() {
-  const lib = await import("../callouts/data.js?v=2");
+  const lib = await import("../callouts/data.js?v=3");
   const [callouts, cfg] = await Promise.all([lib.allCallouts(), lib.poolsConfig()]);
   snap("callouts", num(callouts.length));
   snap("callers", num(lib.countCallers(callouts)));

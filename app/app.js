@@ -1,12 +1,10 @@
 /*
  * RETRA app — Callouts Lite
- *   Week 1: wallet sign-in + Uniswap v4 positions on Robinhood Chain (read-only)
+ *   Week 1: wallet sign-in + Uniswap v4 positions on Robinhood Chain and Elysium (read-only)
  *   Week 2: server-verified sign-in, post a position as a callout, public feed
  * This page never sends a transaction. Signing in is one EIP-191 message signature.
  */
 import {
-  createPublicClient,
-  defineChain,
   encodeAbiParameters,
   getAddress,
   isAddress,
@@ -15,9 +13,10 @@ import {
   stringToHex,
   verifyMessage,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
-import { API_URL, BLOCKSCOUT_API, CHAIN, CONTRACTS, MAX_POSITIONS, SESSION_HOURS } from "./chain.js?v=6";
-import { chainTransport } from "./rpc.js?v=2";
-import { avatarStyle, esc, explorerLink, mintOf, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "./callout-lib.js?v=2";
+import { API_URL, CHAIN, MAX_POSITIONS, SESSION_HOURS } from "./chain.js?v=6";
+import { NETS, netOf } from "./nets.js?v=2";
+import { balanceOf, heldIds, mintOf, openedTx } from "./nft.js?v=1";
+import { avatarStyle, chainTag, esc, explorerLink, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "./callout-lib.js?v=3";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -62,7 +61,6 @@ const STR = {
     signedInLocal: "Signed in on this device. The RETRA server isn't live yet, so posting is off for now.",
     signedOutMsg: "Signed out of RETRA. To fully disconnect, remove this site in your wallet's connected sites.",
     sessionExpired: "Your sign-in expired. Sign in again to post.",
-    netOk: "Robinhood Chain",
     netWrong: "Other network",
     switchNet: "Switch to Robinhood Chain",
     netFix: "Switch network",
@@ -86,8 +84,8 @@ const STR = {
     badAddr: "That isn't a wallet address. It starts with 0x and has 42 characters.",
     posTitle: "Positions",
     ownerFor: (a) => `Owner ${a}`,
-    emptyStart: "Connect a wallet or paste an address to see its Uniswap v4 positions on Robinhood Chain.",
-    emptyNone: "No Uniswap v4 positions found for this address on Robinhood Chain.",
+    emptyStart: (chain) => `Connect a wallet or paste an address to see its Uniswap v4 positions on ${chain}.`,
+    emptyNone: (chain) => `No Uniswap v4 positions found for this address on ${chain}.`,
     lag: (n) => `${n} new ${n === 1 ? "position is" : "positions are"} on the chain but not in the block explorer's list yet. This usually takes a minute or two.`,
     lagAuto: "This page checks again by itself.",
     emptyActive: "This address only has closed positions. Turn on “Show closed positions” to see them.",
@@ -137,6 +135,7 @@ const STR = {
     more: (n) => `Showing the first ${n} positions.`,
     explorer: "View on explorer ↗",
     openedTx: "Opened in this transaction ↗",
+    pmLink: "Uniswap's contract on the explorer ↗",
     copied: "Address copied",
     composeTitle: "Post a callout",
     composeLabel: "Your play",
@@ -154,7 +153,7 @@ const STR = {
     err_already_posted: "This position already has a callout.",
     err_rate_limited: "You can post up to 10 callouts an hour. Try again later.",
     err_signed_out: "Your sign-in expired. Sign in again to post.",
-    err_no_position: "That position doesn't exist on Robinhood Chain.",
+    err_bad_chain: "Callouts work on Robinhood Chain and Elysium.",
     err_network: "Couldn't reach the RETRA server. Check your connection and try again.",
     back: "← Back to the RETRA home page",
     footer: "Data is read live from Robinhood Chain and Elysium (public RPCs), Blockscout and Uniswap v4. LP positions can lose value. Tailing copies a range, not a result. Nothing here is financial advice.",
@@ -187,18 +186,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
 }
 
-async function fetchJson(url, ms = 15000) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), ms);
-  try {
-    const res = await fetch(url, { signal: ctl.signal, headers: { accept: "application/json" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /* ---------- RETRA API ---------- */
 class ApiError extends Error {
   constructor(code, message, status) {
@@ -229,26 +216,12 @@ async function api(method, path, body, { auth = false, ms = 20000 } = {}) {
 const apiMessage = (e) => (STR.en[`err_${e.code}`] ? t(`err_${e.code}`) : e.code === "offline" ? t("feedOff") : e.message);
 
 /* =========================================================
-   Chain client + ABIs
+   ABIs (the clients are in nets.js, one per chain)
    ========================================================= */
-const chain = defineChain({
-  id: CHAIN.id,
-  name: CHAIN.name,
-  nativeCurrency: CHAIN.nativeCurrency,
-  rpcUrls: { default: { http: [CHAIN.rpc] } },
-  blockExplorers: { default: { name: "Blockscout", url: CHAIN.explorer } },
-  contracts: { multicall3: { address: CONTRACTS.multicall3 } },
-});
-const client = createPublicClient({
-  chain,
-  transport: chainTransport(),
-});
-
 const pmAbi = parseAbi([
   "function getPoolAndPositionInfo(uint256 tokenId) view returns ((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, uint256 info)",
   "function getPositionLiquidity(uint256 tokenId) view returns (uint128 liquidity)",
   "function ownerOf(uint256 tokenId) view returns (address)",
-  "function balanceOf(address owner) view returns (uint256)",
 ]);
 const hookAbi = parseAbi([
   "function status(address stock) view returns (uint8 session, bool priceStale, uint24 fee, uint256 oraclePriceX128, uint256 poolPriceX128, uint256 deviationBps)",
@@ -269,9 +242,12 @@ const poolIdOf = (k) =>
 /* =========================================================
    State
    ========================================================= */
+const asked = new URLSearchParams(location.search).get("chain"); // app/?chain=elysium#positions
 const state = {
   account: null, // checksummed address the wallet gave us
-  chainOk: null, // true / false / null (unknown)
+  chainOk: null, // is the wallet on one of RETRA's chains? true / false / null (unknown)
+  walletNet: null, // that chain, one of NETS
+  net: netOf(asked), // the chain whose positions are on screen
   session: null, // server: { address, token, expiresAt } · local only: { address, issuedAt }
   busy: false,
   view: "feed",
@@ -282,7 +258,7 @@ const state = {
   lagAuto: false, // whether another look is scheduled for them
   loading: false,
   error: null,
-  postedIds: new Set(), // token ids the signed-in wallet already posted
+  postedIds: new Set(), // "chain:token id" of what the signed-in wallet already posted
   feed: { items: [], next: null, loading: false, error: null, loaded: false },
 };
 
@@ -341,13 +317,15 @@ function walletError(e) {
 
 async function refreshChain() {
   if (!wallet() || !state.account) {
-    state.chainOk = null;
+    state.chainOk = state.walletNet = null;
     return;
   }
   try {
-    state.chainOk = parseInt(await wallet().request({ method: "eth_chainId" }), 16) === CHAIN.id;
+    const id = parseInt(await wallet().request({ method: "eth_chainId" }), 16);
+    state.walletNet = Object.values(NETS).find((n) => n.chain.id === id) || null;
+    state.chainOk = !!state.walletNet;
   } catch (e) {
-    state.chainOk = null;
+    state.chainOk = state.walletNet = null;
   }
 }
 
@@ -421,7 +399,7 @@ async function signIn() {
       const signature = await wallet().request({ method: "personal_sign", params: [stringToHex(message), address] });
       const ok =
         (await verifyMessage({ address, message, signature }).catch(() => false)) ||
-        (await client.verifyMessage({ address, message, signature }).catch(() => false));
+        (await NETS.robinhood.client.verifyMessage({ address, message, signature }).catch(() => false));
       if (!ok) return say("sigBad", "error");
       state.session = { address, issuedAt };
       saveSession(state.session);
@@ -505,7 +483,7 @@ function renderAccount() {
 
     const net = $("#netTag");
     net.hidden = state.chainOk === null;
-    net.textContent = state.chainOk ? t("netOk") : t("netWrong");
+    net.textContent = state.chainOk ? state.walletNet.chain.name : t("netWrong");
     net.className = `tag ${state.chainOk ? "tag--proof" : "tag--warn"}`;
     $("#switchBtn").hidden = state.chainOk !== false;
 
@@ -533,12 +511,13 @@ function feeLabel(fee, lpFee, sessionFee) {
   return `${t("dynamic")}${lpFee ? ` · ${fmtFee(lpFee)}` : ""}`;
 }
 /** RETRA pools: what a swap pays right now, asked from the hook. pools: [{ id, hooks, currency0, currency1 }] → Map(id → fee) */
-async function readSessionFees(pools) {
+async function readSessionFees(net, pools) {
   const out = new Map();
+  if (!net.retraPools) return out;
   const mine = [...new Map(pools.filter((p) => p.hooks.toLowerCase() === RETRA_HOOK).map((p) => [p.id, p])).values()];
   if (!mine.length) return out;
   try {
-    const r = await client.multicall({
+    const r = await net.client.multicall({
       ...MC,
       contracts: mine.map((p) => ({
         address: RETRA_HOOK,
@@ -555,26 +534,11 @@ async function readSessionFees(pools) {
 }
 
 /* =========================================================
-   Positions: Blockscout (which NFTs) + chain (what's inside)
+   Positions: which NFTs (nft.js) + what's inside, from the chain
    ========================================================= */
-async function fetchTokenIds(owner) {
-  const ids = [];
-  let next = null;
-  for (let page = 0; page < 2 && ids.length < MAX_POSITIONS; page++) {
-    const url = new URL(`${BLOCKSCOUT_API}/tokens/${CONTRACTS.positionManager}/instances`);
-    url.searchParams.set("holder_address_hash", owner);
-    if (next) Object.entries(next).forEach(([k, v]) => url.searchParams.set(k, v));
-    const json = await fetchJson(url);
-    for (const item of json.items || []) ids.push(BigInt(item.id));
-    next = json.next_page_params;
-    if (!next) break;
-  }
-  return { ids: ids.slice(0, MAX_POSITIONS), more: !!next || ids.length > MAX_POSITIONS };
-}
-
-async function readPositions(ids) {
-  const PM = CONTRACTS.positionManager;
-  const res = await client.multicall({
+async function readPositions(net, ids) {
+  const PM = net.positionManager;
+  const res = await net.client.multicall({
     ...MC,
     contracts: ids.flatMap((id) => [
       { address: PM, abi: pmAbi, functionName: "getPoolAndPositionInfo", args: [id] },
@@ -591,6 +555,7 @@ async function readPositions(ids) {
     const liq = res[2 * i + 1];
     list.push({
       id,
+      chain: net.key,
       key,
       tickLower: int24(packed >> 8n),
       tickUpper: int24(packed >> 32n),
@@ -599,12 +564,12 @@ async function readPositions(ids) {
     });
   });
 
-  const meta = new Map([[ZERO, { symbol: "ETH", decimals: 18 }]]);
+  const meta = new Map([[ZERO, { symbol: net.chain.nativeCurrency.symbol, decimals: 18 }]]);
   const tokens = [...new Set(list.flatMap((p) => [p.key.currency0, p.key.currency1]).map((a) => a.toLowerCase()))].filter(
     (a) => a !== ZERO
   );
   if (tokens.length) {
-    const r = await client.multicall({
+    const r = await net.client.multicall({
       ...MC,
       contracts: tokens.flatMap((a) => [
         { address: a, abi: erc20Abi, functionName: "symbol" },
@@ -620,8 +585,8 @@ async function readPositions(ids) {
   }
 
   const [slot, fees] = await Promise.all([
-    readSlots(list.map((p) => p.poolId)),
-    readSessionFees(list.map((p) => ({ id: p.poolId, hooks: p.key.hooks, currency0: p.key.currency0, currency1: p.key.currency1 }))),
+    readSlots(net, list.map((p) => p.poolId)),
+    readSessionFees(net, list.map((p) => ({ id: p.poolId, hooks: p.key.hooks, currency0: p.key.currency0, currency1: p.key.currency1 }))),
   ]);
   const order = { in: 0, below: 1, above: 1, unknown: 2, closed: 3 };
   return list
@@ -641,13 +606,13 @@ async function readPositions(ids) {
     .sort((a, b) => order[a.status] - order[b.status] || (b.id > a.id ? 1 : -1));
 }
 
-async function readSlots(poolIds) {
+async function readSlots(net, poolIds) {
   const pools = [...new Set(poolIds)];
   const slot = new Map();
   if (!pools.length) return slot;
-  const r = await client.multicall({
+  const r = await net.client.multicall({
     ...MC,
-    contracts: pools.map((id) => ({ address: CONTRACTS.stateView, abi: svAbi, functionName: "getSlot0", args: [id] })),
+    contracts: pools.map((id) => ({ address: net.stateView, abi: svAbi, functionName: "getSlot0", args: [id] })),
   });
   pools.forEach((id, i) => {
     if (r[i].status === "success") slot.set(id, { tick: Number(r[i].result[1]), lpFee: Number(r[i].result[3]) });
@@ -659,10 +624,10 @@ async function readSlots(poolIds) {
    wallet holds, so if the explorer's list is shorter, say so and look again (every 15 s, for about two minutes). */
 const LAG_RETRIES = 8;
 let lagTimer = 0;
-async function countMissing(owner, listed) {
+async function countMissing(net, owner, listed) {
+  if (!net.blockscout) return 0; // read from the chain itself, so nothing lags
   try {
-    const held = await client.readContract({ address: CONTRACTS.positionManager, abi: pmAbi, functionName: "balanceOf", args: [owner] });
-    return Math.max(0, Number(held) - listed);
+    return Math.max(0, (await balanceOf(net, owner)) - listed);
   } catch (e) {
     return 0;
   }
@@ -671,6 +636,7 @@ async function countMissing(owner, listed) {
 let loadSeq = 0;
 async function loadPositions(owner, { updateUrl = true, quiet = false, tries = 0 } = {}) {
   const seq = ++loadSeq;
+  const net = state.net;
   clearTimeout(lagTimer);
   state.owner = getAddress(owner);
   if (!quiet) {
@@ -682,15 +648,17 @@ async function loadPositions(owner, { updateUrl = true, quiet = false, tries = 0
   if (updateUrl) {
     const u = new URL(location.href);
     u.searchParams.set("address", state.owner);
+    if (net === NETS.robinhood) u.searchParams.delete("chain");
+    else u.searchParams.set("chain", net.key);
     u.hash = "positions";
     history.replaceState(null, "", u);
   }
   renderPositions();
   try {
-    const { ids, more } = await fetchTokenIds(state.owner);
+    const { ids, more } = await heldIds(net, state.owner, MAX_POSITIONS);
     const [positions, missing] = await Promise.all([
-      ids.length ? readPositions(ids) : [],
-      more ? 0 : countMissing(state.owner, ids.length),
+      ids.length ? readPositions(net, ids) : [],
+      more ? 0 : countMissing(net, state.owner, ids.length),
     ]);
     if (seq !== loadSeq) return;
     state.positions = positions;
@@ -713,11 +681,12 @@ async function loadPositions(owner, { updateUrl = true, quiet = false, tries = 0
   }
 }
 
+const calloutKey = (c) => `${netOf(c.chain).key}:${c.tokenId}`;
 async function loadPostedIds() {
   if (!API_URL || !state.account) return;
   try {
     const { items } = await api("GET", `/callouts?limit=50&address=${state.account}`);
-    state.postedIds = new Set(items.map((c) => c.tokenId));
+    state.postedIds = new Set(items.map(calloutKey));
     renderPositions();
   } catch (e) {
     /* not critical: the server still refuses a second post */
@@ -727,7 +696,7 @@ async function loadPostedIds() {
 function postButton(p) {
   const own = state.account && state.owner === state.account;
   if (!own || p.status === "closed" || !API_URL) return "";
-  if (state.postedIds.has(String(p.id))) {
+  if (state.postedIds.has(`${p.chain}:${p.id}`)) {
     return `<button type="button" class="btn btn--ghost btn--sm btn--posted" disabled>${t("posted")}</button>`;
   }
   if (!canPost()) return `<button type="button" class="btn btn--ghost btn--sm" data-signin>${t("signInToPost")}</button>`;
@@ -737,6 +706,8 @@ function postButton(p) {
 function cardHtml(p) {
   const v = viewOf(p.key.currency0, p.t0, p.key.currency1, p.t1);
   const hook = p.key.hooks.toLowerCase() === ZERO ? t("noHook") : short(p.key.hooks);
+  const net = netOf(p.chain);
+  const tx = openedTx(net, p.id);
   return `<article class="pos pos--${p.status}">
     <header class="pos__head">
       <div><strong class="pos__pair">${esc(v.base)} / ${esc(v.quote)}</strong><span class="mono muted">#${p.id}</span></div>
@@ -751,7 +722,7 @@ function cardHtml(p) {
     </dl>
     <p class="pos__unit mono muted">${esc(t("unit", v.quote, v.base))}</p>
     <footer class="pos__foot">
-      <a href="${explorerLink(p.id)}" target="_blank" rel="noopener">${t("explorer")}</a>
+      <a href="${esc(explorerLink(p.id, p.chain, tx))}" target="_blank" rel="noopener">${t(net.blockscout ? "explorer" : tx ? "openedTx" : "pmLink")}</a>
       ${postButton(p)}
     </footer>
   </article>`;
@@ -786,7 +757,7 @@ function renderPositions() {
   if (!state.positions) {
     stats.innerHTML = "";
     toggle.hidden = true;
-    showEmpty(`<p>${t("emptyStart")}</p>`);
+    showEmpty(`<p>${esc(t("emptyStart", state.net.chain.name))}</p>`);
     return;
   }
 
@@ -809,7 +780,7 @@ function renderPositions() {
   const lag = state.missing
     ? `<p>${t("lag", state.missing)}${state.lagAuto ? ` ${t("lagAuto")}` : ""}</p><button type="button" class="btn btn--ghost btn--sm" data-retry-positions>${t("refresh")}</button>`
     : "";
-  if (!all.length) return showEmpty(lag || `<p>${t("emptyNone")}</p>`);
+  if (!all.length) return showEmpty(lag || `<p>${esc(t("emptyNone", state.net.chain.name))}</p>`);
   if (lag) {
     empty.hidden = false;
     empty.innerHTML = lag;
@@ -818,28 +789,33 @@ function renderPositions() {
   }
   if (!visible.length) return showEmpty(`<p>${t("emptyActive")}</p>`);
   empty.hidden = true;
-  grid.innerHTML = visible.map(cardHtml).join("") + (state.more ? `<p class="fine">${t("more", MAX_POSITIONS)}</p>` : "");
+  grid.innerHTML = visible.map(cardHtml).join("") + (state.more ? `<p class="fine">${t("more", all.length)}</p>` : "");
 }
 
 /* =========================================================
    Feed
    ========================================================= */
 async function withLiveStatus(items) {
+  const byChain = await Promise.all(Object.values(NETS).map((net) => liveOn(net, items.filter((c) => netOf(c.chain) === net))));
+  const live = new Map(byChain.flat().map((c) => [c.id, c]));
+  return items.map((c) => live.get(c.id));
+}
+async function liveOn(net, items) {
   if (!items.length) return items;
   try {
     const ids = items.map((c) => BigInt(c.tokenId));
     const [liq, owners, slots, mints, fees] = await Promise.all([
-      client.multicall({
+      net.client.multicall({
         ...MC,
-        contracts: ids.map((id) => ({ address: CONTRACTS.positionManager, abi: pmAbi, functionName: "getPositionLiquidity", args: [id] })),
+        contracts: ids.map((id) => ({ address: net.positionManager, abi: pmAbi, functionName: "getPositionLiquidity", args: [id] })),
       }),
-      client.multicall({
+      net.client.multicall({
         ...MC,
-        contracts: ids.map((id) => ({ address: CONTRACTS.positionManager, abi: pmAbi, functionName: "ownerOf", args: [id] })),
+        contracts: ids.map((id) => ({ address: net.positionManager, abi: pmAbi, functionName: "ownerOf", args: [id] })),
       }),
-      readSlots(items.map((c) => c.poolId)),
-      Promise.all(items.map((c) => mintOf(c.tokenId))),
-      readSessionFees(items.map((c) => ({ id: c.poolId, hooks: c.pool.hooks, currency0: c.pool.currency0, currency1: c.pool.currency1 }))),
+      readSlots(net, items.map((c) => c.poolId)),
+      Promise.all(items.map((c) => mintOf(net, c.tokenId))),
+      readSessionFees(net, items.map((c) => ({ id: c.poolId, hooks: c.pool.hooks, currency0: c.pool.currency0, currency1: c.pool.currency1 }))),
     ]);
     return items.map((c, i) => {
       const s = slots.get(c.poolId);
@@ -931,7 +907,8 @@ async function loadFeed({ append = false } = {}) {
 
 function calloutHtml(c) {
   const v = viewOf(c.token0.address, c.token0, c.token1.address, c.token1);
-  const who = `?address=${c.address}#positions`;
+  const net = netOf(c.chain);
+  const who = `?address=${c.address}${net === NETS.robinhood ? "" : `&chain=${net.key}`}#positions`;
   const atPost = c.tickAtPost === null ? "—" : v.fmt(c.tickAtPost);
   const now = c.tick === null ? "—" : v.fmt(c.tick);
   return `<article class="cc cc--${c.status}">
@@ -941,7 +918,7 @@ function calloutHtml(c) {
       <span class="pill pill--${c.status}">${t(v.status(c.status))}</span>
     </header>
     <p class="cc__text">${esc(c.text)}</p>
-    <div class="cc__pos"><strong>${esc(v.base)} / ${esc(v.quote)}</strong><span class="mono muted">#${esc(c.tokenId)}</span></div>
+    <div class="cc__pos"><strong>${esc(v.base)} / ${esc(v.quote)}</strong><span class="mono muted">#${esc(c.tokenId)}</span>${chainTag(c.chain)}</div>
     ${v.bar(c.tickLower, c.tickUpper, c.tick)}
     <dl class="pos__kv">
       <div><dt>${t("range")}</dt><dd class="mono">${rangeText(v, c.tickLower, c.tickUpper, c.pool.tickSpacing)}</dd></div>
@@ -951,8 +928,8 @@ function calloutHtml(c) {
     <p class="pos__unit mono muted">${esc(t("unit", v.quote, v.base))}</p>
     ${honesty(c)}
     <footer class="pos__foot">
-      <a href="${c.mintTx ? txLink(c.mintTx) : explorerLink(esc(c.tokenId))}" target="_blank" rel="noopener">${t(c.mintTx ? "openedTx" : "explorer")}</a>
-      ${/^\d+$/.test(c.tokenId) ? `<button type="button" class="btn btn--primary btn--sm" data-tail="${c.tokenId}">${t("tail")}</button>` : ""}
+      <a href="${esc(c.mintTx ? txLink(c.mintTx, c.chain) : explorerLink(c.tokenId, c.chain))}" target="_blank" rel="noopener">${t(c.mintTx ? "openedTx" : net.blockscout ? "explorer" : "pmLink")}</a>
+      ${net.tail && /^\d+$/.test(c.tokenId) ? `<button type="button" class="btn btn--primary btn--sm" data-tail="${c.tokenId}">${t("tail")}</button>` : ""}
     </footer>
   </article>`;
 }
@@ -1002,7 +979,7 @@ function openComposer(tokenId) {
   if (!p) return;
   composing = p;
   const v = viewOf(p.key.currency0, p.t0, p.key.currency1, p.t1);
-  $("#composePos").innerHTML = `<strong>${esc(v.base)} / ${esc(v.quote)}</strong><span class="mono muted">#${p.id} · ${t(v.status(p.status))}</span>`;
+  $("#composePos").innerHTML = `<strong>${esc(v.base)} / ${esc(v.quote)}</strong><span class="mono muted">#${p.id} · ${t(v.status(p.status))} · ${esc(netOf(p.chain).chain.name)}</span>`;
   const ta = $("#composeText");
   ta.value = "";
   ta.placeholder = t("composePlaceholder");
@@ -1036,8 +1013,8 @@ async function submitCallout(e) {
   setComposeBusy(true);
   $("#composeErr").textContent = "";
   try {
-    await api("POST", "/callouts", { tokenId: String(composing.id), text }, { auth: true });
-    state.postedIds.add(String(composing.id));
+    await api("POST", "/callouts", { chain: composing.chain, tokenId: String(composing.id), text }, { auth: true });
+    state.postedIds.add(`${composing.chain}:${composing.id}`);
     closeComposer();
     toast(t("postedToast"));
     renderPositions();
@@ -1048,7 +1025,7 @@ async function submitCallout(e) {
       closeComposer();
       return expireSession();
     }
-    if (err.code === "already_posted") state.postedIds.add(String(composing.id));
+    if (err.code === "already_posted") state.postedIds.add(`${composing.chain}:${composing.id}`);
     $("#composeErr").textContent = apiMessage(err);
   } finally {
     setComposeBusy(false);
@@ -1117,6 +1094,18 @@ $("#lookup").addEventListener("submit", (e) => {
   $("#lookupErr").textContent = "";
   loadPositions(v);
 });
+/** Shows the positions of the same address on another chain. */
+function pickNet(net, reload = true) {
+  state.net = net;
+  $$("#posNet button").forEach((b) => {
+    const on = b.dataset.net === net.key;
+    b.classList.toggle("is-active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  if (reload && state.owner) loadPositions(state.owner);
+  else if (reload) renderPositions();
+}
+$$("#posNet button").forEach((b) => b.addEventListener("click", () => b.dataset.net !== state.net.key && pickNet(NETS[b.dataset.net])));
 $("#lookupInput").addEventListener("input", () => ($("#lookupErr").textContent = ""));
 $("#posGrid").addEventListener("click", (e) => {
   const post = e.target.closest("[data-post]");
@@ -1135,7 +1124,9 @@ $("#feedList").addEventListener("click", (e) => {
   const a = e.target.closest(".cc__who a");
   if (!a) return;
   e.preventDefault();
-  const addr = new URL(a.href).searchParams.get("address");
+  const q = new URL(a.href).searchParams;
+  const addr = q.get("address");
+  pickNet(netOf(q.get("chain")), false);
   $("#lookupInput").value = addr;
   loadPositions(addr);
   showView("positions");
@@ -1184,6 +1175,7 @@ window.addEventListener("ethereum#initialized", renderWalletHelp, { once: true }
 
 (async function start() {
   applyText();
+  pickNet(state.net, false);
   renderWalletHelp();
 
   const param = new URL(location.href).searchParams.get("address");

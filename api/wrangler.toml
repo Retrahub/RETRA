@@ -9,6 +9,9 @@ ALLOWED_ORIGINS = "https://retrahub.app,https://www.retrahub.app,https://retrahu
 # free public endpoint first and falls back to the official RPC.
 RPC_URL = "https://robinhood.drpc.org"
 RPC_FALLBACK_URL = "https://rpc.mainnet.chain.robinhood.com"
+# Elysium, for callouts on positions there.
+ELYSIUM_RPC_URL = "https://rpc.elysium.kinetiq.xyz"
+ELYSIUM_RPC_FALLBACK_URL = "https://elysium.drpc.org"
 
 [[d1_databases]]
 binding = "DB"

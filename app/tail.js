@@ -30,7 +30,7 @@ import * as lpTx from "./lp-tx.js?v=5";
 import { MIN_USDG, mostBudget, tailNeeds, tailPlan, tailPool } from "./tail-math.js?v=1";
 import { ago, chainlinkPrices } from "./prices.js?v=1";
 import { walletProblem } from "./wallet-errors.js?v=1";
-import { esc, explorerLink, isFullRange, rangeText, short, statusOf, viewOf } from "./callout-lib.js?v=2";
+import { esc, explorerLink, isFullRange, rangeText, short, statusOf, viewOf } from "./callout-lib.js?v=3";
 
 const PM = CONTRACTS.positionManager;
 const ZERO = "0x0000000000000000000000000000000000000000";

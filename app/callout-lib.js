@@ -2,9 +2,14 @@
  * Callouts: reading a position the way people read it. Shared by the app (app.js) and the Live callouts page (callouts/).
  * No page state in here.
  */
-import { BLOCKSCOUT_API, CHAIN, CONTRACTS } from "./chain.js?v=6";
+import { netOf } from "./nets.js?v=2";
 
-const USDG = "0x5fc5360d0400a0fd4f2af552add042d716f1d168";
+const ZERO = "0x0000000000000000000000000000000000000000";
+const DOLLARS = new Set([
+  "0x5fc5360d0400a0fd4f2af552add042d716f1d168", // USDG on Robinhood Chain
+  "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65", // USDC on Elysium
+]);
+export const isDollar = (address) => DOLLARS.has(String(address).toLowerCase());
 
 export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -23,10 +28,11 @@ export function fmtPrice(x) {
 export const priceAt = (tick, d0, d1) => Math.pow(1.0001, tick) * Math.pow(10, d0 - d1);
 /* How to read a pool's prices. Uniswap orders the two tokens by address, so USDG often comes first and prices would
    read "AAPL per USDG". People think in USDG per stock, so those pools are turned around: prices become 1/x, and
-   min/max and below/above swap. USDG is recognised by address, never by its symbol. */
+   min/max and below/above swap. The same goes for the gas coin (ETH, HYPE), which always comes first: "HYPE per wNVDAx",
+   unless the other token is a dollar. Dollars are recognised by address, never by their symbol. */
 export function viewOf(currency0, m0, currency1, m1) {
-  const inv = currency0.toLowerCase() === USDG;
-  const inUsd = inv || currency1.toLowerCase() === USDG;
+  const inv = isDollar(currency0) || (currency0.toLowerCase() === ZERO && !isDollar(currency1));
+  const inUsd = isDollar(currency0) || isDollar(currency1);
   const price = (tick) => {
     const x = priceAt(tick, m0.decimals, m1.decimals);
     return inv ? 1 / x : x;
@@ -90,26 +96,14 @@ export function rangeBar(lo, hi, tick) {
 export const statusOf = (liquidity, tick, lo, hi) =>
   liquidity === 0n ? "closed" : tick === null ? "unknown" : tick < lo ? "below" : tick >= hi ? "above" : "in";
 
-// When was a position opened, and in which transaction? The first transfer of its NFT (the mint), from Blockscout.
-// { at: ms, tx: hash }, or null if unknown.
-const mints = new Map();
-export async function mintOf(tokenId) {
-  if (mints.has(tokenId)) return mints.get(tokenId);
-  let found = null;
-  try {
-    const res = await fetch(`${BLOCKSCOUT_API}/tokens/${CONTRACTS.positionManager}/instances/${tokenId}/transfers`, { headers: { accept: "application/json" } });
-    if (res.ok) {
-      const items = (await res.json()).items || [];
-      // Newest first; a position NFT rarely moves, so its mint (from the zero address) is on the first page.
-      const mint = items.find((x) => /^0x0{40}$/i.test(String(x.from?.hash || "")));
-      if (mint?.timestamp) found = { at: Date.parse(mint.timestamp), tx: /^0x[0-9a-f]{64}$/i.test(mint.transaction_hash || "") ? mint.transaction_hash : null };
-    }
-  } catch (e) {
-    found = null;
-  }
-  if (found) mints.set(tokenId, found);
-  return found;
+/* Links to the chain's explorer. Elysium's explorer has no page for a single position, so there the link goes to the
+   transaction that opened it when that is known, otherwise to Uniswap's PositionManager. */
+export const txLink = (hash, chain) => `${netOf(chain).chain.explorer}/tx/${hash}`;
+export const addressLink = (address, chain) => `${netOf(chain).chain.explorer}/address/${address}`;
+export function explorerLink(id, chain, tx = null) {
+  const net = netOf(chain);
+  if (net.blockscout) return `${net.chain.explorer}/token/${net.positionManager}/instance/${id}`;
+  return tx ? txLink(tx, chain) : addressLink(net.positionManager, chain);
 }
-
-export const explorerLink = (id) => `${CHAIN.explorer}/token/${CONTRACTS.positionManager}/instance/${id}`;
-export const txLink = (hash) => `${CHAIN.explorer}/tx/${hash}`;
+/** A small label with the chain's name, for callouts and positions. */
+export const chainTag = (chain) => `<span class="tag chain-tag chain-tag--${netOf(chain).key}">${esc(netOf(chain).chain.name)}</span>`;

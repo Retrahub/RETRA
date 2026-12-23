@@ -7,7 +7,7 @@
  *   POST /auth/logout     (Bearer) ends the session
  *   GET  /me              (Bearer) → { address }
  *   GET  /callouts        ?limit=20&before=<id>&address=<0x…> → { items, next }
- *   POST /callouts        (Bearer) { tokenId, text } → callout
+ *   POST /callouts        (Bearer) { tokenId, text, chain? } → callout      chain: "robinhood" (default) or "elysium"
  *   POST /hit             { p: "/app/" } page view from the website (navigator.sendBeacon) → 204
  *   POST /err             { p: "/app/", m: "text" } a page error (navigator.sendBeacon) → 204
  *   GET  /stats           ?days=30 → { days: [{ day, views, visitors }], pages: [{ path, views }], totals, errors }
@@ -32,9 +32,26 @@ import {
   verifyMessage,
 } from "viem";
 
-const CHAIN_ID = 4663;
-const PM = "0x58daec3116aae6d93017baaea7749052e8a04fa7"; // Uniswap v4 PositionManager
-const SV = "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b"; // Uniswap v4 StateView
+const CHAIN_ID = 4663; // sign-in messages name Robinhood Chain, also for callouts on Elysium: a session is about the wallet, not a chain
+// The chains a callout's position can be on. pm = Uniswap v4 PositionManager, sv = Uniswap v4 StateView.
+const NETS = {
+  robinhood: {
+    key: "robinhood", id: CHAIN_ID, name: "Robinhood Chain", coin: "ETH",
+    pm: "0x58daec3116aae6d93017baaea7749052e8a04fa7", sv: "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b",
+    rpcs: (env) => [env.RPC_URL, env.RPC_FALLBACK_URL],
+  },
+  elysium: {
+    key: "elysium", id: 99901, name: "Elysium", coin: "HYPE",
+    pm: "0x1d1C51b9d07fD27d36412A2b66CC23D19Eb3E518", sv: "0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE",
+    rpcs: (env) => [env.ELYSIUM_RPC_URL, env.ELYSIUM_RPC_FALLBACK_URL],
+  },
+};
+// Both chains number their positions from 1, so the database keeps "elysium:123" for Elysium and "123" for Robinhood Chain.
+const storedId = (net, tokenId) => (net.key === "robinhood" ? tokenId : `${net.key}:${tokenId}`);
+const readId = (stored) => {
+  const i = stored.indexOf(":");
+  return i < 0 ? { chain: "robinhood", tokenId: stored } : { chain: stored.slice(0, i), tokenId: stored.slice(i + 1) };
+};
 const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
 const ZERO = "0x0000000000000000000000000000000000000000";
 
@@ -120,23 +137,20 @@ const json = (data, status, headers) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
   });
 
-let cachedClient;
-function chainClient(env) {
-  if (!cachedClient) {
+const clients = new Map();
+function chainClient(env, net = NETS.robinhood) {
+  if (!clients.has(net.key)) {
+    const urls = net.rpcs(env).filter(Boolean);
     const chain = defineChain({
-      id: CHAIN_ID,
-      name: "Robinhood Chain",
-      nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-      rpcUrls: { default: { http: [env.RPC_URL] } },
-      contracts: { multicall3: { address: MULTICALL3 } },
+      id: net.id,
+      name: net.name,
+      nativeCurrency: { name: net.coin, symbol: net.coin, decimals: 18 },
+      rpcUrls: { default: { http: urls } },
+      contracts: { multicall3: { address: MULTICALL3 } }, // the same address on both chains
     });
-    const urls = [env.RPC_URL, env.RPC_FALLBACK_URL].filter(Boolean);
-    cachedClient = createPublicClient({
-      chain,
-      transport: fallback(urls.map((u) => http(u, { timeout: 15000, retryCount: 1 }))),
-    });
+    clients.set(net.key, createPublicClient({ chain, transport: fallback(urls.map((u) => http(u, { timeout: 15000, retryCount: 1 }))) }));
   }
-  return cachedClient;
+  return clients.get(net.key);
 }
 
 /* ---------- auth ---------- */
@@ -226,7 +240,7 @@ function format(r) {
   return {
     id: r.id,
     address: r.address,
-    tokenId: r.token_id,
+    ...readId(r.token_id), // chain, tokenId
     poolId: r.pool_id,
     pool: { currency0: r.currency0, currency1: r.currency1, fee: r.fee, tickSpacing: r.tick_spacing, hooks: r.hooks },
     token0: { address: r.currency0, symbol: r.symbol0, decimals: r.decimals0 },
@@ -266,6 +280,9 @@ async function postCallout(req, env, url) {
   const session = await requireSession(req, env);
   const body = await readJson(req);
 
+  const chain = String(body.chain ?? "robinhood");
+  if (!Object.hasOwn(NETS, chain)) throw new HttpError(400, "bad_chain", "Callouts work on Robinhood Chain and Elysium.");
+  const net = NETS[chain];
   const tokenId = String(body.tokenId ?? "");
   if (!/^\d{1,30}$/.test(tokenId)) throw new HttpError(400, "bad_position", "Pick one of your positions to post.");
   const text = String(body.text ?? "").replace(/\s+/g, " ").trim();
@@ -281,28 +298,28 @@ async function postCallout(req, env, url) {
     .bind(session.address, t - 3600 * 1000)
     .first();
   if (recent.n >= HOURLY_LIMIT) throw new HttpError(429, "rate_limited", `You can post up to ${HOURLY_LIMIT} callouts an hour. Try again later.`);
-  const dup = await env.DB.prepare("SELECT id FROM callouts WHERE token_id = ?").bind(tokenId).first();
+  const dup = await env.DB.prepare("SELECT id FROM callouts WHERE token_id = ?").bind(storedId(net, tokenId)).first();
   if (dup) throw new HttpError(409, "already_posted", "This position already has a callout.");
 
   // Check the position on-chain.
-  const client = chainClient(env);
+  const client = chainClient(env, net);
   const id = BigInt(tokenId);
   const [owner, info, liq] = await client.multicall({
     allowFailure: true,
     contracts: [
-      { address: PM, abi: pmAbi, functionName: "ownerOf", args: [id] },
-      { address: PM, abi: pmAbi, functionName: "getPoolAndPositionInfo", args: [id] },
-      { address: PM, abi: pmAbi, functionName: "getPositionLiquidity", args: [id] },
+      { address: net.pm, abi: pmAbi, functionName: "ownerOf", args: [id] },
+      { address: net.pm, abi: pmAbi, functionName: "getPoolAndPositionInfo", args: [id] },
+      { address: net.pm, abi: pmAbi, functionName: "getPositionLiquidity", args: [id] },
     ],
   });
   const failed = [owner, info].find((r) => r.status !== "success");
   if (failed) {
     // A revert means the token id doesn't exist; anything else means the chain couldn't be reached.
     if (!isRevert(failed.error)) {
-      console.error("RPC failure while checking position", tokenId, failed.error?.shortMessage || failed.error?.message);
-      throw new HttpError(502, "chain_unavailable", "Couldn't reach Robinhood Chain right now. Try again in a minute.");
+      console.error("RPC failure while checking position", chain, tokenId, failed.error?.shortMessage || failed.error?.message);
+      throw new HttpError(502, "chain_unavailable", `Couldn't reach ${net.name} right now. Try again in a minute.`);
     }
-    throw new HttpError(404, "no_position", "That position doesn't exist on Robinhood Chain.");
+    throw new HttpError(404, "no_position", `That position doesn't exist on ${net.name}.`);
   }
   const devBypass =
     env.DEV_ALLOW_ANY_OWNER === "true" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
@@ -311,12 +328,12 @@ async function postCallout(req, env, url) {
   }
   const [key, packed] = info.result;
   const liquidity = liq.status === "success" ? liq.result : 0n;
-  if (!key.tickSpacing) throw new HttpError(404, "no_position", "That position doesn't exist on Robinhood Chain.");
+  if (!key.tickSpacing) throw new HttpError(404, "no_position", `That position doesn't exist on ${net.name}.`);
   if (liquidity === 0n) throw new HttpError(400, "position_closed", "This position is closed. Only open positions can be posted.");
 
   const poolId = poolIdOf(key);
   const tokens = [key.currency0, key.currency1];
-  const calls = [{ address: SV, abi: svAbi, functionName: "getSlot0", args: [poolId] }];
+  const calls = [{ address: net.sv, abi: svAbi, functionName: "getSlot0", args: [poolId] }];
   for (const a of tokens) {
     if (a.toLowerCase() !== ZERO) {
       calls.push({ address: a, abi: erc20Abi, functionName: "symbol" }, { address: a, abi: erc20Abi, functionName: "decimals" });
@@ -326,7 +343,7 @@ async function postCallout(req, env, url) {
   const tick = r[0].status === "success" ? Number(r[0].result[1]) : null;
   let i = 1;
   const meta = tokens.map((a) => {
-    if (a.toLowerCase() === ZERO) return { symbol: "ETH", decimals: 18 };
+    if (a.toLowerCase() === ZERO) return { symbol: net.coin, decimals: 18 };
     const sym = r[i++];
     const dec = r[i++];
     return {
@@ -342,7 +359,7 @@ async function postCallout(req, env, url) {
   )
     .bind(
       session.address,
-      tokenId,
+      storedId(net, tokenId),
       poolId,
       getAddress(key.currency0),
       getAddress(key.currency1),

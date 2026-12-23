@@ -1,7 +1,8 @@
 /*
  * Callouts, caller scores and pool activity, used by the Live callouts page (leaderboard.js) and the home page
  * (assets/activity.js). Everything is worked out in the browser from public data: callouts from RETRA's server,
- * positions and swaps from Robinhood Chain, prices from Chainlink. Nothing here touches the page.
+ * positions from the chain they are on (Robinhood Chain or Elysium), prices from Chainlink on Robinhood Chain. Nothing
+ * here touches the page.
  *
  * How a callout is scored (keep in step with the text in callouts/index.html):
  *   - result = change in the value of the position's range, in USDG, between two Chainlink prices. The pool's own price
@@ -9,14 +10,17 @@
  *   - start = the first Chainlink update AFTER the callout. Posting on news while the feed sleeps gains nothing.
  *   - end = now, or the first update after the author closed, burned or moved the position. Closed calls keep their
  *     result, so closing a losing position doesn't hide it.
+ *   - on Elysium only positions paired with USDC are scored: the stock tokens there are wrapped shares, so the Chainlink
+ *     price counts times the shares per token. Pairs with HYPE stay unscored, there is no Chainlink HYPE price to use.
  *   - swap fees earned are left out: an author could pay them to himself.
  *   - callers are ordered by the average of all their scored callouts; a rank needs MIN_CALLS of them.
  */
-import { createPublicClient, defineChain, parseAbi, parseAbiItem } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
-import { API_URL, BLOCKSCOUT_API, CHAIN, CONTRACTS } from "../app/chain.js?v=6";
-import { chainTransport } from "../app/rpc.js?v=2";
+import { parseAbi, parseAbiItem } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
+import { API_URL, CONTRACTS } from "../app/chain.js?v=6";
+import { NETS, netOf } from "../app/nets.js?v=2";
+import { sentAt } from "../app/nft.js?v=1";
 
-export { avatarStyle, short } from "../app/callout-lib.js?v=2";
+export { avatarStyle, short } from "../app/callout-lib.js?v=3";
 
 export const MIN_CALLS = 3;
 const MAX_CALLOUTS = 500;
@@ -24,14 +28,7 @@ const ROUNDS_PER_READ = 100;
 const MAX_ROUND_READS = 40;
 export const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
-const client = createPublicClient({
-  chain: defineChain({
-    id: CHAIN.id, name: CHAIN.name, nativeCurrency: CHAIN.nativeCurrency,
-    rpcUrls: { default: { http: [CHAIN.rpc] } },
-    contracts: { multicall3: { address: CONTRACTS.multicall3 } },
-  }),
-  transport: chainTransport(),
-});
+const client = NETS.robinhood.client; // Chainlink and RETRA's pools are there
 const pmAbi = parseAbi(["function getPositionLiquidity(uint256) view returns (uint128)", "function ownerOf(uint256) view returns (address)"]);
 const feedAbi = parseAbi([
   "function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)",
@@ -87,17 +84,21 @@ async function feedHistory(feed, since) {
 }
 
 /** When the author stopped holding this position (ms), null while they still hold it, NaN when it can't be found. */
-async function endOf(c, cfg, liquidity, owner) {
+async function endOf(net, c, cfg, liquidity, owner) {
   const posted = Date.parse(c.createdAt);
   const times = [];
   if (!owner || !same(owner, c.address)) {
-    const { items } = await getJson(`${BLOCKSCOUT_API}/tokens/${CONTRACTS.positionManager}/instances/${c.tokenId}/transfers`);
-    (items || []).forEach((x) => same(x.from?.hash, c.address) && times.push(Date.parse(x.timestamp)));
+    times.push(...(await sentAt(net, c.tokenId, c.address)));
   }
   if (liquidity === 0n) {
-    const logs = await liquidityLogs(cfg, c.poolId);
+    const logs = net === NETS.robinhood
+      ? await liquidityLogs(cfg, c.poolId)
+      : await net.logs.getLogs({ address: net.poolManager, event: modifyEvent, args: { id: c.poolId, sender: net.positionManager }, fromBlock: 0n, toBlock: "latest" });
     const out = logs.filter((l) => BigInt(l.args.salt) === BigInt(c.tokenId) && l.args.liquidityDelta < 0n);
-    if (out.length) times.push(await timeOfBlock(out[out.length - 1].blockNumber));
+    if (out.length) {
+      const block = await net.client.getBlock({ blockNumber: out[out.length - 1].blockNumber });
+      times.push(Number(block.timestamp) * 1000);
+    }
   }
   if (owner && same(owner, c.address) && liquidity > 0n) return null;
   const after = times.filter((t) => t >= posted);
@@ -105,7 +106,7 @@ async function endOf(c, cfg, liquidity, owner) {
 }
 
 /* ---------- scoring ---------- */
-/** Value in USDG of one unit of liquidity in a range, if the pool sat exactly at `price` (USDG per stock token). */
+/** Value in dollars of one unit of liquidity in a range, if the pool sat exactly at `price` (dollars per stock token). */
 function rangeValue(c, usdgIs0, price) {
   const shift = 10 ** (c.token1.decimals - c.token0.decimals);
   const ratio = (usdgIs0 ? 1 / price : price) * shift; // raw token1 per raw token0
@@ -116,51 +117,70 @@ function rangeValue(c, usdgIs0, price) {
   const a1 = p - lo;
   return usdgIs0 ? a0 + a1 / ratio : a1 + a0 * ratio;
 }
-function result(c, usdgIs0, history, end) {
+function result({ c, usdgIs0, shares }, history, end) {
   const posted = Date.parse(c.createdAt);
   const after = (t) => history.points.find((x) => x.at >= t);
   const start = after(posted);
   if (!start) return { state: "waiting" };
   const last = history.points[history.points.length - 1];
   const stop = end === null ? last : after(end) || last;
-  const pct = (rangeValue(c, usdgIs0, stop.price) / rangeValue(c, usdgIs0, start.price) - 1) * 100;
+  const pct = (rangeValue(c, usdgIs0, stop.price * shares) / rangeValue(c, usdgIs0, start.price * shares) - 1) * 100;
   return { state: "scored", pct, ended: end !== null };
 }
 
+/** Per chain: its dollar, and for each stock token its Chainlink feed (on Robinhood Chain) and the shares one token holds. */
+async function priceBook(cfg, withElysium) {
+  const book = { robinhood: { dollar: cfg.usdg, stocks: new Map(cfg.pools.map((p) => [p.token.toLowerCase(), { feed: p.feed, shares: 1 }])) } };
+  if (withElysium) {
+    const list = await getJson(new URL(`../app/${NETS.elysium.poolsFile}`, import.meta.url));
+    const feeds = new Map(cfg.pools.map((p) => [p.symbol, p.feed]));
+    book.elysium = { dollar: list.usdg.address, stocks: new Map(list.tokens.filter((t) => feeds.has(t.feed)).map((t) => [t.address.toLowerCase(), { feed: feeds.get(t.feed), shares: t.perShare || 1 }])) };
+  }
+  return book;
+}
+
 export async function scoreAll(callouts, cfg) {
-  const stocks = new Map(cfg.pools.map((p) => [p.token.toLowerCase(), p.feed]));
+  const book = await priceBook(cfg, callouts.some((c) => netOf(c.chain) === NETS.elysium));
   const rows = callouts.map((c) => {
-    const usdgIs0 = same(c.token0.address, cfg.usdg);
-    const usdgIs1 = same(c.token1.address, cfg.usdg);
-    const stock = (usdgIs0 ? c.token1 : c.token0).address.toLowerCase();
-    return { c, usdgIs0, feed: usdgIs0 || usdgIs1 ? stocks.get(stock) : undefined, score: { state: "unpriced" } };
+    const net = netOf(c.chain);
+    const { dollar, stocks } = book[net.key];
+    const usdgIs0 = same(c.token0.address, dollar);
+    const usdgIs1 = same(c.token1.address, dollar);
+    const stock = usdgIs0 || usdgIs1 ? stocks.get((usdgIs0 ? c.token1 : c.token0).address.toLowerCase()) : undefined;
+    return { c, net, usdgIs0, feed: stock?.feed, shares: stock?.shares, score: { state: "unpriced" } };
   });
   const priced = rows.filter((r) => r.feed);
   if (!priced.length) return rows;
 
-  const pm = { address: CONTRACTS.positionManager, abi: pmAbi };
-  const chain = await client.multicall({
-    allowFailure: true,
-    contracts: priced.flatMap((r) => [
-      { ...pm, functionName: "getPositionLiquidity", args: [BigInt(r.c.tokenId)] },
-      { ...pm, functionName: "ownerOf", args: [BigInt(r.c.tokenId)] },
-    ]),
-  });
-  // Multicall reports a dead RPC and a burned position alike; a burned one still answers getPositionLiquidity with 0.
-  if (chain.every((x) => x.status !== "success")) throw new Error("positions can't be read");
+  await Promise.all(Object.values(NETS).map(async (net) => {
+    const mine = priced.filter((r) => r.net === net);
+    if (!mine.length) return;
+    const pm = { address: net.positionManager, abi: pmAbi };
+    const chain = await net.client.multicall({
+      allowFailure: true,
+      contracts: mine.flatMap((r) => [
+        { ...pm, functionName: "getPositionLiquidity", args: [BigInt(r.c.tokenId)] },
+        { ...pm, functionName: "ownerOf", args: [BigInt(r.c.tokenId)] },
+      ]),
+    });
+    // Multicall reports a dead RPC and a burned position alike; a burned one still answers getPositionLiquidity with 0.
+    if (chain.every((x) => x.status !== "success")) throw new Error(`positions on ${net.chain.name} can't be read`);
+    mine.forEach((r, i) => {
+      r.liquidity = chain[2 * i].status === "success" ? chain[2 * i].result : null;
+      r.owner = chain[2 * i + 1].status === "success" ? chain[2 * i + 1].result : null;
+    });
+  }));
 
   const history = new Map();
   for (const feed of new Set(priced.map((r) => r.feed))) {
     const since = Math.min(...priced.filter((r) => r.feed === feed).map((r) => Date.parse(r.c.createdAt)));
     history.set(feed, await feedHistory(feed, since));
   }
-  await Promise.all(priced.map(async (r, i) => {
-    const liquidity = chain[2 * i].status === "success" ? chain[2 * i].result : null;
-    const owner = chain[2 * i + 1].status === "success" ? chain[2 * i + 1].result : null;
+  await Promise.all(priced.map(async (r) => {
     const h = history.get(r.feed);
-    const end = liquidity === null ? NaN : await endOf(r.c, cfg, liquidity, owner).catch(() => NaN);
+    const end = r.liquidity === null ? NaN : await endOf(r.net, r.c, cfg, r.liquidity, r.owner).catch(() => NaN);
     const reaches = h.complete || h.points[0].at <= Date.parse(r.c.createdAt);
-    r.score = Number.isNaN(end) || !reaches ? { state: "unknown" } : result(r.c, r.usdgIs0, h, end);
+    r.score = Number.isNaN(end) || !reaches ? { state: "unknown" } : result(r, h, end);
   }));
   return rows;
 }

@@ -1,25 +1,19 @@
 /*
  * Live callouts: every callout with the proof next to it. The words come from RETRA's server; everything else is read
- * again from Robinhood Chain every 30 seconds (owner, size, price) and the opening transaction from Blockscout.
+ * again every 30 seconds from the chain the position is on, Robinhood Chain or Elysium (owner, size, price), and so is
+ * the transaction that opened it (nft.js).
  */
-import { createPublicClient, defineChain, parseAbi } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
-import { API_URL, CHAIN, CONTRACTS } from "../app/chain.js?v=6";
-import { chainTransport } from "../app/rpc.js?v=2";
-import { avatarStyle, esc, explorerLink, mintOf, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "../app/callout-lib.js?v=2";
-import { fmtPct } from "./data.js?v=2";
+import { parseAbi } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
+import { API_URL } from "../app/chain.js?v=6";
+import { NETS, netOf } from "../app/nets.js?v=2";
+import { mintOf } from "../app/nft.js?v=1";
+import { addressLink, avatarStyle, chainTag, esc, explorerLink, isDollar, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "../app/callout-lib.js?v=3";
+import { fmtPct } from "./data.js?v=3";
 import { amountsForLiquidity, sqrtAtTick } from "../app/lp-tx.js?v=5";
 
 const $ = (s) => document.querySelector(s);
-const USDG = "0x5fc5360d0400a0fd4f2af552add042d716f1d168";
+const ZERO = "0x0000000000000000000000000000000000000000";
 const EVERY = 30_000;
-const client = createPublicClient({
-  chain: defineChain({
-    id: CHAIN.id, name: CHAIN.name, nativeCurrency: CHAIN.nativeCurrency,
-    rpcUrls: { default: { http: [CHAIN.rpc] } },
-    contracts: { multicall3: { address: CONTRACTS.multicall3 } },
-  }),
-  transport: chainTransport(),
-});
 const pmAbi = parseAbi(["function getPositionLiquidity(uint256) view returns (uint128)", "function ownerOf(uint256) view returns (address)"]);
 const svAbi = parseAbi(["function getSlot0(bytes32) view returns (uint160 sqrtPriceX96, int24 tick, uint24 protocolFee, uint24 lpFee)"]);
 
@@ -27,7 +21,7 @@ const FINDER_FROM = 4; // callouts before searching makes sense
 const MAX_CARDS = 50;
 const find = { q: "", status: "", sort: "new" };
 let scores = new Map(); // callout id → score, from leaderboard.js
-const state = { items: [], next: null, loaded: false, loading: false, error: false, block: null, readAt: 0 };
+const state = { items: [], next: null, loaded: false, loading: false, error: false, blocks: {} };
 
 const STATUS = { in: "In range", below: "Out of range · below", above: "Out of range · above", closed: "Closed", unknown: "Reading…" };
 const clock = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
@@ -39,31 +33,38 @@ function fmtSpan(ms) {
   const h = Math.round(m / 60);
   return h < 48 ? `${h} hours`.replace(/^1 hours/, "1 hour") : `${Math.round(h / 24)} days`;
 }
-function fmtUsdg(x) {
+function fmtSize(x) {
   return x >= 1000 ? Math.round(x).toLocaleString("en-US") : x >= 0.01 ? x.toFixed(2) : "< 0.01";
 }
-/** What the position holds now, in USDG at the pool's own price. null for pools without USDG. */
+/** What the position holds now, in its dollar (USDG, USDC) or gas coin (ETH, HYPE) at the pool's own price. null for other pairs. */
 function valueOf(c, v) {
-  const usdgIs0 = c.token0.address.toLowerCase() === USDG;
-  if (!usdgIs0 && c.token1.address.toLowerCase() !== USDG) return null;
+  const [a0, a1] = [c.token0.address, c.token1.address];
+  const quoteIs0 = isDollar(a0) || (a0 === ZERO && !isDollar(a1));
+  if (!quoteIs0 && !isDollar(a1)) return null;
   if (c.sqrtP == null || c.liquidityNow == null) return null;
   const a = amountsForLiquidity({ sqrtPriceX96: c.sqrtP, liquidity: c.liquidityNow, sqrtLower: sqrtAtTick(c.tickLower), sqrtUpper: sqrtAtTick(c.tickUpper) });
   const n0 = Number(a.amount0) / 10 ** c.token0.decimals;
   const n1 = Number(a.amount1) / 10 ** c.token1.decimals;
-  return usdgIs0 ? n0 + n1 * v.price(c.tick) : n1 + n0 * v.price(c.tick);
+  return quoteIs0 ? n0 + n1 * v.price(c.tick) : n1 + n0 * v.price(c.tick);
 }
 
 /* ---------- reading ---------- */
+/** Both chains at once; one that can't be reached doesn't hold up the other. */
 async function readChain(items) {
-  if (!items.length) return;
-  const pm = { address: CONTRACTS.positionManager, abi: pmAbi };
-  const block = await client.getBlockNumber();
-  const res = await client.multicall({
+  const done = await Promise.allSettled(Object.values(NETS).map((net) => readNet(net, items.filter((c) => netOf(c.chain) === net))));
+  const failed = done.find((r) => r.status === "rejected");
+  if (failed) throw failed.reason;
+}
+async function readNet(net, items) {
+  if (!items.length && net !== NETS.robinhood) return;
+  const pm = { address: net.positionManager, abi: pmAbi };
+  const block = await net.client.getBlockNumber();
+  const res = !items.length ? [] : await net.client.multicall({
     allowFailure: true,
     contracts: items.flatMap((c) => [
       { ...pm, functionName: "getPositionLiquidity", args: [BigInt(c.tokenId)] },
       { ...pm, functionName: "ownerOf", args: [BigInt(c.tokenId)] },
-      { address: CONTRACTS.stateView, abi: svAbi, functionName: "getSlot0", args: [c.poolId] },
+      { address: net.stateView, abi: svAbi, functionName: "getSlot0", args: [c.poolId] },
     ]),
   });
   items.forEach((c, i) => {
@@ -75,8 +76,7 @@ async function readChain(items) {
     c.tick = slot ? Number(slot[1]) : null;
     c.status = liq === null ? "unknown" : statusOf(liq, c.tick, c.tickLower, c.tickUpper);
   });
-  state.block = block;
-  state.readAt = Date.now();
+  state.blocks[net.key] = block;
 }
 
 async function load({ append = false } = {}) {
@@ -105,7 +105,7 @@ async function load({ append = false } = {}) {
 }
 
 async function readMints(items) {
-  await Promise.all(items.slice(0, MAX_CARDS).filter((c) => !c.mint).map(async (c) => (c.mint = await mintOf(c.tokenId))));
+  await Promise.all(items.slice(0, MAX_CARDS).filter((c) => !c.mint).map(async (c) => (c.mint = await mintOf(netOf(c.chain), c.tokenId))));
 }
 
 /* ---------- search, filter, sort ---------- */
@@ -115,7 +115,7 @@ function found() {
   const words = find.q.toLowerCase().split(/\s+/).filter(Boolean);
   const gone = (c) => c.status === "closed" || (c.liquidityNow !== null && !sameOwner(c));
   const list = state.items.filter((c) => {
-    const text = `${c.token0.symbol} ${c.token1.symbol} ${c.address} ${c.tokenId} ${c.text}`.toLowerCase();
+    const text = `${c.token0.symbol} ${c.token1.symbol} ${c.address} ${c.tokenId} ${netOf(c.chain).chain.name} ${c.text}`.toLowerCase();
     if (!words.every((w) => text.includes(w))) return false;
     if (find.status === "in") return c.status === "in" && !gone(c);
     if (find.status === "out") return (c.status === "below" || c.status === "above") && !gone(c);
@@ -173,32 +173,34 @@ function cardHtml(c) {
   const value = valueOf(c, v);
   const price = (tick) => (tick === null || tick === undefined ? "—" : v.fmt(tick));
   const [tone, head, sub] = nowLine(c);
-  const block = state.block ? `block ${Number(state.block).toLocaleString("en-US")}` : "";
+  const net = netOf(c.chain);
+  const block = state.blocks[net.key] ? `block ${Number(state.blocks[net.key]).toLocaleString("en-US")}` : "";
   return `<article class="cc proofcard cc--${c.status}" id="callout-${esc(c.id)}">
     <div class="proofcard__call">
       <header class="cc__head">
         <span class="cc__avatar" style="${avatarStyle(c.address)}" aria-hidden="true"></span>
-        <div class="cc__who"><a class="mono" href="${CHAIN.explorer}/address/${esc(c.address)}" target="_blank" rel="noopener" title="${esc(c.address)}">${short(c.address)}</a><span class="mono muted">${timeAgo(c.createdAt)}</span></div>
+        <div class="cc__who"><a class="mono" href="${esc(addressLink(c.address, c.chain))}" target="_blank" rel="noopener" title="${esc(c.address)}">${short(c.address)}</a><span class="mono muted">${timeAgo(c.createdAt)}</span></div>
         <span class="pill pill--${c.status}">${STATUS[v.status(c.status)]}</span>
       </header>
       <p class="cc__text">${esc(c.text)}</p>
       ${v.bar(c.tickLower, c.tickUpper, c.tick)}
       <dl class="pos__kv">
         <div><dt>Position</dt><dd><strong>${esc(v.base)} / ${esc(v.quote)}</strong></dd></div>
+        <div><dt>Chain</dt><dd>${chainTag(c.chain)}</dd></div>
         <div><dt>Price range</dt><dd class="mono">${rangeText(v, c.tickLower, c.tickUpper, c.pool.tickSpacing)}</dd></div>
-        <div><dt>Size now</dt><dd class="mono">${value === null ? "—" : `≈ ${fmtUsdg(value)} USDG`}</dd></div>
+        <div><dt>Size now</dt><dd class="mono">${value === null ? "—" : `≈ ${fmtSize(value)} ${esc(v.quote)}`}</dd></div>
         <div><dt>Price at post</dt><dd class="mono">${price(c.tickAtPost)}</dd></div>
         <div><dt>Price now</dt><dd class="mono">${price(c.tick)}</dd></div>
         ${resultText(c)}
         <div><dt>Prices in</dt><dd class="mono">${esc(v.quote)} per ${esc(v.base)}</dd></div>
       </dl>
-      ${/^\d+$/.test(c.tokenId) ? `<p><a class="btn btn--ghost btn--sm" href="../app/?tail=${c.tokenId}#feed">Tail this position</a></p>` : ""}
+      ${net.tail && /^\d+$/.test(c.tokenId) ? `<p><a class="btn btn--ghost btn--sm" href="../app/?tail=${c.tokenId}#feed">Tail this position</a></p>` : ""}
     </div>
     <ol class="trail" aria-label="Proof">
       <li class="trail__step trail__step--${c.mint ? "ok" : "wait"}">
         <strong>Position #${esc(c.tokenId)} opened on-chain</strong>
         <span>${c.mint ? `${utc(c.mint.at)}, ${fmtSpan(Date.parse(c.createdAt) - c.mint.at)} before the callout.` : state.loading ? "Looking up the transaction…" : "Opening time not available right now."}</span>
-        ${c.mint?.tx ? `<a class="mono" href="${txLink(c.mint.tx)}" target="_blank" rel="noopener">Transaction ${short(c.mint.tx)} ↗</a>` : ""}
+        ${c.mint?.tx ? `<a class="mono" href="${esc(txLink(c.mint.tx, c.chain))}" target="_blank" rel="noopener">Transaction ${short(c.mint.tx)} ↗</a>` : ""}
       </li>
       <li class="trail__step trail__step--ok">
         <strong>Callout posted by its owner</strong>
@@ -207,7 +209,7 @@ function cardHtml(c) {
       <li class="trail__step trail__step--${tone}">
         <strong>${esc(head)}</strong>
         <span>${esc([sub, block && `Read at ${block}.`].filter(Boolean).join(" "))}</span>
-        <a class="mono" href="${explorerLink(esc(c.tokenId))}" target="_blank" rel="noopener">Position on the explorer ↗</a>
+        <a class="mono" href="${esc(explorerLink(c.tokenId, c.chain))}" target="_blank" rel="noopener">${net.blockscout ? "Position on the explorer" : "Uniswap's position contract"} ↗</a>
       </li>
     </ol>
   </article>`;
@@ -217,7 +219,7 @@ function render() {
   const list = $("#list");
   const note = $("#note");
   $("#more").hidden = !state.next || state.loading || !!finding();
-  $("#blockWrap").textContent = state.block ? `, block ${Number(state.block).toLocaleString("en-US")}` : "";
+  $("#blockWrap").textContent = state.blocks.robinhood ? `, block ${Number(state.blocks.robinhood).toLocaleString("en-US")}` : "";
   if (state.error && !state.items.length) {
     list.innerHTML = "";
     note.hidden = false;

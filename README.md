@@ -4,7 +4,7 @@
 
 🌐 **Website:** https://retrahub.app · 🔵 **App:** https://retrahub.app/app/
 
-RETRA is a market for stock tokens on Robinhood Chain (AAPL, NVDA, TSLA and more), with Swap also on Elysium. It never holds user funds: every transaction is signed in the user's own wallet and goes straight to Uniswap v4 contracts on chain.
+RETRA is a market for stock tokens on Robinhood Chain (AAPL, NVDA, TSLA and more), with Swap, callouts and Portfolio also on Elysium. It never holds user funds: every transaction is signed in the user's own wallet and goes straight to Uniswap v4 contracts on chain.
 
 | Tool | What it does | Status |
 |---|---|---|
@@ -33,7 +33,7 @@ The old addresses https://retrahub.netlify.app and https://retrahub.github.io/RE
 - **Get exactly:** the user types the amount to **receive** (for example exactly 1 AAPL) and RETRA works out the cost (`quoteExactOutputSingle`). The transaction is `SWAP_EXACT_OUT_SINGLE` → `SETTLE_ALL` (maximum to pay) → `TAKE_ALL`; with ETH, `SWEEP` returns the unused ETH in the same transaction.
 - **Your recent swaps:** the connected wallet's swap history from Blockscout. Only real tokens from RETRA's list count, because fake tokens pose as "USDG".
 - **Safety filter:** only pools **without unknown hooks** and with a **fee of 1% or less** are shown. Many pools on Robinhood Chain charge 50–99% (traps) or run unchecked hook code.
-- **Elysium:** the Chain switch (`app/nets.js`) runs the same Swap tab on Elysium (chain ID 99901, gas HYPE) through Uniswap's v4 contracts there, with wrapped xStocks from `app/pools-elysium.json` (made by `tools/discover-elysium.mjs`, which checks every token against Elysium's bridge). Paying with USDC goes USDC → HYPE → token. The fair-price check reads Chainlink on Robinhood Chain and multiplies by the wrapper's shares per token. `node tools/swap-sim-elysium.mjs` simulates every swap type. RETRA's own contracts are not deployed there.
+- **Elysium:** the Chain switch (`app/nets.js`) runs the same Swap, My positions, callouts and Portfolio on Elysium (chain ID 99901, gas HYPE) through Uniswap's v4 contracts there, with wrapped xStocks from `app/pools-elysium.json` (made by `tools/discover-elysium.mjs`, which checks every token against Elysium's bridge). Paying with USDC goes USDC → HYPE → token. The fair-price check reads Chainlink on Robinhood Chain and multiplies by the wrapper's shares per token. `node tools/swap-sim-elysium.mjs` simulates every swap type. Positions there are found from the PositionManager's Transfer events (`app/nft.js`), since Elysium has no Blockscout API; the API stores such a callout's position as `elysium:<id>`. RETRA's own contracts are not deployed there: RetraSessionHook needs a stock price feed on the same chain, and on 2026-12-24 Elysium had none (its EL1Read precompile was not live).
 - **Phones:** without a wallet in the browser, the app offers "Open in OKX Wallet / MetaMask" (`assets/wallet-links.js`).
 - **Swap on Uniswap** stays available as an alternative, with token and amount filled in.
 

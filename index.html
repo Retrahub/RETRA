@@ -272,7 +272,7 @@
           <div>
             <p class="step__n">Second chain</p>
             <h2>RETRA is on Elysium too.</h2>
-            <p class="lead lead--sm">Swap is live on Elysium, Kinetiq's network built on HyperEVM. It is the same app and the same wallet: pick Elysium in the Swap tab. Gas is paid in HYPE.</p>
+            <p class="lead lead--sm">Swap, callouts and Portfolio are live on Elysium, Kinetiq's network built on HyperEVM. It is the same app and the same wallet: pick Elysium with the Chain switch. Gas is paid in HYPE.</p>
             <div class="actions actions--left">
               <a class="btn btn--dark" href="app/?chain=elysium#swap">Swap on Elysium</a>
               <a class="btn btn--line" href="docs/#elysium">How it works</a>
@@ -293,7 +293,9 @@
           <tbody>
             <tr><th scope="row">Swap</th><td class="is-live">Live</td><td class="is-live">Live</td></tr>
             <tr><th scope="row">New York time pools</th><td class="is-live">Live</td><td>Needs a stock price feed there</td></tr>
-            <tr><th scope="row">Callouts and Tail</th><td class="is-live">Live</td><td>Not yet</td></tr>
+            <tr><th scope="row">Callouts and positions</th><td class="is-live">Live</td><td class="is-live">Live</td></tr>
+            <tr><th scope="row">Portfolio</th><td class="is-live">Live</td><td class="is-live">Live</td></tr>
+            <tr><th scope="row">Tail</th><td class="is-live">Live</td><td>Not yet</td></tr>
             <tr><th scope="row">$RETRA</th><td><span data-token-off>Planned</span><span class="is-live" data-token-on hidden>Live</span></td><td><span data-ely-off>Coming soon</span><span class="is-live" data-ely-on hidden>Live</span></td></tr>
           </tbody>
         </table>
@@ -402,7 +404,7 @@
       <div class="wrap">
         <h2>Roadmap</h2>
         <div class="cells reveal">
-          <div><h3>Now: v0.6</h3><p>12 market-hours pools, callouts with on-chain checks, Tail to copy a callout's range, a caller leaderboard, swap with live route comparison on Robinhood Chain and Elysium, portfolio and guide.</p></div>
+          <div><h3>Now: v0.6</h3><p>12 market-hours pools, callouts with on-chain checks, Tail to copy a callout's range, a caller leaderboard, swap with live route comparison, portfolio and guide. Swap, callouts and portfolio also run on Elysium.</p></div>
           <div><h3>Next: early 2027</h3><p><strong>February, v0.7:</strong> more stock tokens.<br /><strong>March, v0.8:</strong> a multi-signature wallet as contract owner.<span data-ely-off><br /><strong>No date yet:</strong> $RETRA on Elysium.</span></p></div>
           <div><h3>Later: mid-2027 at the earliest</h3><p>An opening auction. Orders collected before 09:30 in New York all trade at one price, so nobody wins by being a second faster.</p></div>
         </div>
@@ -474,7 +476,7 @@
           </details>
           <details>
             <summary>Which chains does RETRA work on?</summary>
-            <p>Pools and callouts are on Robinhood Chain. Swap also works on <a href="app/?chain=elysium#swap">Elysium</a>, with NVIDIA, S&amp;P 500 and Nasdaq tokens paid in HYPE or USDC. <span data-ely-off>$RETRA is on Robinhood Chain and is coming to Elysium.</span><span data-ely-on hidden>$RETRA is on both.</span></p>
+            <p>Everything works on Robinhood Chain. Swap, callouts and Portfolio also work on <a href="app/?chain=elysium#swap">Elysium</a>, where you can swap NVIDIA, S&amp;P 500 and Nasdaq tokens with HYPE or USDC. RETRA Pools and Tail are only on Robinhood Chain. <span data-ely-off>$RETRA is on Robinhood Chain and is coming to Elysium.</span><span data-ely-on hidden>$RETRA is on both.</span></p>
           </details>
           <details>
             <summary>Are stock tokens the same as owning the stock?</summary>
@@ -560,6 +562,6 @@
   <script src="assets/sessions.js?v=1"></script>
   <script src="assets/add-network.js?v=1"></script>
   <script src="script.js?v=18"></script>
-  <script type="module" src="assets/activity.js?v=2"></script>
+  <script type="module" src="assets/activity.js?v=3"></script>
 </body>
 </html>

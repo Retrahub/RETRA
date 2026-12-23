@@ -1,11 +1,11 @@
 /*
- * The chains RETRA's Swap tab works on. Robinhood Chain is home: RETRA Pools, callouts and $RETRA live there.
- * On Elysium (Kinetiq's L2 on HyperEVM, gas HYPE) the Swap tab quotes and uses Uniswap's own v4 contracts; RETRA has
- * no contract of its own there, because its pools need a Chainlink stock price on the same chain.
+ * The chains RETRA works on. On both: Swap, positions, callouts and Portfolio. Only on Robinhood Chain: RETRA Pools and Tail.
+ * On Elysium (Kinetiq's L2 on HyperEVM, gas HYPE) RETRA uses Uniswap's own v4 contracts and has none of its own, because
+ * its pools need a stock price on the same chain (none there on 2026-12-24: no feed, and Elysium's EL1Read isn't live).
  * Elysium addresses: developers.uniswap.org/contracts/v4/deployments, checked on-chain on 2026-12-23.
  */
 import { createPublicClient, defineChain, fallback, http } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
-import { CHAIN, CONTRACTS } from "./chain.js?v=6";
+import { BLOCKSCOUT_API, CHAIN, CONTRACTS } from "./chain.js?v=6";
 import { chainTransport } from "./rpc.js?v=2";
 import { UNIVERSAL_ROUTER } from "./swap-tx.js?v=11";
 
@@ -32,22 +32,33 @@ export const NETS = {
     key: "robinhood",
     poolsFile: "pools.json?v=8",
     retraPools: true, // quote RETRA's own pools too
+    tail: true, // positions can be copied with Tail (tail.js)
     history: true, // Blockscout lists the wallet's swaps
     uniswap: "robinhood", // chain name in links to the Uniswap app
     router: UNIVERSAL_ROUTER,
     poolManager: CONTRACTS.poolManager,
+    positionManager: CONTRACTS.positionManager,
+    stateView: CONTRACTS.stateView,
+    blockscout: BLOCKSCOUT_API, // lists position NFTs and their transfers
     base: "USDG",
     nativeAmount: "0.01",
     gasReserve: 100_000_000_000_000n, // 0.0001 ETH kept back for the network fee when paying in ETH
   }),
   elysium: make(ELYSIUM, fallback([ELYSIUM.rpc, ELYSIUM.rpcFallback].map((u) => http(u, { timeout: 6000, retryCount: 0 })), { retryCount: 1 }), {
     key: "elysium",
+    logs: createPublicClient({ transport: http(ELYSIUM.rpc, { timeout: 12_000, retryCount: 0 }) }), // long event searches: the free backup only does 100 blocks
     poolsFile: "pools-elysium.json?v=1",
     viaNative: true, // the liquidity is in HYPE pairs, so USDC goes USDC → HYPE → stock token
     router: "0xA13f7611115752DEB2B13813BDDE16A5073e4b45", // Universal Router 2.1.2, the same version as on Robinhood Chain
     poolManager: "0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1",
+    positionManager: "0x1d1C51b9d07fD27d36412A2b66CC23D19Eb3E518",
+    stateView: "0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE",
+    blockscout: null, // no such API there: nft.js reads the PositionManager's own Transfer events
     base: "ETH", // the gas coin's side of the switch: HYPE
     nativeAmount: "0.5",
     gasReserve: 1_000_000_000_000_000n, // 0.001 HYPE
   }),
 };
+
+/** The chain a callout or a link names; Robinhood Chain when it names none (callouts from before Elysium). */
+export const netOf = (key) => (Object.hasOwn(NETS, String(key)) ? NETS[key] : NETS.robinhood);

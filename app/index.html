@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>RETRA App · Swap, Pools and Callouts</title>
-  <meta name="description" content="Swap stock tokens on Robinhood Chain at the best live price from your own wallet, add liquidity to market-hours pools, and post your LP positions as callouts." />
+  <meta name="description" content="Swap stock tokens on Robinhood Chain and Elysium at the best live price from your own wallet, add liquidity to market-hours pools, and post your LP positions as callouts." />
   <meta name="theme-color" content="#d3e4d9" />
   <link rel="canonical" href="https://retrahub.app/app/" />
   <script src="../assets/canonical.js?v=6"></script>
@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=16" />
-  <link rel="stylesheet" href="app.css?v=21" />
+  <link rel="stylesheet" href="app.css?v=22" />
 </head>
 <body>
   <header class="nav">
@@ -314,6 +314,13 @@
 
     <!-- POSITIONS -->
     <section class="view" id="viewPositions" role="tabpanel" aria-labelledby="tabPositions" hidden>
+      <div class="swap__net">
+        <span class="mono muted" id="posNetLabel">Chain</span>
+        <div class="seg-toggle" id="posNet" role="group" aria-labelledby="posNetLabel">
+          <button type="button" data-net="robinhood" class="is-active" aria-pressed="true">Robinhood Chain</button>
+          <button type="button" data-net="elysium" aria-pressed="false">Elysium</button>
+        </div>
+      </div>
       <form class="lookup" id="lookup" novalidate>
         <label for="lookupInput" class="mono muted" data-i18n="lookupLabel">Or view any address</label>
         <div class="lookup__row">
@@ -377,11 +384,11 @@
   <!-- Bump ?v= in this file and in app.js's chain.js import on every release: GitHub Pages lets browsers cache files for 10 minutes. -->
   <script src="../assets/wallet-links.js?v=1"></script>
   <script src="../assets/sessions.js?v=1"></script>
-  <script type="module" src="app.js?v=21"></script>
+  <script type="module" src="app.js?v=22"></script>
   <script type="module" src="session.js?v=1"></script>
-  <script type="module" src="swap.js?v=19"></script>
-  <script type="module" src="portfolio.js?v=4"></script>
-  <script type="module" src="tail.js?v=2"></script>
+  <script type="module" src="swap.js?v=20"></script>
+  <script type="module" src="portfolio.js?v=5"></script>
+  <script type="module" src="tail.js?v=3"></script>
   <script type="module" src="pools.js?v=14"></script>
   <script src="../config.js?v=12"></script>
   <script src="../assets/mobile-nav.js?v=9"></script>
