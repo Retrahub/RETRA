@@ -23,7 +23,7 @@ import {
 import { BLOCKSCOUT_API, CHAIN, CONTRACTS } from "./chain.js?v=6";
 import { chainTransport } from "./rpc.js?v=2";
 import { PERMIT2, UNIVERSAL_ROUTER, buildRouteCalldata, erc20Abi, permit2Abi } from "./swap-tx.js?v=10";
-import * as lpTx from "./lp-tx.js?v=5";
+import * as lpTx from "./lp-tx.js?v=6";
 import { walletProblem } from "./wallet-errors.js?v=1";
 
 const $ = (s, el = document) => el.querySelector(s);

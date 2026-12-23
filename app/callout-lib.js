@@ -2,7 +2,7 @@
  * Callouts: reading a position the way people read it. Shared by the app (app.js) and the Live callouts page (callouts/).
  * No page state in here.
  */
-import { netOf } from "./nets.js?v=2";
+import { netOf } from "./nets.js?v=3";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 const DOLLARS = new Set([

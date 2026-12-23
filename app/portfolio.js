@@ -10,7 +10,7 @@
  */
 import { formatUnits, getAddress, isAddress, parseAbi, parseUnits } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { CONTRACTS } from "./chain.js?v=6";
-import { NETS, netOf } from "./nets.js?v=2";
+import { NETS, netOf } from "./nets.js?v=3";
 import { ago, chainlinkPrices, ethUsd, usd } from "./prices.js?v=2";
 
 const $ = (s, el = document) => el.querySelector(s);

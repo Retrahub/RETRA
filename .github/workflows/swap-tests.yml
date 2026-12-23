@@ -23,6 +23,7 @@ on:
       - tools/pools-sim.mjs
       - app/tail-math.js
       - tools/tail-sim.mjs
+      - tools/tail-sim-elysium.mjs
       - .github/workflows/swap-tests.yml
 
 permissions:
@@ -64,3 +65,7 @@ jobs:
       - name: Simulate Tail (reads public chain data only)
         if: ${{ !cancelled() }}
         run: node tools/tail-sim.mjs
+
+      - name: Simulate Tail on Elysium (reads public chain data only)
+        if: ${{ !cancelled() }}
+        run: node tools/tail-sim-elysium.mjs

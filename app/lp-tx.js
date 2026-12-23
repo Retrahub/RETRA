@@ -6,6 +6,7 @@
  * PositionManager.modifyLiquidities(unlockData, deadline), unlockData = abi.encode(bytes actions, bytes[] params):
  *   add:      MINT_POSITION(key, tickLower, tickUpper, liquidity, amount0Max, amount1Max, owner, hookData)
  *             SETTLE_PAIR(currency0, currency1)                 tokens are pulled through Permit2
+ *             SWEEP(currency0, owner)                           only with ETH/HYPE: the unused part of the sent value goes back
  *   withdraw: DECREASE_LIQUIDITY(tokenId, liquidity, amount0Min, amount1Min, hookData)
  *             TAKE_PAIR(currency0, currency1, recipient)
  *
@@ -13,7 +14,8 @@
  * `tickLower`/`tickUpper` (from `rangeTicks`) the same functions build a concentrated position: the same money then
  * gives more depth near the current price, but earns nothing while the price is outside the range.
  */
-export const ACTIONS = { DECREASE_LIQUIDITY: 0x01, MINT_POSITION: 0x02, SETTLE_PAIR: 0x0d, TAKE_PAIR: 0x11 };
+export const ACTIONS = { DECREASE_LIQUIDITY: 0x01, MINT_POSITION: 0x02, SETTLE_PAIR: 0x0d, TAKE_PAIR: 0x11, SWEEP: 0x14 };
+const NATIVE = "0x0000000000000000000000000000000000000000"; // ETH or HYPE in Uniswap v4; always currency0
 export const FULL_RANGE = { tickLower: -887270, tickUpper: 887270 }; // widest range for tick spacing 10
 export const Q96 = 2n ** 96n;
 
@@ -212,14 +214,19 @@ function unlockData(enc, actions, params) {
   return enc(["bytes", "bytes[]"], [actionBytes, params]);
 }
 
-/** unlockData to mint a position owned by `owner` (full range unless tickLower/tickUpper are given). */
+/**
+ * unlockData to mint a position owned by `owner` (full range unless tickLower/tickUpper are given). When currency0 is the
+ * chain's own coin, send amount0Max as the transaction's value: what the position doesn't need is returned to `owner`.
+ */
 export function mintUnlockData(enc, { key, liquidity, amount0Max, amount1Max, owner, tickLower = FULL_RANGE.tickLower, tickUpper = FULL_RANGE.tickUpper }) {
   const mint = enc(
     [KEY, "int24", "int24", "uint256", "uint128", "uint128", "address", "bytes"],
     [keyTuple(key), tickLower, tickUpper, BigInt(liquidity), BigInt(amount0Max), BigInt(amount1Max), owner, "0x"]
   );
   const settle = enc(["address", "address"], [key.currency0, key.currency1]);
-  return unlockData(enc, [ACTIONS.MINT_POSITION, ACTIONS.SETTLE_PAIR], [mint, settle]);
+  if (key.currency0 !== NATIVE) return unlockData(enc, [ACTIONS.MINT_POSITION, ACTIONS.SETTLE_PAIR], [mint, settle]);
+  const sweep = enc(["address", "address"], [NATIVE, owner]);
+  return unlockData(enc, [ACTIONS.MINT_POSITION, ACTIONS.SETTLE_PAIR, ACTIONS.SWEEP], [mint, settle, sweep]);
 }
 
 /** unlockData to take `liquidity` out of position `tokenId` and send both tokens to `recipient`. */

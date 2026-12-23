@@ -1,5 +1,5 @@
 /*
- * The chains RETRA works on. On both: Swap, positions, callouts and Portfolio. Only on Robinhood Chain: RETRA Pools and Tail.
+ * The chains RETRA works on. On both: Swap, positions, callouts, Tail and Portfolio. Only on Robinhood Chain: RETRA Pools.
  * On Elysium (Kinetiq's L2 on HyperEVM, gas HYPE) RETRA uses Uniswap's own v4 contracts and has none of its own, because
  * its pools need a stock price on the same chain (none there on 2026-12-24: no feed, and Elysium's EL1Read isn't live).
  * Elysium addresses: developers.uniswap.org/contracts/v4/deployments, checked on-chain on 2026-12-23.
@@ -32,9 +32,9 @@ export const NETS = {
     key: "robinhood",
     poolsFile: "pools.json?v=8",
     retraPools: true, // quote RETRA's own pools too
-    tail: true, // positions can be copied with Tail (tail.js)
     history: true, // Blockscout lists the wallet's swaps
     uniswap: "robinhood", // chain name in links to the Uniswap app
+    tail: { min: 1, start: "10" }, // smallest and first size in Tail (tail.js), in USDG
     router: UNIVERSAL_ROUTER,
     poolManager: CONTRACTS.poolManager,
     positionManager: CONTRACTS.positionManager,
@@ -46,6 +46,8 @@ export const NETS = {
   }),
   elysium: make(ELYSIUM, fallback([ELYSIUM.rpc, ELYSIUM.rpcFallback].map((u) => http(u, { timeout: 6000, retryCount: 0 })), { retryCount: 1 }), {
     key: "elysium",
+    uniswap: "elysium",
+    tail: { min: 1, start: "10", coin: { min: 0.02, start: "0.2" } }, // in USDC, or in HYPE for a HYPE pair
     logs: createPublicClient({ transport: http(ELYSIUM.rpc, { timeout: 12_000, retryCount: 0 }) }), // long event searches: the free backup only does 100 blocks
     poolsFile: "pools-elysium.json?v=1",
     viaNative: true, // the liquidity is in HYPE pairs, so USDC goes USDC → HYPE → stock token

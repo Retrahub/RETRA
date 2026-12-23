@@ -14,9 +14,9 @@ import {
   verifyMessage,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { API_URL, CHAIN, MAX_POSITIONS, SESSION_HOURS } from "./chain.js?v=6";
-import { NETS, netOf } from "./nets.js?v=2";
+import { NETS, netOf } from "./nets.js?v=3";
 import { balanceOf, heldIds, mintOf, openedTx } from "./nft.js?v=1";
-import { avatarStyle, chainTag, esc, explorerLink, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "./callout-lib.js?v=3";
+import { avatarStyle, chainTag, esc, explorerLink, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "./callout-lib.js?v=4";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -929,7 +929,7 @@ function calloutHtml(c) {
     ${honesty(c)}
     <footer class="pos__foot">
       <a href="${esc(c.mintTx ? txLink(c.mintTx, c.chain) : explorerLink(c.tokenId, c.chain))}" target="_blank" rel="noopener">${t(c.mintTx ? "openedTx" : net.blockscout ? "explorer" : "pmLink")}</a>
-      ${net.tail && /^\d+$/.test(c.tokenId) ? `<button type="button" class="btn btn--primary btn--sm" data-tail="${c.tokenId}">${t("tail")}</button>` : ""}
+      ${/^\d+$/.test(c.tokenId) ? `<button type="button" class="btn btn--primary btn--sm" data-tail="${c.tokenId}" data-chain="${net.key}">${t("tail")}</button>` : ""}
     </footer>
   </article>`;
 }

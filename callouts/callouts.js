@@ -5,11 +5,11 @@
  */
 import { parseAbi } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { API_URL } from "../app/chain.js?v=6";
-import { NETS, netOf } from "../app/nets.js?v=2";
+import { NETS, netOf } from "../app/nets.js?v=3";
 import { mintOf } from "../app/nft.js?v=1";
-import { addressLink, avatarStyle, chainTag, esc, explorerLink, isDollar, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "../app/callout-lib.js?v=3";
-import { fmtPct } from "./data.js?v=3";
-import { amountsForLiquidity, sqrtAtTick } from "../app/lp-tx.js?v=5";
+import { addressLink, avatarStyle, chainTag, esc, explorerLink, isDollar, rangeText, short, statusOf, timeAgo, txLink, viewOf } from "../app/callout-lib.js?v=4";
+import { fmtPct } from "./data.js?v=4";
+import { amountsForLiquidity, sqrtAtTick } from "../app/lp-tx.js?v=6";
 
 const $ = (s) => document.querySelector(s);
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -194,7 +194,7 @@ function cardHtml(c) {
         ${resultText(c)}
         <div><dt>Prices in</dt><dd class="mono">${esc(v.quote)} per ${esc(v.base)}</dd></div>
       </dl>
-      ${net.tail && /^\d+$/.test(c.tokenId) ? `<p><a class="btn btn--ghost btn--sm" href="../app/?tail=${c.tokenId}#feed">Tail this position</a></p>` : ""}
+      ${/^\d+$/.test(c.tokenId) ? `<p><a class="btn btn--ghost btn--sm" href="../app/?${net.key === "robinhood" ? "" : `chain=${net.key}&amp;`}tail=${c.tokenId}#feed">Tail this position</a></p>` : ""}
     </div>
     <ol class="trail" aria-label="Proof">
       <li class="trail__step trail__step--${c.mint ? "ok" : "wait"}">

@@ -20,7 +20,7 @@ import {
   parseUnits,
 } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { BLOCKSCOUT_API } from "./chain.js?v=6";
-import { NETS } from "./nets.js?v=2";
+import { NETS } from "./nets.js?v=3";
 import {
   PERMIT2,
   buildExactOutCalldata,

@@ -17,10 +17,10 @@
  */
 import { parseAbi, parseAbiItem } from "https://cdn.jsdelivr.net/npm/viem@2.39.3/+esm";
 import { API_URL, CONTRACTS } from "../app/chain.js?v=6";
-import { NETS, netOf } from "../app/nets.js?v=2";
+import { NETS, netOf } from "../app/nets.js?v=3";
 import { sentAt } from "../app/nft.js?v=1";
 
-export { avatarStyle, short } from "../app/callout-lib.js?v=3";
+export { avatarStyle, short } from "../app/callout-lib.js?v=4";
 
 export const MIN_CALLS = 3;
 const MAX_CALLOUTS = 500;

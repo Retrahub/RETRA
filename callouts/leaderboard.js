@@ -3,9 +3,9 @@
  * scoring are in data.js, which the home page uses too.
  */
 import { CHAIN, CONTRACTS } from "../app/chain.js?v=6";
-import { netOf } from "../app/nets.js?v=2";
-import { avatarStyle, esc, short, timeAgo, txLink } from "../app/callout-lib.js?v=3";
-import { MIN_CALLS, allCallouts, byCaller, countCallers, fmtPct, poolsConfig, readActivity, same, scoreAll, timeOfBlock } from "./data.js?v=3";
+import { netOf } from "../app/nets.js?v=3";
+import { avatarStyle, esc, short, timeAgo, txLink } from "../app/callout-lib.js?v=4";
+import { MIN_CALLS, allCallouts, byCaller, countCallers, fmtPct, poolsConfig, readActivity, same, scoreAll, timeOfBlock } from "./data.js?v=4";
 
 const BUILDER = "0x7518961Fb9CbDE1192a3c2F107C2D55c28021051"; // posted the first callout
 const $ = (s) => document.querySelector(s);

@@ -79,6 +79,7 @@ rule("normal AAPL/USDG pool without a hook", normalAapl, "ok");
 rule("addresses in lower case", { ...normalAapl, currency0: lc(normalAapl.currency0), currency1: lc(normalAapl.currency1) }, "ok");
 rule("unknown token against USDG", { ...normalAapl, currency0: FAKE, currency1: USDG }, "token");
 rule("AAPL against ETH", { ...normalAapl, currency0: ETH, currency1: retraAapl.currency1 }, "pair");
+rule("USDG against ETH, no stock token", { ...normalAapl, currency0: ETH, currency1: USDG }, "pair");
 rule("unknown hook", { ...normalAapl, hooks: FAKE }, "hook");
 rule("RETRA's hook with another tick spacing", { ...retraAapl, tickSpacing: 60 }, "hook");
 rule("5% fee", { ...normalAapl, fee: 50000 }, "fee");
@@ -112,7 +113,7 @@ const toUsdg = await bestIn(pools.ethUsdgPools, ETH, eth);
 async function testPool(label, pool, poolId, tk) {
   const may = tail.tailPool(keyOf(pool), lists);
   if (!may.ok) return report(`${label}: allowed`, false, may.why);
-  const u0 = may.usdgIs0;
+  const u0 = may.cashIs0;
   const now = Math.floor(Date.now() / 1000);
   const deadline = BigInt(now + 1800);
   const spend = parseUnits("75", 6);
@@ -139,10 +140,10 @@ async function testPool(label, pool, poolId, tk) {
     "above the price": [snap(tick) + 2 * s, snap(tick) + 12 * s],
     "below the price": [snap(tick) - 12 * s, snap(tick) - 2 * s],
   };
-  const worth = (usdg, stock) => Number(usdg + tail.stockToUsdg({ sqrtPriceX96: sqrtP, usdgIs0: u0, amount: stock })) / 1e6;
+  const worth = (usdg, stock) => Number(usdg + tail.stockToCash({ sqrtPriceX96: sqrtP, cashIs0: u0, amount: stock })) / 1e6;
 
   for (const [name, [tickLower, tickUpper]] of Object.entries(ranges)) {
-    const at = { sqrtPriceX96: sqrtP, usdgIs0: u0, tickLower, tickUpper };
+    const at = { sqrtPriceX96: sqrtP, cashIs0: u0, tickLower, tickUpper };
     const plan = tail.tailPlan({ ...at, budget: parseUnits(String(BUDGET), 6) });
     if (!plan) {
       report(`${label}, ${name}`, false, "no plan");
@@ -150,14 +151,14 @@ async function testPool(label, pool, poolId, tk) {
     }
 
     // "Max" for a wallet that holds 50 USDG and no stock token.
-    const most = tail.mostBudget({ plan, budget: BUDGET, usdgBalance: 50_000_000n, stockBalance: 0n, sqrtPriceX96: sqrtP, usdgIs0: u0 });
+    const most = tail.mostBudget({ plan, budget: BUDGET, cashBalance: 50_000_000n, stockBalance: 0n, sqrtPriceX96: sqrtP, cashIs0: u0 });
     const big = tail.tailPlan({ ...at, budget: parseUnits(most.toFixed(2), 6) });
-    const cost = Number(big.usdg.max) / 1e6 + worth(0n, big.stock.max) * 1.005 * 1.03;
+    const cost = Number(big.cash.max) / 1e6 + worth(0n, big.stock.max) * 1.005 * 1.03;
     report(`${label}, ${name}: Max with 50 USDG`, cost <= 50 && cost > 47, `${most} USDG, costs up to ${cost.toFixed(2)}`);
 
     const mint = (over = {}) => call(POSM, encodeFunctionData({ abi: posmAbi, functionName: "modifyLiquidities", args: [lp.mintUnlockData(enc, { key: keyOf(pool), liquidity: plan.liquidity, amount0Max: plan.max0, amount1Max: plan.max1, owner: ME, tickLower, tickUpper, ...over }), deadline] }));
     const approvals = [
-      [USDG, plan.usdg.max],
+      [USDG, plan.cash.max],
       [tk.address, plan.stock.max],
     ]
       .filter(([, max]) => max > 0n)
@@ -187,7 +188,7 @@ async function testPool(label, pool, poolId, tk) {
     const value = worth(...spent);
     const good = {
       liquidity: BigInt(c[n + 4].data) === plan.liquidity,
-      maximum: spent[0] <= plan.usdg.max && spent[1] <= plan.stock.max,
+      maximum: spent[0] <= plan.cash.max && spent[1] <= plan.stock.max,
       size: Math.abs(value / BUDGET - 1) < 0.005,
       back: worth(...back) / value > 0.999,
       "low maximum refused": c[n + 2].status !== "success",
