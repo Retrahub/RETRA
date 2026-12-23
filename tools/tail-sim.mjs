@@ -98,9 +98,9 @@ async function bestIn(list, tokenIn, amount) {
   return ok.sort((a, b) => (b.out > a.out ? 1 : -1))[0] || null;
 }
 const call = (to, data, value = 0n) => ({ account: ME, to, data, value });
-const simulate = async (calls) => {
+const simulate = async (calls, blockNumber) => {
   await sleep(300);
-  const [b] = await retry("simulate", () => client.simulateBlocks({ blocks: [{ stateOverrides: [{ address: ME, balance: parseEther("2") }], calls }], validation: false }));
+  const [b] = await retry("simulate", () => client.simulateBlocks({ blocks: [{ stateOverrides: [{ address: ME, balance: parseEther("2") }], calls }], validation: false, ...(blockNumber ? { blockNumber } : {}) }));
   return b.calls;
 };
 const read = (address, abi, functionName, args = []) => call(address, encodeFunctionData({ abi, functionName, args }));
@@ -166,11 +166,14 @@ async function testPool(label, pool, poolId, tk) {
         call(tx.PERMIT2, encodeFunctionData({ abi: tx.permit2Abi, functionName: "approve", args: [token, POSM, max, now + 1800] })),
       ]);
     const balances = [read(USDG, erc20, "balanceOf", [ME]), read(tk.address, erc20, "balanceOf", [ME])];
-    const id = await retry("read", () => client.readContract({ address: POSM, abi: posmAbi, functionName: "nextTokenId" }));
+    // The position's number and the simulation must come from the same block: otherwise a position somebody else opens in
+    // between takes this number, and the withdrawal is tried on theirs.
+    const blockNumber = await retry("block", () => client.getBlockNumber({ cacheTime: 0 }));
+    const id = await retry("read", () => client.readContract({ address: POSM, abi: posmAbi, functionName: "nextTokenId", blockNumber }));
     const withdraw = call(POSM, encodeFunctionData({ abi: posmAbi, functionName: "modifyLiquidities", args: [lp.withdrawUnlockData(enc, { key: keyOf(pool), tokenId: id, liquidity: plan.liquidity, amount0Min: 0n, amount1Min: 0n, recipient: ME }), deadline] }));
     const half = { amount0Max: plan.max0 / 2n, amount1Max: plan.max1 / 2n };
     const head = [...setup, ...approvals];
-    const c = await simulate([...head, ...balances, mint(half), mint(), read(POSM, posmAbi, "getPositionLiquidity", [id]), ...balances, withdraw, ...balances]);
+    const c = await simulate([...head, ...balances, mint(half), mint(), read(POSM, posmAbi, "getPositionLiquidity", [id]), ...balances, withdraw, ...balances], blockNumber);
     const n = head.length;
     const stuck = head.findIndex((x, i) => c[i].status !== "success");
     if (stuck >= 0 || c[n + 3].status !== "success" || c[n + 7].status !== "success") {
