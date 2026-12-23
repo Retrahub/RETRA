@@ -1,5 +1,5 @@
 // Renders the pictures other apps show for RETRA, with the Edge that comes with Windows (headless):
-//   assets/og-3.jpg      the preview when a link is shared (WhatsApp, Telegram, X), from tools/og.html
+//   assets/og-4.jpg      the preview when a link is shared (WhatsApp, Telegram, X), from tools/og.html
 //   assets/icon-*.png    the app icons (home screen, bookmarks), from tools/icon.html
 //   node tools/share-images.mjs
 import { spawn } from "node:child_process";
@@ -48,7 +48,7 @@ try {
       console.log(`${s.name}: ${Math.round(statSync(out).size / 1024)} KB`);
     }
   }
-  await render("og.html", 1200, 630, [{ name: "og-3.jpg", size: 1200, format: "jpeg", quality: 88 }]);
+  await render("og.html", 1200, 630, [{ name: "og-4.jpg", size: 1200, format: "jpeg", quality: 88 }]);
   await render("icon.html", 512, 512, [512, 192, 180].map((size) => ({ name: `icon-${size}.png`, size, format: "png" })));
   ws.close();
 } finally {
