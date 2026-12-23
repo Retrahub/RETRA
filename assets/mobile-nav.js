@@ -19,11 +19,18 @@
   // points [data-buy] at the token's Pons page (it trades on its Pons bonding curve, then on Uniswap v4 through Pons) and shows that one official address. The "live" text is only here, not in the HTML, so no reader can see it before the launch.
   var ca = String(cfg.contractAddress || "").trim();
   var LIVE = {
-    docs: '$RETRA is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. RETRA works without it.',
-    terms: '<strong>The $RETRA token</strong> is live on Robinhood Chain. This is its only official address: <code data-ca-value></code>. It can lose all its value, and RETRA works without it.',
+    docs: '$RETRA is live on Robinhood Chain. This is its only official address there: <code data-ca-value></code>. RETRA works without it.',
+    terms: '<strong>The $RETRA token</strong> is live on Robinhood Chain. This is its only official address there: <code data-ca-value></code>. It can lose all its value, and RETRA works without it.',
   };
-  function caButtons() {
-    return '<button type="button" class="btn btn--dark btn--xs" data-ca-copy>Copy</button><a class="btn btn--line btn--xs" data-ca-link target="_blank" rel="noopener">Explorer</a>';
+  function caButtons(kind) {
+    return '<button type="button" class="btn btn--dark btn--xs" data-' + kind + '-copy>Copy</button><a class="btn btn--line btn--xs" data-' + kind + '-link target="_blank" rel="noopener">Explorer</a>';
+  }
+  // Writes one chain's address into its bars: [data-<kind>] gets the buttons, [data-<kind>-value] the address.
+  function showAddress(kind, addr, explorer) {
+    document.querySelectorAll("[data-" + kind + "]").forEach(function (bar) { bar.insertAdjacentHTML("beforeend", caButtons(kind)); });
+    document.querySelectorAll("[data-" + kind + "-value]").forEach(function (el) { el.textContent = addr; });
+    document.querySelectorAll("[data-" + kind + "-copy]").forEach(function (el) { el.setAttribute("data-copy-addr", addr); });
+    document.querySelectorAll("[data-" + kind + "-link]").forEach(function (el) { el.href = explorer + addr; });
   }
   if (/^0x[0-9a-fA-F]{40}$/.test(ca)) {
     document.querySelectorAll("[data-token-off]").forEach(function (el) { el.hidden = true; });
@@ -35,10 +42,19 @@
     document.querySelectorAll("[data-buy]").forEach(function (el) {
       el.href = "https://ponsfamily.com/launchpad/" + ca.toLowerCase();
     });
-    document.querySelectorAll("[data-ca]").forEach(function (bar) { bar.insertAdjacentHTML("beforeend", caButtons()); });
-    document.querySelectorAll("[data-ca-value]").forEach(function (el) { el.textContent = ca; });
-    document.querySelectorAll("[data-ca-copy]").forEach(function (el) { el.setAttribute("data-copy-addr", ca); });
-    document.querySelectorAll("[data-ca-link]").forEach(function (el) { el.href = "https://robinhoodchain.blockscout.com/token/" + ca; });
+    showAddress("ca", ca, "https://robinhoodchain.blockscout.com/token/");
+  }
+
+  // $RETRA on Elysium, a second token on a second chain. Same idea: [data-ely-off] until config.js has its address, [data-ely-on] after.
+  var ely = String(cfg.contractAddressElysium || "").trim();
+  if (/^0x[0-9a-fA-F]{40}$/.test(ely)) {
+    document.querySelectorAll("[data-ely-off]").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll("[data-ely-on]").forEach(function (el) { el.hidden = false; });
+    showAddress("ely", ely, "https://elysium.kinetiq.xyz/address/");
+    var elyBuy = String(cfg.buyUrlElysium || "").trim();
+    if (/^https:\/\//i.test(elyBuy)) {
+      document.querySelectorAll("[data-ely-buy]").forEach(function (el) { el.href = elyBuy; el.hidden = false; });
+    }
   }
 
   // Copy buttons: <button data-copy-addr="0x…">

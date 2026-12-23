@@ -8,6 +8,11 @@ window.RETRA_CONFIG = {
   // The $RETRA token contract on Robinhood Chain, for example "0x1234...abcd"
   contractAddress: "0x84C74663F9b7F6168bB5020A67a0eA234B842998",
 
+  // $RETRA on Elysium. Empty = not launched there, and every page says so. Fill in the address and every page shows it.
+  contractAddressElysium: "",
+  // Where to buy $RETRA on Elysium, a full https:// link. Empty = no buy button for Elysium.
+  buyUrlElysium: "",
+
   links: {
     app: "app/",        // the app (Swap, Callouts)
     swap: "app/#swap",  // "Swap now" / "Open Swap" buttons

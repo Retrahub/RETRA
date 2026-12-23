@@ -119,7 +119,7 @@ RETRA counts visits itself; see https://retrahub.app/stats/ (or `GET https://ret
 ```
 index.html        landing page (assets/home.css)
 styles.css        shared styles for the other pages
-config.js         settings: $RETRA contract address, button links, community links
+config.js         settings: $RETRA contract addresses (Robinhood Chain, Elysium), button links, community links
 script.js         landing page: New York session clock, sample quote, latest callouts
 serve.js          small static server for local preview
 app/              the app: index.html, app.js, swap.js, swap-tx.js, pools.js, lp-tx.js, portfolio.js, tail.js, prices.js, chain.js

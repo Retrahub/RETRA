@@ -462,3 +462,23 @@ h1 { margin-top: 26px; font-size: clamp(2.7rem, 7.6vw, 6rem); line-height: 1.01;
   .js .reveal { opacity: 1; transform: none; }
   .charm__sec path { display: none; }
 }
+
+/* Elysium: the second chain */
+.cabar--next { margin-top: 12px; }
+.ely .card--grid > div:nth-last-child(-n + 2) { border-bottom: 0; }
+.ely .actions { margin-top: 32px; }
+.ely .actions .btn { padding: 0 24px; }
+.chains { width: 100%; margin-top: 72px; border-collapse: collapse; text-align: left; }
+.chains caption { padding-bottom: 18px; text-align: left; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+.chains th, .chains td { padding: 17px 16px 17px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.chains thead th { color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+.chains tbody th { font-weight: 600; }
+.chains td { color: var(--muted); }
+.chains .is-live { color: var(--link); font-weight: 600; }
+.tok__status { margin-right: 8px; }
+.tok__from { margin-top: 12px; color: var(--muted); font-size: 0.8125rem; }
+@media (max-width: 600px) {
+  .chains { margin-top: 48px; font-size: 0.9375rem; }
+  .chains th, .chains td { padding-right: 10px; }
+  .tok__status { margin-top: 12px; }
+}

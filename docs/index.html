@@ -173,7 +173,7 @@
             <li><strong>Tokens:</strong> NVIDIA, S&amp;P 500 and Nasdaq xStocks (wNVDAx, wSPYx, wQQQx), paid with HYPE or USDC. More appear when clean pools for them exist.</li>
             <li><strong>Route:</strong> most liquidity is paired with HYPE, so USDC goes USDC → HYPE → token in one transaction. These pools are small: check the price impact.</li>
             <li><strong>Real-price check:</strong> the Chainlink price is read on Robinhood Chain and adjusted for what one wrapped token is worth, because one is slightly more than one share.</li>
-            <li><strong>Only on Robinhood Chain:</strong> RETRA Pools, callouts, Tail, Portfolio and $RETRA. The pools need a Chainlink stock price on their own chain, and we have not found one on Elysium yet.</li>
+            <li><strong>Only on Robinhood Chain:</strong> RETRA Pools, callouts, Tail and Portfolio. The pools need a Chainlink stock price on their own chain, and we have not found one on Elysium yet.</li>
           </ul>
           <p>Every contract your swap touches is listed on the <a href="../security/#swap">security page</a>.</p>
         </section>
@@ -255,12 +255,14 @@ node serve.js</code></pre>
           <p>Versions ship in this order. The months are targets, not promises: anything that handles your money ships when its tests pass, even if that is later.</p>
           <div class="road">
             <div class="road__step road__step--live"><h3>Live now: v0.6</h3><ul><li>12 market-hours pools</li><li>Callouts with checks from the chain, and a caller leaderboard</li><li>Tail: copy a callout's range with your own size</li><li>Swap with route comparison, on Robinhood Chain and Elysium</li></ul></div>
-            <div class="road__step"><h3>Next</h3><ul><li><strong>v0.7, February 2027.</strong> More stock tokens</li><li><strong>v0.8, March 2027.</strong> Contract ownership moved to a multi-signature wallet</li></ul></div>
+            <div class="road__step"><h3>Next</h3><ul><li><strong>v0.7, February 2027.</strong> More stock tokens</li><li><strong>v0.8, March 2027.</strong> Contract ownership moved to a multi-signature wallet</li><li data-ely-off><strong>No date yet.</strong> $RETRA on Elysium</li></ul></div>
             <div class="road__step"><h3>Later</h3><ul><li><strong>Opening auction, mid-2027 at the earliest.</strong> Orders collected before 09:30 in New York all trade at one price, so nobody wins by being a second faster.</li><li>First a written design you can comment on, then a test version without real money.</li></ul></div>
           </div>
           <h3 id="token">The $RETRA token</h3>
           <p data-token-off>It has not launched, and there is no sale or presale. Anyone selling it today is not us. When it launches, its address will appear here and on the home page.</p>
           <p data-token-slot="docs" hidden></p>
+          <p data-ely-off>$RETRA is also coming to Elysium. It has not launched there and has no address yet: anyone selling it there today is not us. The address will appear here and on the home page.</p>
+          <p data-ely-on hidden>$RETRA is live on Elysium too. This is its only official address there: <code data-ely-value></code>. The points below are about $RETRA on Robinhood Chain.</p>
           <ul>
             <li><strong>Launch.</strong> 17 December 2026 on Pons, a token launchpad on Robinhood Chain. Fixed supply of 1 billion, no presale, no team allocation, and no mint or owner functions.</li>
             <li><strong>Trading.</strong> It trades on its Pons bonding curve until the curve has raised 4.2 ETH, then on Uniswap v4 with its liquidity locked forever.</li>
@@ -301,7 +303,7 @@ node serve.js</code></pre>
       <span>Nothing here is financial advice.</span>
     </div>
   </footer>
-  <script src="../config.js?v=11"></script>
-  <script src="../assets/mobile-nav.js?v=8"></script>
+  <script src="../config.js?v=12"></script>
+  <script src="../assets/mobile-nav.js?v=9"></script>
 </body>
 </html>
